@@ -54,11 +54,13 @@
                           ToolTip="{loc:Text Settings_TranscribeWhileSpeaking_ToolTip}"
                           Margin="0,12,0,0" />
 
-                <CheckBox Content="{loc:Text Settings_ShowTextWhileSpeaking}"
-                          IsChecked="{Binding ShowTextWhileSpeaking}"
-                          IsEnabled="{Binding TranscribeWhileSpeaking}"
-                          ToolTip="{loc:Text Settings_ShowTextWhileSpeaking_ToolTip}"
-                          Margin="26,12,0,0" />
+                <ContentControl Style="{StaticResource SubSetting}"
+                                IsEnabled="{Binding TranscribeWhileSpeaking}"
+                                Margin="0,12,0,0">
+                    <CheckBox Content="{loc:Text Settings_ShowTextWhileSpeaking}"
+                              IsChecked="{Binding ShowTextWhileSpeaking}"
+                              ToolTip="{loc:Text Settings_ShowTextWhileSpeaking_ToolTip}" />
+                </ContentControl>
 
                 <ContentControl Content="{loc:Text Settings_Section_Pasting}" Style="{StaticResource SectionHeader}" />
 
@@ -67,11 +69,13 @@
                           ToolTip="{loc:Text Settings_PasteText_ToolTip}"
                           Margin="0,24,0,0" />
 
-                <CheckBox Content="{loc:Text Settings_PasteWhereStarted}"
-                          IsChecked="{Binding PasteWhereStarted}"
-                          IsEnabled="{Binding PasteText}"
-                          ToolTip="{loc:Text Settings_PasteWhereStarted_ToolTip}"
-                          Margin="26,12,0,0" />
+                <ContentControl Style="{StaticResource SubSetting}"
+                                IsEnabled="{Binding PasteText}"
+                                Margin="0,12,0,0">
+                    <CheckBox Content="{loc:Text Settings_PasteWhereStarted}"
+                              IsChecked="{Binding PasteWhereStarted}"
+                              ToolTip="{loc:Text Settings_PasteWhereStarted_ToolTip}" />
+                </ContentControl>
 
                 <ContentControl Content="{loc:Text Settings_Section_App}" Style="{StaticResource SectionHeader}" />
 

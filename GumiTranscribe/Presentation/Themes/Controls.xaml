@@ -83,6 +83,39 @@
         </Setter>
     </Style>
 
+    <!--
+        A setting that depends on the one above it: indented past the checkbox's box, with a dot in the indent
+        beside its first line. Set IsEnabled here, so the dot fades with it, and Margin here rather than on the content.
+    -->
+    <Style x:Key="SubSetting" TargetType="ContentControl">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="26" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Ellipse x:Name="Dot"
+                                 Width="5" Height="5"
+                                 Margin="6,7,0,0"
+                                 HorizontalAlignment="Left"
+                                 VerticalAlignment="Top"
+                                 Fill="{DynamicResource MutedTextBrush}" />
+                        <ContentPresenter Grid.Column="1" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Dot" Property="Opacity" Value="0.5" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- Panels -->
     <!-- A raised panel: popups and cards. Set Padding per use. -->
     <Style x:Key="Card" TargetType="Border">
@@ -201,7 +234,19 @@
     </Style>
 
     <!-- A borderless button that only shows a background on hover, e.g. an entry in a list. -->
+    <!-- Keyboard focus: a rounded accent outline in place of WPF's dotted box. -->
+    <Style x:Key="AccentFocus">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Border BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.5" CornerRadius="3" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style x:Key="FlatButton" TargetType="Button">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource AccentFocus}" />
         <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
         <Setter Property="Padding" Value="8,5" />
         <Setter Property="Cursor" Value="Hand" />

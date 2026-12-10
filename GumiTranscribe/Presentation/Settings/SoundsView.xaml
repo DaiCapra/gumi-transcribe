@@ -84,42 +84,47 @@
                       IsChecked="{Binding Enabled}"
                       ToolTip="{loc:Text Sounds_Enabled_ToolTip}" />
 
-            <!-- Indented under the checkbox, past its box, to show it depends on it. -->
-            <StackPanel IsEnabled="{Binding Enabled}" Margin="26,0,0,0">
-                <HeaderedContentControl Header="{loc:Text Sounds_Volume}"
-                                        Style="{StaticResource Field}"
-                                        Margin="0,12,0,0"
-                                        Padding="0,2,0,0">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="48" />
-                        </Grid.ColumnDefinitions>
+            <StackPanel IsEnabled="{Binding Enabled}">
+                <ContentControl Style="{StaticResource SubSetting}" Margin="0,12,0,0">
+                    <HeaderedContentControl Header="{loc:Text Sounds_Volume}"
+                                            Style="{StaticResource Field}"
+                                            Margin="0"
+                                            Padding="0,2,0,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="48" />
+                            </Grid.ColumnDefinitions>
 
-                        <Slider Style="{StaticResource VolumeSlider}"
-                                Value="{Binding Volume}"
-                                AutomationProperties.Name="{loc:Text Sounds_Volume}" />
-                        <TextBlock Grid.Column="1"
-                                   Text="{Binding Volume, StringFormat={}{0} %}"
-                                   Foreground="{DynamicResource MutedTextBrush}"
-                                   HorizontalAlignment="Right"
-                                   VerticalAlignment="Center" />
-                    </Grid>
-                </HeaderedContentControl>
+                            <Slider Style="{StaticResource VolumeSlider}"
+                                    Value="{Binding Volume}"
+                                    AutomationProperties.Name="{loc:Text Sounds_Volume}" />
+                            <TextBlock Grid.Column="1"
+                                       Text="{Binding Volume, StringFormat={}{0} %}"
+                                       Foreground="{DynamicResource MutedTextBrush}"
+                                       HorizontalAlignment="Right"
+                                       VerticalAlignment="Center" />
+                        </Grid>
+                    </HeaderedContentControl>
+                </ContentControl>
 
-                <HeaderedContentControl Header="{loc:Text Sounds_Start}" Style="{StaticResource Field}" Margin="0,12,0,0">
-                    <ContentControl Style="{StaticResource SoundFile}"
-                                    Content="{Binding StartFileName}"
-                                    Tag="{x:Static controllers:SoundCue.Start}" />
-                </HeaderedContentControl>
+                <ContentControl Style="{StaticResource SubSetting}" Margin="0,12,0,0">
+                    <HeaderedContentControl Header="{loc:Text Sounds_Start}" Style="{StaticResource Field}" Margin="0">
+                        <ContentControl Style="{StaticResource SoundFile}"
+                                        Content="{Binding StartFileName}"
+                                        Tag="{x:Static controllers:SoundCue.Start}" />
+                    </HeaderedContentControl>
+                </ContentControl>
 
-                <HeaderedContentControl Header="{loc:Text Sounds_Stop}" Style="{StaticResource Field}" Margin="0,12,0,0">
-                    <ContentControl Style="{StaticResource SoundFile}"
-                                    Content="{Binding StopFileName}"
-                                    Tag="{x:Static controllers:SoundCue.Stop}" />
-                </HeaderedContentControl>
+                <ContentControl Style="{StaticResource SubSetting}" Margin="0,12,0,0">
+                    <HeaderedContentControl Header="{loc:Text Sounds_Stop}" Style="{StaticResource Field}" Margin="0">
+                        <ContentControl Style="{StaticResource SoundFile}"
+                                        Content="{Binding StopFileName}"
+                                        Tag="{x:Static controllers:SoundCue.Stop}" />
+                    </HeaderedContentControl>
+                </ContentControl>
 
-                <TextBlock Text="{Binding Error}" Style="{StaticResource FieldError}" />
+                <TextBlock Text="{Binding Error}" Style="{StaticResource FieldError}" Margin="26,6,0,0" />
             </StackPanel>
         </StackPanel>
     </ContentControl>
