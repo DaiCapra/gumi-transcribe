@@ -88,12 +88,13 @@
                                Margin="24,0,8,0"
                                VerticalAlignment="Center" />
                     <TextBox Text="{Binding HistoryLimit}"
-                             Width="72"
+                             Width="64"
+                             Padding="4,4"
+                             TextAlignment="Center"
                              VerticalAlignment="Center"
                              ToolTip="{loc:Text History_Limit_ToolTip}" />
                     <TextBlock Text="{loc:Text History_LimitUnit}"
                                Margin="8,0,0,0"
-                               Style="{StaticResource SecondaryText}"
                                VerticalAlignment="Center" />
                 </StackPanel>
 

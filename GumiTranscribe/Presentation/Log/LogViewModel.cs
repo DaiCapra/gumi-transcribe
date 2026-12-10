@@ -56,13 +56,13 @@ public sealed partial class LogViewModel : LoadableViewModel
             return;
         }
 
-        if (UiContext is null || UiContext == SynchronizationContext.Current)
+        if (Ui.IsCurrent)
         {
             Flush();
         }
         else if (Interlocked.Exchange(ref _flushScheduled, 1) == 0)
         {
-            UiContext.Post(_ => Flush(), null);
+            Ui.Post(Flush);
         }
     }
 

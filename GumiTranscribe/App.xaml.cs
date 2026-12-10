@@ -55,6 +55,11 @@ public partial class App : Application
 
             // After the window, on the UI thread: the keyboard hook needs this thread's message loop.
             _services.GetRequiredService<IDictationController>().Start();
+
+            // In the background, off the UI thread, so the network never slows startup; the window shows an
+            // update button if a new version is found.
+            var updates = _services.GetRequiredService<IUpdateController>();
+            _ = Task.Run(updates.StartChecking);
         }
         catch (Exception ex)
         {

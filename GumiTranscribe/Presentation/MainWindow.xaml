@@ -63,6 +63,20 @@
                     </StackPanel>
 
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <!-- Shown when a new version is out; downloads it and restarts into it. -->
+                        <Button x:Name="UpdateButton"
+                                Command="{Binding UpdateCommand}"
+                                Content="{Binding Text}"
+                                ToolTip="{Binding ToolTip}"
+                                Visibility="{Binding IsVisible, Converter={StaticResource BoolToVisibility}}"
+                                WindowChrome.IsHitTestVisibleInChrome="True"
+                                Focusable="False"
+                                Background="{DynamicResource AccentBrush}"
+                                BorderBrush="{DynamicResource AccentBrush}"
+                                Foreground="{DynamicResource ContrastTextBrush}"
+                                FontSize="12"
+                                Padding="10,2"
+                                Margin="0,6,8,6" />
                         <Button Style="{StaticResource CaptionButton}"
                                 Content="&#xE921;"
                                 ToolTip="{loc:Text Window_Minimize}"

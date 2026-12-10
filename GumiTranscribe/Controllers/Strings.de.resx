@@ -101,7 +101,7 @@
     <value>0 behält alle Transkripte. Die ältesten über dem Limit werden beim Speichern des nächsten entfernt.</value>
   </data>
   <data name="History_LimitUnit" xml:space="preserve">
-    <value>Transkripte behalten (0 für alle)</value>
+    <value>Transkripte behalten</value>
   </data>
   <data name="History_NoMatches" xml:space="preserve">
     <value>Keine Transkripte entsprechen Ihrer Suche.</value>
@@ -218,7 +218,7 @@
     <value>Löschen nicht möglich: Datei wird verwendet.</value>
   </data>
   <data name="Settings_Language" xml:space="preserve">
-    <value>Sprache</value>
+    <value>Gesprochene Sprache</value>
   </data>
   <data name="Settings_Language_ToolTip" xml:space="preserve">
     <value>Die Sprache, die Sie sprechen. Zeigt die Sprachen des aktiven Modells.</value>
@@ -348,6 +348,21 @@
   </data>
   <data name="About_AppIcon" xml:space="preserve">
     <value>App-Symbol von Microsoft</value>
+  </data>
+  <data name="About_Version" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
+  <data name="Update_Button" xml:space="preserve">
+    <value>Auf {0} aktualisieren</value>
+  </data>
+  <data name="Update_Downloading" xml:space="preserve">
+    <value>Update wird geladen… {0} %</value>
+  </data>
+  <data name="Update_Retry" xml:space="preserve">
+    <value>Update fehlgeschlagen. Erneut versuchen</value>
+  </data>
+  <data name="Update_ToolTip" xml:space="preserve">
+    <value>Version {0} herunterladen und Gumi Transcribe neu starten</value>
   </data>
   <data name="App_StartFailed" xml:space="preserve">
     <value>Gumi Transcribe konnte nicht gestartet werden: {0}

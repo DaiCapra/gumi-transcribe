@@ -16,6 +16,7 @@ public sealed partial class SettingsViewModel : LoadableViewModel
 
         _controller.LanguagesChanged += OnLanguagesChanged;
         LanguagePicker.Picked += OnLanguagePicked;
+        Translator.Instance.LanguageChanged += OnTextLanguageChanged;
     }
 
     [ObservableProperty]
@@ -52,12 +53,14 @@ public sealed partial class SettingsViewModel : LoadableViewModel
     [ObservableProperty]
     public partial bool StartWithWindows { get; set; }
 
-    public IReadOnlyList<Choice> MinimizeOptions { get; } = [new(false, Strings.Settings_Taskbar), new(true, Strings.Settings_SystemTray)];
+    [ObservableProperty]
+    public partial IReadOnlyList<Choice> MinimizeOptions { get; private set; } = MinimizeChoices();
 
     [ObservableProperty]
     public partial bool MinimizeToTray { get; set; }
 
-    public IReadOnlyList<Choice> StartupOptions { get; } = [new(false, Strings.Settings_Normal), new(true, Strings.Settings_Minimized)];
+    [ObservableProperty]
+    public partial IReadOnlyList<Choice> StartupOptions { get; private set; } = StartupChoices();
 
     [ObservableProperty]
     public partial bool StartMinimized { get; set; }
@@ -175,4 +178,29 @@ public sealed partial class SettingsViewModel : LoadableViewModel
     }
 
     private async Task RefreshAsync() => Show(await _controller.GetSettingsAsync());
+
+    // Text built here, and by the controller, such as Auto and Windows default, is built again in the new language.
+    private void OnTextLanguageChanged(object? sender, EventArgs e)
+    {
+        ShowSaved(() =>
+        {
+            MinimizeOptions = MinimizeChoices();
+            StartupOptions = StartupChoices();
+
+            // A new list clears a drop-down's choice; show the settings again.
+            OnPropertyChanged(nameof(MinimizeToTray));
+            OnPropertyChanged(nameof(StartMinimized));
+        });
+
+        if (IsLoaded)
+        {
+            _ = RefreshAsync();
+        }
+    }
+
+    private static IReadOnlyList<Choice> MinimizeChoices() =>
+        [new(false, Strings.Settings_Taskbar), new(true, Strings.Settings_SystemTray)];
+
+    private static IReadOnlyList<Choice> StartupChoices() =>
+        [new(false, Strings.Settings_Normal), new(true, Strings.Settings_Minimized)];
 }

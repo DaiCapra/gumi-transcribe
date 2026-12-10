@@ -154,6 +154,15 @@ public sealed partial class ModelRowViewModel : ObservableObject
 
     public string DownloadText => HasError ? Strings.Models_Retry : DownloadedBytes > 0 ? Strings.Models_Resume : Strings.Models_Download;
 
+    /// <summary>Shows the text built here again, after the display language changed.</summary>
+    public void ShowText()
+    {
+        OnPropertyChanged(nameof(LanguagesText));
+        OnPropertyChanged(nameof(SpeedText));
+        OnPropertyChanged(nameof(AccuracyText));
+        OnPropertyChanged(nameof(DownloadText));
+    }
+
     public void Update(ModelState state)
     {
         Name = state.Name;

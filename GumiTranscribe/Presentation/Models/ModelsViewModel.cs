@@ -23,6 +23,7 @@ public sealed partial class ModelsViewModel : LoadableViewModel
         _controller.Changed += (_, _) => OnUiThread(async () => await RefreshAsync());
         _dictation.LoadingChanged += () => OnUiThread(ShowLoading);
         LanguagePicker.Picked += (_, code) => SelectedLanguage = code;
+        Translator.Instance.LanguageChanged += (_, _) => ShowText();
     }
 
     public ObservableCollection<ModelRowViewModel> Rows { get; } = [];
@@ -50,17 +51,39 @@ public sealed partial class ModelsViewModel : LoadableViewModel
     partial void OnSelectedLanguageChanged(string? value) => ApplyFilter();
 
     /// <summary>Filters the rows by whether they have run on the GPU.</summary>
-    public IReadOnlyList<HardwareOption> HardwareOptions { get; } =
+    [ObservableProperty]
+    public partial IReadOnlyList<HardwareOption> HardwareOptions { get; private set; } = HardwareChoices();
+
+    [ObservableProperty]
+    public partial HardwareFilter Hardware { get; set; } = HardwareFilter.All;
+
+    partial void OnHardwareChanged(HardwareFilter value) => ApplyFilter();
+
+    private static IReadOnlyList<HardwareOption> HardwareChoices() =>
     [
         new(HardwareFilter.All, Strings.Models_AllHardware),
         new(HardwareFilter.Gpu, "GPU"),
         new(HardwareFilter.CpuOnly, Strings.Models_CpuOnly),
     ];
 
-    [ObservableProperty]
-    public partial HardwareFilter Hardware { get; set; } = HardwareFilter.All;
+    // Builds the text made here again, in the display language just chosen.
+    private void ShowText()
+    {
+        HardwareOptions = HardwareChoices();
 
-    partial void OnHardwareChanged(HardwareFilter value) => ApplyFilter();
+        // A new list clears the drop-down's choice; show the filter again.
+        OnPropertyChanged(nameof(Hardware));
+        OnPropertyChanged(nameof(NameHeader));
+        OnPropertyChanged(nameof(SizeHeader));
+        OnPropertyChanged(nameof(SpeedHeader));
+        OnPropertyChanged(nameof(AccuracyHeader));
+        CollectLanguages();
+
+        foreach (var row in Rows)
+        {
+            row.ShowText();
+        }
+    }
 
     // Every language any model lists, keyed by code, each in its own name but ordered by English name.
     private void CollectLanguages()

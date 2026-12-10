@@ -13,6 +13,8 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <!-- Controllers/Strings.resx is US English; other languages go in Strings.<culture>.resx beside it. -->
     <NeutralLanguage>en-US</NeutralLanguage>
+    <!-- Program.Main, so Velopack's install and update hooks run before WPF starts. -->
+    <StartupObject>GumiTranscribe.Program</StartupObject>
   </PropertyGroup>
 
   <ItemGroup>

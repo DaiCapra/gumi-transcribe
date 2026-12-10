@@ -24,7 +24,7 @@ public sealed class Translator : INotifyPropertyChanged
     /// <summary>Shows every text in the display language just set. Call it on the UI thread.</summary>
     public void Refresh()
     {
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(Binding.IndexerName));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(System.Windows.Data.Binding.IndexerName));
         LanguageChanged?.Invoke(this, EventArgs.Empty);
     }
 

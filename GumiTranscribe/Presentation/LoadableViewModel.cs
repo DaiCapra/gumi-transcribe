@@ -11,8 +11,8 @@ public abstract partial class LoadableViewModel : ObservableObject
     private Task? _load;
     private bool _showingSaved;
 
-    /// <summary>The UI thread's context, captured when the view model is made; null in tests.</summary>
-    protected SynchronizationContext? UiContext { get; } = SynchronizationContext.Current;
+    /// <summary>The UI thread, captured when the view model is made.</summary>
+    protected UiThread Ui { get; } = new();
 
     /// <summary>True while content is being fetched; the view shows a spinner.</summary>
     [ObservableProperty]
@@ -29,17 +29,7 @@ public abstract partial class LoadableViewModel : ObservableObject
     protected abstract Task LoadContentAsync();
 
     /// <summary>Runs the action on the UI thread: at once when already there, otherwise posted to it.</summary>
-    protected void OnUiThread(Action action)
-    {
-        if (UiContext is null || UiContext == SynchronizationContext.Current)
-        {
-            action();
-        }
-        else
-        {
-            UiContext.Post(_ => action(), null);
-        }
-    }
+    protected void OnUiThread(Action action) => Ui.Run(action);
 
     /// <summary>
     /// Sets properties from saved values, so the change handlers that save them can tell the change

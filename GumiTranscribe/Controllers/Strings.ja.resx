@@ -101,7 +101,7 @@
     <value>0 にすると、すべての文字起こしを保持します。上限を超えた古いものは、次の保存時に削除されます。</value>
   </data>
   <data name="History_LimitUnit" xml:space="preserve">
-    <value>件（0 ですべて）</value>
+    <value>件</value>
   </data>
   <data name="History_NoMatches" xml:space="preserve">
     <value>検索に一致する文字起こしはありません。</value>
@@ -218,7 +218,7 @@
     <value>削除できません：ファイルは使用中です。</value>
   </data>
   <data name="Settings_Language" xml:space="preserve">
-    <value>言語</value>
+    <value>話す言語</value>
   </data>
   <data name="Settings_Language_ToolTip" xml:space="preserve">
     <value>話す言語です。使用中のモデルが対応する言語が表示されます。</value>
@@ -348,6 +348,21 @@
   </data>
   <data name="About_AppIcon" xml:space="preserve">
     <value>アプリのアイコン：Microsoft</value>
+  </data>
+  <data name="About_Version" xml:space="preserve">
+    <value>バージョン {0}</value>
+  </data>
+  <data name="Update_Button" xml:space="preserve">
+    <value>{0} に更新</value>
+  </data>
+  <data name="Update_Downloading" xml:space="preserve">
+    <value>更新をダウンロード中… {0}%</value>
+  </data>
+  <data name="Update_Retry" xml:space="preserve">
+    <value>更新に失敗しました。再試行</value>
+  </data>
+  <data name="Update_ToolTip" xml:space="preserve">
+    <value>バージョン {0} をダウンロードして Gumi Transcribe を再起動</value>
   </data>
   <data name="App_StartFailed" xml:space="preserve">
     <value>Gumi Transcribe を起動できませんでした：{0}

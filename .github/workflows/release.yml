@@ -1,6 +1,6 @@
 name: Release
 
-# Push a tag like v0.1.0 to test, publish and attach a zip to a new GitHub release.
+# Push a tag like v0.1.0 to test, publish and attach the installer and update packages to a new GitHub release.
 on:
   push:
     tags: ['v*']
@@ -34,10 +34,24 @@ jobs:
           $version = '${{ github.ref_name }}'.TrimStart('v')
           dotnet publish GumiTranscribe/GumiTranscribe.csproj -c Release -r win-x64 --self-contained `
             -p:Version=$version -p:DebugType=None -o publish/GumiTranscribe
-          Compress-Archive -Path publish/GumiTranscribe -DestinationPath "GumiTranscribe-$version-win-x64.zip"
+
+      # Velopack makes the installer, a portable zip, and the package and releases.win.json that installed
+      # copies read to update themselves. vpk is installed at the Velopack package's version in the csproj, so
+      # the two always match.
+      # The pack id names the install folder, %LOCALAPPDATA%\GumiTranscribe.App: not GumiTranscribe, which
+      # holds the user's settings and models, and which uninstalling would delete.
+      - name: Pack
+        shell: pwsh
+        run: |
+          $version = '${{ github.ref_name }}'.TrimStart('v')
+          $velopack = (Select-Xml -Path GumiTranscribe/GumiTranscribe.csproj -XPath "//PackageReference[@Include='Velopack']").Node.Version
+          dotnet tool install -g vpk --version $velopack
+          vpk pack --packId GumiTranscribe.App --packTitle "Gumi Transcribe" --packVersion $version `
+            --packDir publish/GumiTranscribe --mainExe GumiTranscribe.exe `
+            --icon GumiTranscribe/Assets/icon.ico --outputDir releases
 
       - name: Create release
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create '${{ github.ref_name }}' (Get-Item GumiTranscribe-*.zip) --title "Gumi Transcribe ${{ github.ref_name }}" --generate-notes
+        run: gh release create '${{ github.ref_name }}' (Get-ChildItem releases -File) --title "Gumi Transcribe ${{ github.ref_name }}" --generate-notes

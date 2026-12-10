@@ -36,7 +36,7 @@ public sealed partial class RecordingOverlayViewModel : ObservableObject
     private static readonly double[] _profile = [0.45, 0.65, 0.85, 1, 1, 0.85, 0.65, 0.45];
 
     private readonly IDictationController _dictation;
-    private readonly SynchronizationContext? _uiContext = SynchronizationContext.Current;
+    private readonly UiThread _ui = new();
     private readonly object _levelLock = new();
     private double _levelSum;
     private int _levelCount;
@@ -49,9 +49,9 @@ public sealed partial class RecordingOverlayViewModel : ObservableObject
         _dictation = dictation;
         Show(dictation.State);
 
-        dictation.StateChanged += state => OnUiThread(() => Show(state));
+        dictation.StateChanged += state => _ui.Run(() => Show(state));
         dictation.LevelChanged += AddLevel;
-        dictation.PartialTranscribed += text => OnUiThread(() => ShowPartial(text));
+        dictation.PartialTranscribed += text => _ui.Run(() => ShowPartial(text));
     }
 
     [ObservableProperty]
@@ -226,17 +226,6 @@ public sealed partial class RecordingOverlayViewModel : ObservableObject
         }
     }
 
-    private void OnUiThread(Action action)
-    {
-        if (_uiContext is null || _uiContext == SynchronizationContext.Current)
-        {
-            action();
-        }
-        else
-        {
-            _uiContext.Post(_ => action(), null);
-        }
-    }
 }
 
 public sealed partial class LevelBar : ObservableObject

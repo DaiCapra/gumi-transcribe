@@ -101,7 +101,7 @@
     <value>0 bewaart elke transcriptie. De oudste boven de limiet worden verwijderd wanneer de volgende wordt opgeslagen.</value>
   </data>
   <data name="History_LimitUnit" xml:space="preserve">
-    <value>transcripties (0 voor alle)</value>
+    <value>transcripties</value>
   </data>
   <data name="History_NoMatches" xml:space="preserve">
     <value>Geen transcripties komen overeen met uw zoekopdracht.</value>
@@ -218,7 +218,7 @@
     <value>Kan niet verwijderen: het bestand is in gebruik.</value>
   </data>
   <data name="Settings_Language" xml:space="preserve">
-    <value>Taal</value>
+    <value>Gesproken taal</value>
   </data>
   <data name="Settings_Language_ToolTip" xml:space="preserve">
     <value>De taal die u spreekt. Toont de talen van het actieve model.</value>
@@ -348,6 +348,21 @@
   </data>
   <data name="About_AppIcon" xml:space="preserve">
     <value>App-pictogram, door Microsoft</value>
+  </data>
+  <data name="About_Version" xml:space="preserve">
+    <value>Versie {0}</value>
+  </data>
+  <data name="Update_Button" xml:space="preserve">
+    <value>Bijwerken naar {0}</value>
+  </data>
+  <data name="Update_Downloading" xml:space="preserve">
+    <value>Update downloaden… {0}%</value>
+  </data>
+  <data name="Update_Retry" xml:space="preserve">
+    <value>Bijwerken mislukt. Opnieuw proberen</value>
+  </data>
+  <data name="Update_ToolTip" xml:space="preserve">
+    <value>Versie {0} downloaden en Gumi Transcribe opnieuw starten</value>
   </data>
   <data name="App_StartFailed" xml:space="preserve">
     <value>Gumi Transcribe kan niet starten: {0}

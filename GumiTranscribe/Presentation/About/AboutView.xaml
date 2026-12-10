@@ -88,6 +88,10 @@
                                    Style="{StaticResource SecondaryText}"
                                    TextWrapping="Wrap"
                                    Margin="0,4,0,0" />
+                        <TextBlock x:Name="VersionText"
+                                   Style="{StaticResource SecondaryText}"
+                                   Visibility="Collapsed"
+                                   Margin="0,2,0,0" />
                     </StackPanel>
                 </StackPanel>
             </Border>

@@ -88,6 +88,17 @@ public class SettingsControllerTests
     }
 
     [Fact]
+    public async Task Raises_On_App_Language()
+    {
+        var raised = 0;
+        _controller.DisplayLanguageChanged += (_, _) => raised++;
+
+        await _controller.SetDisplayLanguageAsync("en-US");
+
+        Assert.Equal(1, raised);
+    }
+
+    [Fact]
     public void Raises_On_Model_Change()
     {
         var raised = 0;

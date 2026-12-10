@@ -101,7 +101,7 @@
     <value>0 mantém todas as transcrições. As mais antigas além do limite são descartadas quando a próxima é salva.</value>
   </data>
   <data name="History_LimitUnit" xml:space="preserve">
-    <value>transcrições (0 para todas)</value>
+    <value>transcrições</value>
   </data>
   <data name="History_NoMatches" xml:space="preserve">
     <value>Nenhuma transcrição corresponde à pesquisa.</value>
@@ -218,7 +218,7 @@
     <value>Não é possível excluir: o arquivo está em uso.</value>
   </data>
   <data name="Settings_Language" xml:space="preserve">
-    <value>Idioma</value>
+    <value>Idioma falado</value>
   </data>
   <data name="Settings_Language_ToolTip" xml:space="preserve">
     <value>O idioma que você fala. Lista os idiomas do modelo ativo.</value>
@@ -348,6 +348,21 @@
   </data>
   <data name="About_AppIcon" xml:space="preserve">
     <value>Ícone do app, da Microsoft</value>
+  </data>
+  <data name="About_Version" xml:space="preserve">
+    <value>Versão {0}</value>
+  </data>
+  <data name="Update_Button" xml:space="preserve">
+    <value>Atualizar para {0}</value>
+  </data>
+  <data name="Update_Downloading" xml:space="preserve">
+    <value>Baixando atualização… {0}%</value>
+  </data>
+  <data name="Update_Retry" xml:space="preserve">
+    <value>Falha na atualização. Tentar de novo</value>
+  </data>
+  <data name="Update_ToolTip" xml:space="preserve">
+    <value>Baixar a versão {0} e reiniciar o Gumi Transcribe</value>
   </data>
   <data name="App_StartFailed" xml:space="preserve">
     <value>Não foi possível iniciar o Gumi Transcribe: {0}

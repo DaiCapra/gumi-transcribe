@@ -24,12 +24,12 @@ public partial class LogView : LoadingView
         try
         {
             Clipboard.SetDataObject(log.GetAllText(), copy: true);
-            CopyButton.Content = Strings.Log_Copied;
+            Translator.Bind(CopyButton, ContentProperty, nameof(Strings.Log_Copied));
         }
         catch (COMException)
         {
             // Another program is holding the clipboard open.
-            CopyButton.Content = Strings.Log_CopyFailed;
+            Translator.Bind(CopyButton, ContentProperty, nameof(Strings.Log_CopyFailed));
         }
     }
 
@@ -47,7 +47,7 @@ public partial class LogView : LoadingView
             return;
         }
 
-        CopyButton.Content = Strings.Log_CopyAll;
+        Translator.Bind(CopyButton, ContentProperty, nameof(Strings.Log_CopyAll));
 
         if (_followNewLines)
         {

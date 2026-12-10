@@ -101,7 +101,7 @@
     <value>0 — хранить все расшифровки. Самые старые сверх лимита удаляются при сохранении новой.</value>
   </data>
   <data name="History_LimitUnit" xml:space="preserve">
-    <value>(0 — все)</value>
+    <value></value>
   </data>
   <data name="History_NoMatches" xml:space="preserve">
     <value>Нет расшифровок, подходящих под запрос.</value>
@@ -218,7 +218,7 @@
     <value>Не удалось удалить: файл используется.</value>
   </data>
   <data name="Settings_Language" xml:space="preserve">
-    <value>Язык</value>
+    <value>Язык речи</value>
   </data>
   <data name="Settings_Language_ToolTip" xml:space="preserve">
     <value>Язык, на котором вы говорите. Показаны языки активной модели.</value>
@@ -348,6 +348,21 @@
   </data>
   <data name="About_AppIcon" xml:space="preserve">
     <value>Значок приложения — Microsoft</value>
+  </data>
+  <data name="About_Version" xml:space="preserve">
+    <value>Версия {0}</value>
+  </data>
+  <data name="Update_Button" xml:space="preserve">
+    <value>Обновить до {0}</value>
+  </data>
+  <data name="Update_Downloading" xml:space="preserve">
+    <value>Загрузка обновления… {0}%</value>
+  </data>
+  <data name="Update_Retry" xml:space="preserve">
+    <value>Не удалось обновить. Повторить</value>
+  </data>
+  <data name="Update_ToolTip" xml:space="preserve">
+    <value>Скачать версию {0} и перезапустить Gumi Transcribe</value>
   </data>
   <data name="App_StartFailed" xml:space="preserve">
     <value>Не удалось запустить Gumi Transcribe: {0}

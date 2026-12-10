@@ -101,7 +101,7 @@
     <value>0이면 모든 기록을 유지합니다. 한도를 넘은 가장 오래된 기록은 다음 기록을 저장할 때 삭제됩니다.</value>
   </data>
   <data name="History_LimitUnit" xml:space="preserve">
-    <value>개 유지 (0이면 모두)</value>
+    <value>개 유지</value>
   </data>
   <data name="History_NoMatches" xml:space="preserve">
     <value>검색과 일치하는 기록이 없습니다.</value>
@@ -218,7 +218,7 @@
     <value>삭제할 수 없음: 파일이 사용 중입니다.</value>
   </data>
   <data name="Settings_Language" xml:space="preserve">
-    <value>언어</value>
+    <value>말하는 언어</value>
   </data>
   <data name="Settings_Language_ToolTip" xml:space="preserve">
     <value>말하는 언어입니다. 활성 모델이 지원하는 언어가 표시됩니다.</value>
@@ -348,6 +348,21 @@
   </data>
   <data name="About_AppIcon" xml:space="preserve">
     <value>앱 아이콘: Microsoft</value>
+  </data>
+  <data name="About_Version" xml:space="preserve">
+    <value>버전 {0}</value>
+  </data>
+  <data name="Update_Button" xml:space="preserve">
+    <value>{0}(으)로 업데이트</value>
+  </data>
+  <data name="Update_Downloading" xml:space="preserve">
+    <value>업데이트 다운로드 중… {0}%</value>
+  </data>
+  <data name="Update_Retry" xml:space="preserve">
+    <value>업데이트 실패. 다시 시도</value>
+  </data>
+  <data name="Update_ToolTip" xml:space="preserve">
+    <value>버전 {0}을(를) 다운로드하고 Gumi Transcribe 다시 시작</value>
   </data>
   <data name="App_StartFailed" xml:space="preserve">
     <value>Gumi Transcribe를 시작할 수 없습니다: {0}

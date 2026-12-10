@@ -14,6 +14,7 @@ public sealed partial class HistoryViewModel : LoadableViewModel
     private readonly IDictationController _dictation;
     private readonly IHistoryController _history;
     private DictationState _state;
+    private Transcript? _transcript;
 
     // Every saved transcript, newest first; Items shows those matching the search.
     private IReadOnlyList<HistoryItemViewModel> _allItems = [];
@@ -28,6 +29,7 @@ public sealed partial class HistoryViewModel : LoadableViewModel
         _dictation.StateChanged += state => OnUiThread(() => Show(state));
         _dictation.Transcribed += transcript => OnUiThread(() => Show(transcript));
         _history.Changed += () => OnUiThread(() => _ = RefreshHistoryAsync());
+        Translator.Instance.LanguageChanged += (_, _) => ShowText();
     }
 
     [ObservableProperty]
@@ -142,8 +144,20 @@ public sealed partial class HistoryViewModel : LoadableViewModel
         };
     }
 
+    // Shows the status and the latest transcript's details again, in the display language just chosen.
+    private void ShowText()
+    {
+        Show(_state);
+
+        if (_transcript is not null)
+        {
+            Show(_transcript);
+        }
+    }
+
     private void Show(Transcript transcript)
     {
+        _transcript = transcript;
         ResultText = transcript.Text;
         ResultDetails = Details(
             $"{transcript.Duration.TotalSeconds:F1} s",

@@ -8,6 +8,7 @@ using GumiTranscribe.Presentation.HotKey;
 using GumiTranscribe.Presentation.Log;
 using GumiTranscribe.Presentation.Models;
 using GumiTranscribe.Presentation.Settings;
+using GumiTranscribe.Presentation.Update;
 
 namespace GumiTranscribe.Presentation;
 
@@ -27,6 +28,7 @@ public partial class MainWindow : Window
         HotKeyViewModel hotKey,
         SettingsViewModel settings,
         LogViewModel log,
+        UpdateViewModel update,
         ISettingsController settingsController,
         IModelsController modelsController)
     {
@@ -46,6 +48,9 @@ public partial class MainWindow : Window
         SettingsPanel.DataContext = settings;
         LogPanel.DataContext = log;
         AboutPanel.ShowModels(modelsController.GetCredits());
+        AboutPanel.ShowVersion(update.CurrentVersion);
+        UpdateButton.DataContext = update;
+        update.RestartRequested += () => Application.Current.Shutdown();
 
         StateChanged += (_, _) => OnStateChanged();
     }
@@ -155,6 +160,6 @@ public partial class MainWindow : Window
         var maximized = WindowState == WindowState.Maximized;
 
         MaximizeButton.Content = maximized ? RestoreGlyph : MaximizeGlyph;
-        MaximizeButton.ToolTip = maximized ? Strings.Window_Restore : Strings.Window_Maximize;
+        Translator.Bind(MaximizeButton, ToolTipProperty, maximized ? nameof(Strings.Window_Restore) : nameof(Strings.Window_Maximize));
     }
 }

@@ -17,6 +17,7 @@ public sealed partial class ActiveModelViewModel : LoadableViewModel
 
         _models.Changed += (_, _) => OnUiThread(() => _ = RefreshAsync());
         _dictation.LoadingChanged += () => OnUiThread(ShowLoading);
+        Translator.Instance.LanguageChanged += (_, _) => OnPropertyChanged(nameof(Text));
     }
 
     /// <summary>The active model's name, or null when there is none.</summary>

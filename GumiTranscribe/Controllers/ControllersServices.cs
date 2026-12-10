@@ -13,6 +13,7 @@ public static class ControllersServices
         services.AddSingleton<IHotKeyController, HotKeyController>();
         services.AddSingleton<IDictationController, DictationController>();
         services.AddSingleton<IHistoryController, HistoryController>();
+        services.AddSingleton<IUpdateController, UpdateController>();
 
         return services;
     }

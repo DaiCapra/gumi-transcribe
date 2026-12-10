@@ -8,12 +8,15 @@ namespace GumiTranscribe.Presentation;
 public sealed class TrayIcon : IDisposable
 {
     private readonly Forms.NotifyIcon _icon;
+    private readonly Forms.ToolStripItem _openItem;
+    private readonly Forms.ToolStripItem _exitItem;
 
     public TrayIcon(Action open, Action exit)
     {
         var menu = new Forms.ContextMenuStrip();
-        menu.Items.Add(Strings.Tray_Open, null, (_, _) => open());
-        menu.Items.Add(Strings.Tray_Exit, null, (_, _) => exit());
+        _openItem = menu.Items.Add(Strings.Tray_Open, null, (_, _) => open());
+        _exitItem = menu.Items.Add(Strings.Tray_Exit, null, (_, _) => exit());
+        Translator.Instance.LanguageChanged += OnLanguageChanged;
 
         _icon = new Forms.NotifyIcon
         {
@@ -38,10 +41,17 @@ public sealed class TrayIcon : IDisposable
 
     public void Dispose()
     {
+        Translator.Instance.LanguageChanged -= OnLanguageChanged;
         _icon.Visible = false;
         _icon.ContextMenuStrip?.Dispose();
         _icon.Icon?.Dispose();
         _icon.Dispose();
+    }
+
+    private void OnLanguageChanged(object? sender, EventArgs e)
+    {
+        _openItem.Text = Strings.Tray_Open;
+        _exitItem.Text = Strings.Tray_Exit;
     }
 
     private static System.Drawing.Icon LoadIcon()

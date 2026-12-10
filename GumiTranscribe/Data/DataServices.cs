@@ -25,6 +25,7 @@ public static class DataServices
         services.AddSingleton<ISpeechDetector, SileroSpeechDetector>();
         services.AddSingleton<IKeyboardHook, KeyboardHook>();
         services.AddSingleton<ITextPaster, TextPaster>();
+        services.AddSingleton<IAppUpdater, AppUpdater>();
         services.AddSingleton<ICrashLog>(provider => new CrashLog(provider.GetRequiredService<AppPaths>()));
 
         return services;

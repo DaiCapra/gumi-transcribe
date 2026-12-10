@@ -17,6 +17,11 @@
 
                 <hotkey:HotKeyView x:Name="HotKeyPanel" />
 
+                <TextBlock Text="{loc:Text Settings_DisplayLanguage}" Margin="0,24,0,6" />
+                <ComboBox ItemsSource="{Binding DisplayLanguages}"
+                          DisplayMemberPath="Name"
+                          SelectedItem="{Binding DisplayLanguage}" />
+
                 <TextBlock Text="{loc:Text Settings_Language}" Margin="0,24,0,6" />
                 <languages:LanguagePicker DataContext="{Binding LanguagePicker}"
                                           ToolTip="{loc:Text Settings_Language_ToolTip}" />
@@ -88,11 +93,6 @@
                           SelectedValuePath="Value"
                           SelectedValue="{Binding StartMinimized}"
                           ToolTip="{loc:Text Settings_OnStartup_ToolTip}" />
-
-                <TextBlock Text="{loc:Text Settings_DisplayLanguage}" Margin="0,24,0,6" />
-                <ComboBox ItemsSource="{Binding DisplayLanguages}"
-                          DisplayMemberPath="Name"
-                          SelectedItem="{Binding DisplayLanguage}" />
 
                 <TextBlock Text="{loc:Text Settings_DataFolder}" Margin="0,24,0,6" />
                 <Grid>

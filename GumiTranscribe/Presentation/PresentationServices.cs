@@ -5,6 +5,7 @@ using GumiTranscribe.Presentation.Log;
 using GumiTranscribe.Presentation.Models;
 using GumiTranscribe.Presentation.Overlay;
 using GumiTranscribe.Presentation.Settings;
+using GumiTranscribe.Presentation.Update;
 
 namespace GumiTranscribe.Presentation;
 
@@ -22,6 +23,7 @@ public static class PresentationServices
         services.AddSingleton<LogViewModel>();
         services.AddSingleton<RecordingOverlay>();
         services.AddSingleton<RecordingOverlayViewModel>();
+        services.AddSingleton<UpdateViewModel>();
 
         return services;
     }

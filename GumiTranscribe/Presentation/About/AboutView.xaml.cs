@@ -9,7 +9,20 @@ public sealed record Credit(string Name, string Role, string Url);
 
 public partial class AboutView
 {
-    private static readonly Credit[] _credits =
+    private string? _version;
+
+    public AboutView()
+    {
+        InitializeComponent();
+        CreditsList.ItemsSource = Credits();
+        Translator.Instance.LanguageChanged += (_, _) =>
+        {
+            CreditsList.ItemsSource = Credits();
+            ShowVersion(_version);
+        };
+    }
+
+    private static Credit[] Credits() =>
     [
         new("Handy", Strings.About_Handy, "https://github.com/cjpais/Handy"),
         new("transcribe.cpp", Strings.About_SpeechEngine, "https://github.com/handy-computer/transcribe.cpp"),
@@ -20,17 +33,19 @@ public partial class AboutView
         new("Fluent Emoji", Strings.About_AppIcon, "https://github.com/microsoft/fluentui-emoji"),
     ];
 
-    public AboutView()
-    {
-        InitializeComponent();
-        CreditsList.ItemsSource = _credits;
-    }
-
     /// <summary>Lists each model family with its maker and license.</summary>
     public void ShowModels(IEnumerable<ModelCredit> models) =>
         ModelsList.ItemsSource = models
             .Select(m => new Credit(m.Family, $"{m.Author} · {m.License}", m.Url))
             .ToList();
+
+    /// <summary>Shows the installed version; nothing for a copy that was not installed with the setup.</summary>
+    public void ShowVersion(string? version)
+    {
+        _version = version;
+        VersionText.Text = version is null ? "" : string.Format(Strings.About_Version, version);
+        VersionText.Visibility = version is null ? Visibility.Collapsed : Visibility.Visible;
+    }
 
     private void OnCreditClick(object sender, RoutedEventArgs e)
     {

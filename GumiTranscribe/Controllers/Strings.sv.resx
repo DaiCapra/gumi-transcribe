@@ -101,7 +101,7 @@
     <value>0 behåller alla transkriptioner. De äldsta över gränsen tas bort när nästa sparas.</value>
   </data>
   <data name="History_LimitUnit" xml:space="preserve">
-    <value>transkriptioner (0 för alla)</value>
+    <value>transkriptioner</value>
   </data>
   <data name="History_NoMatches" xml:space="preserve">
     <value>Inga transkriptioner matchar din sökning.</value>
@@ -218,7 +218,7 @@
     <value>Kan inte ta bort: filen används.</value>
   </data>
   <data name="Settings_Language" xml:space="preserve">
-    <value>Språk</value>
+    <value>Talat språk</value>
   </data>
   <data name="Settings_Language_ToolTip" xml:space="preserve">
     <value>Språket du talar. Visar den aktiva modellens språk.</value>
@@ -348,6 +348,21 @@
   </data>
   <data name="About_AppIcon" xml:space="preserve">
     <value>Appikon, av Microsoft</value>
+  </data>
+  <data name="About_Version" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
+  <data name="Update_Button" xml:space="preserve">
+    <value>Uppdatera till {0}</value>
+  </data>
+  <data name="Update_Downloading" xml:space="preserve">
+    <value>Laddar ned uppdatering… {0} %</value>
+  </data>
+  <data name="Update_Retry" xml:space="preserve">
+    <value>Uppdateringen misslyckades. Försök igen</value>
+  </data>
+  <data name="Update_ToolTip" xml:space="preserve">
+    <value>Ladda ned version {0} och starta om Gumi Transcribe</value>
   </data>
   <data name="App_StartFailed" xml:space="preserve">
     <value>Gumi Transcribe kunde inte starta: {0}
