@@ -32,7 +32,7 @@ public static class ModelRunner
             throw new InvalidOperationException("The model did not load on the GPU.");
         }
 
-        return await TimeAsync(clips, audio, samples => transcriber.TranscribeAsync(samples, "en", cancellationToken), onClip);
+        return await TimeAsync(clips, audio, samples => transcriber.TranscribeAsync(samples, "en", cancellationToken: cancellationToken), onClip);
     }
 
     /// <summary>Loads the model with the GPU allowed, and says whether it landed there.</summary>

@@ -34,6 +34,9 @@
   <data name="Tab_History" xml:space="preserve">
     <value>Historik</value>
   </data>
+  <data name="Tab_Words" xml:space="preserve">
+    <value>Ord</value>
+  </data>
   <data name="Tab_Log" xml:space="preserve">
     <value>Logg</value>
   </data>
@@ -490,5 +493,44 @@ Detaljer: {1}</value>
     <value>Ta även bort dina inställningar, din transkriptionshistorik och nedladdade modeller?
 
 Välj Nej för att behålla dem till en senare installation.</value>
+  </data>
+  <data name="Words_Section_Vocabulary" xml:space="preserve">
+    <value>Dina ord</value>
+  </data>
+  <data name="Words_Vocabulary_Hint" xml:space="preserve">
+    <value>Namn, produkter och termer som modellen ska stava som du, ett per rad, de viktigaste först. Alla modeller använder inte den här listan.</value>
+  </data>
+  <data name="Words_Section_Replacements" xml:space="preserve">
+    <value>Ersättningar</value>
+  </data>
+  <data name="Words_Replacements_Hint" xml:space="preserve">
+    <value>Fraser som modellen fortsätter att skriva fel, och vad som ska skrivas i stället. Bara hela ord matchar, och skiftläget spelar ingen roll.</value>
+  </data>
+  <data name="Words_Heard" xml:space="preserve">
+    <value>När den skriver</value>
+  </data>
+  <data name="Words_Written" xml:space="preserve">
+    <value>Skriv i stället</value>
+  </data>
+  <data name="Words_AddReplacement" xml:space="preserve">
+    <value>Lägg till ersättning</value>
+  </data>
+  <data name="Words_Section_Corrections" xml:space="preserve">
+    <value>Rättade meningar</value>
+  </data>
+  <data name="Words_Corrections_Hint" xml:space="preserve">
+    <value>Meningar som modellen skrev fel, och vad du sa. De ändrar inte transkriptioner än: de sparas för att testa och lära upp ett senare steg som rättar fel ord och grammatik. Lägg till en från Historik med dess redigeringsknapp.</value>
+  </data>
+  <data name="Words_Wrote" xml:space="preserve">
+    <value>Den skrev</value>
+  </data>
+  <data name="Words_Meant" xml:space="preserve">
+    <value>Du sa</value>
+  </data>
+  <data name="Words_AddCorrection" xml:space="preserve">
+    <value>Lägg till mening</value>
+  </data>
+  <data name="History_AddCorrection" xml:space="preserve">
+    <value>Lägg till i rättade meningar</value>
   </data>
 </root>

@@ -34,6 +34,9 @@
   <data name="Tab_History" xml:space="preserve">
     <value>Historia</value>
   </data>
+  <data name="Tab_Words" xml:space="preserve">
+    <value>Słowa</value>
+  </data>
   <data name="Tab_Log" xml:space="preserve">
     <value>Dziennik</value>
   </data>
@@ -490,5 +493,44 @@ Szczegóły: {1}</value>
     <value>Usunąć także ustawienia, historię transkrypcji i pobrane modele?
 
 Wybierz Nie, aby zachować je na potrzeby późniejszej instalacji.</value>
+  </data>
+  <data name="Words_Section_Vocabulary" xml:space="preserve">
+    <value>Twoje słowa</value>
+  </data>
+  <data name="Words_Vocabulary_Hint" xml:space="preserve">
+    <value>Nazwy, produkty i terminy, które model ma pisać po twojemu, po jednym w wierszu, najważniejsze najpierw. Nie każdy model korzysta z tej listy.</value>
+  </data>
+  <data name="Words_Section_Replacements" xml:space="preserve">
+    <value>Zamiany</value>
+  </data>
+  <data name="Words_Replacements_Hint" xml:space="preserve">
+    <value>Wyrażenia, które model ciągle zapisuje źle, i co napisać zamiast nich. Pasują tylko całe słowa, a wielkość liter nie ma znaczenia.</value>
+  </data>
+  <data name="Words_Heard" xml:space="preserve">
+    <value>Gdy napisze</value>
+  </data>
+  <data name="Words_Written" xml:space="preserve">
+    <value>Napisz zamiast</value>
+  </data>
+  <data name="Words_AddReplacement" xml:space="preserve">
+    <value>Dodaj zamianę</value>
+  </data>
+  <data name="Words_Section_Corrections" xml:space="preserve">
+    <value>Poprawione zdania</value>
+  </data>
+  <data name="Words_Corrections_Hint" xml:space="preserve">
+    <value>Zdania, które model zapisał źle, i to, co powiedziałeś. Na razie nie zmieniają transkrypcji: służą do testowania i uczenia przyszłego kroku, który poprawi błędne słowa i gramatykę. Dodaj zdanie z Historii przyciskiem edycji.</value>
+  </data>
+  <data name="Words_Wrote" xml:space="preserve">
+    <value>Model napisał</value>
+  </data>
+  <data name="Words_Meant" xml:space="preserve">
+    <value>Powiedziałeś</value>
+  </data>
+  <data name="Words_AddCorrection" xml:space="preserve">
+    <value>Dodaj zdanie</value>
+  </data>
+  <data name="History_AddCorrection" xml:space="preserve">
+    <value>Dodaj do poprawionych zdań</value>
   </data>
 </root>

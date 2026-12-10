@@ -34,6 +34,9 @@
   <data name="Tab_History" xml:space="preserve">
     <value>Geschiedenis</value>
   </data>
+  <data name="Tab_Words" xml:space="preserve">
+    <value>Woorden</value>
+  </data>
   <data name="Tab_Log" xml:space="preserve">
     <value>Logboek</value>
   </data>
@@ -490,5 +493,44 @@ Details: {1}</value>
     <value>Ook je instellingen, transcriptiegeschiedenis en gedownloade modellen verwijderen?
 
 Kies Nee om ze te bewaren voor een latere installatie.</value>
+  </data>
+  <data name="Words_Section_Vocabulary" xml:space="preserve">
+    <value>Jouw woorden</value>
+  </data>
+  <data name="Words_Vocabulary_Hint" xml:space="preserve">
+    <value>Namen, producten en termen die het model op jouw manier moet schrijven, één per regel, de belangrijkste eerst. Niet elk model gebruikt deze lijst.</value>
+  </data>
+  <data name="Words_Section_Replacements" xml:space="preserve">
+    <value>Vervangingen</value>
+  </data>
+  <data name="Words_Replacements_Hint" xml:space="preserve">
+    <value>Zinsdelen die het model steeds fout schrijft, en wat het in plaats daarvan moet schrijven. Alleen hele woorden komen overeen, hoofdletters maken niet uit.</value>
+  </data>
+  <data name="Words_Heard" xml:space="preserve">
+    <value>Als het schrijft</value>
+  </data>
+  <data name="Words_Written" xml:space="preserve">
+    <value>Schrijf in plaats daarvan</value>
+  </data>
+  <data name="Words_AddReplacement" xml:space="preserve">
+    <value>Vervanging toevoegen</value>
+  </data>
+  <data name="Words_Section_Corrections" xml:space="preserve">
+    <value>Verbeterde zinnen</value>
+  </data>
+  <data name="Words_Corrections_Hint" xml:space="preserve">
+    <value>Zinnen die het model fout had, en wat je zei. Ze veranderen transcripties nog niet: ze worden bewaard om een latere stap te testen en te leren die verkeerde woorden en grammatica verbetert. Voeg er een toe vanuit Geschiedenis met de bewerkknop.</value>
+  </data>
+  <data name="Words_Wrote" xml:space="preserve">
+    <value>Het schreef</value>
+  </data>
+  <data name="Words_Meant" xml:space="preserve">
+    <value>Jij zei</value>
+  </data>
+  <data name="Words_AddCorrection" xml:space="preserve">
+    <value>Zin toevoegen</value>
+  </data>
+  <data name="History_AddCorrection" xml:space="preserve">
+    <value>Toevoegen aan verbeterde zinnen</value>
   </data>
 </root>

@@ -14,7 +14,7 @@ public class HistoryViewModelTests
     {
         _dictation.State.Returns(new DictationState(DictationStatus.Idle));
         _history.GetAsync().Returns(new HistoryState(true, 1000, [Saved("a"), Saved("b")]));
-        _viewModel = new HistoryViewModel(_dictation, _history);
+        _viewModel = new HistoryViewModel(_dictation, _history, Substitute.For<IWordsController>());
         _viewModel.LoadAsync().GetAwaiter().GetResult();
     }
 
