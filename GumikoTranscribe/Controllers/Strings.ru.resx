@@ -202,8 +202,8 @@
   <data name="Models_RunsOnGpu" xml:space="preserve">
     <value>Работает на вашем GPU</value>
   </data>
-  <data name="Models_CancelDownload" xml:space="preserve">
-    <value>Отменить скачивание</value>
+  <data name="Models_PauseDownload" xml:space="preserve">
+    <value>Приостановить загрузку</value>
   </data>
   <data name="Models_Multilingual" xml:space="preserve">
     <value>Многоязычная</value>

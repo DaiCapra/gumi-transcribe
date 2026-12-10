@@ -202,8 +202,8 @@
   <data name="Models_RunsOnGpu" xml:space="preserve">
     <value>Körs på din GPU</value>
   </data>
-  <data name="Models_CancelDownload" xml:space="preserve">
-    <value>Avbryt nedladdning</value>
+  <data name="Models_PauseDownload" xml:space="preserve">
+    <value>Pausa nedladdning</value>
   </data>
   <data name="Models_Multilingual" xml:space="preserve">
     <value>Flerspråkig</value>

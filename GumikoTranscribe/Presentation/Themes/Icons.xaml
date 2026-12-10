@@ -30,6 +30,7 @@
     <sys:String x:Key="CrossIcon">&#xE711;</sys:String>
     <sys:String x:Key="DownloadIcon">&#xE896;</sys:String>
     <sys:String x:Key="PlayIcon">&#xE768;</sys:String>
+    <sys:String x:Key="PauseIcon">&#xE769;</sys:String>
     <sys:String x:Key="ExternalIcon">&#xE8A7;</sys:String>
     <sys:String x:Key="DocumentIcon">&#xE8A5;</sys:String>
     <sys:String x:Key="RetryIcon">&#xE777;</sys:String>

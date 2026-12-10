@@ -64,6 +64,17 @@ public class ModelsViewModelTests
     }
 
     [Fact]
+    public void Deletes_Partial_Downloads()
+    {
+        var viewModel = Load(
+            State("tiny"),
+            State("base", ModelStatus.Downloading, 10),
+            State("small", ModelStatus.NotDownloaded, 10));
+
+        Assert.Equal(["base", "small"], viewModel.Rows.Where(r => r.CanDelete).Select(r => r.Id).Order());
+    }
+
+    [Fact]
     public void Badges_Gpu_Before_Download()
     {
         var viewModel = Load(State("tiny"), State("base") with { RunsOnGpu = true });

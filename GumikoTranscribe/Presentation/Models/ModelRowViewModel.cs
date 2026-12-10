@@ -81,7 +81,7 @@ public sealed partial class ModelRowViewModel : ObservableObject
     public partial bool RanOnGpu { get; private set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Progress), nameof(ProgressText), nameof(DownloadText), nameof(ShowProgress))]
+    [NotifyPropertyChangedFor(nameof(Progress), nameof(ProgressText), nameof(DownloadText), nameof(ShowProgress), nameof(CanDelete))]
     public partial long DownloadedBytes { get; private set; }
 
     [ObservableProperty]
@@ -193,7 +193,8 @@ public sealed partial class ModelRowViewModel : ObservableObject
     /// <summary>The filled check, which a spinner replaces while the model loads.</summary>
     public bool ShowCheck => IsActive && !IsSwitching;
 
-    public bool CanDelete => Status is ModelStatus.Downloaded or ModelStatus.Active;
+    /// <summary>True when the model has files to delete: finished, downloading, or paused part-way.</summary>
+    public bool CanDelete => Status is ModelStatus.Downloaded or ModelStatus.Active || ShowProgress;
 
     public bool HasError => !string.IsNullOrEmpty(Error);
 

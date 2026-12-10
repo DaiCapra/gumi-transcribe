@@ -7,7 +7,7 @@ namespace GumikoTranscribe.Presentation.Models;
 
 /// <summary>
 /// The model in use, shown at the bottom of the sidebar, whether it is still loading, and the downloads that are
-/// running or stopped part-way, with buttons to stop and resume them.
+/// running or stopped part-way, with buttons to pause, resume and delete them.
 /// </summary>
 public sealed partial class ActiveModelViewModel : LoadableViewModel
 {
@@ -53,11 +53,15 @@ public sealed partial class ActiveModelViewModel : LoadableViewModel
     protected override Task LoadContentAsync() => RefreshAsync();
 
     [RelayCommand]
-    private void Stop(DownloadItemViewModel download) => _models.CancelDownload(download.Id);
+    private void Pause(DownloadItemViewModel download) => _models.CancelDownload(download.Id);
 
     // Concurrent so a running download does not disable the other buttons.
     [RelayCommand(AllowConcurrentExecutions = true)]
     private Task Resume(DownloadItemViewModel download) => _models.DownloadAsync(download.Id);
+
+    /// <summary>Stops the download if it runs and removes what is downloaded.</summary>
+    [RelayCommand(AllowConcurrentExecutions = true)]
+    private Task Delete(DownloadItemViewModel download) => _models.DeleteAsync(download.Id);
 
     private async Task RefreshAsync()
     {

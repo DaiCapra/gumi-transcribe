@@ -440,11 +440,11 @@
                                                     Orientation="Horizontal"
                                                     VerticalAlignment="Center"
                                                     Margin="8,0,0,0">
-                                            <!-- Downloading: a cross. -->
+                                            <!-- Downloading: pause, which keeps what is downloaded. -->
                                             <Button Style="{StaticResource IconButton}"
-                                                    Content="{StaticResource CrossIcon}"
-                                                    ToolTip="{loc:Text Models_CancelDownload}"
-                                                    Command="{Binding DataContext.CancelCommand, RelativeSource={RelativeSource AncestorType={x:Type local:ModelsView}}}"
+                                                    Content="{StaticResource PauseIcon}"
+                                                    ToolTip="{loc:Text Models_PauseDownload}"
+                                                    Command="{Binding DataContext.PauseCommand, RelativeSource={RelativeSource AncestorType={x:Type local:ModelsView}}}"
                                                     CommandParameter="{Binding}"
                                                     Visibility="{Binding IsDownloading, Converter={StaticResource BoolToVisibility}}" />
 
@@ -455,7 +455,7 @@
                                                     CommandParameter="{Binding}"
                                                     Visibility="{Binding CanDownload, Converter={StaticResource BoolToVisibility}}" />
 
-                                            <!-- Downloaded: a trash can. -->
+                                            <!-- Downloaded, downloading or paused part-way: a trash can, which removes the model's files. -->
                                             <Button Style="{StaticResource DangerIconButton}"
                                                     Content="{StaticResource TrashIcon}"
                                                     ToolTip="{loc:Text Delete}"

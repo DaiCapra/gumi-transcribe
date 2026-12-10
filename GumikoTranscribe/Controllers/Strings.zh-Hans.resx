@@ -202,8 +202,8 @@
   <data name="Models_RunsOnGpu" xml:space="preserve">
     <value>在 GPU 上运行</value>
   </data>
-  <data name="Models_CancelDownload" xml:space="preserve">
-    <value>取消下载</value>
+  <data name="Models_PauseDownload" xml:space="preserve">
+    <value>暂停下载</value>
   </data>
   <data name="Models_Multilingual" xml:space="preserve">
     <value>多语言</value>

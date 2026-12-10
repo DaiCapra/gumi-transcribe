@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.IO;
+using System.Reflection;
 using System.Windows;
 using GumikoTranscribe.Controllers;
 
@@ -15,6 +16,8 @@ public partial class AboutView
     {
         InitializeComponent();
         CreditsList.ItemsSource = Credits();
+        CopyrightText.Text = typeof(AboutView).Assembly
+            .GetCustomAttribute<AssemblyCopyrightAttribute>()?.Copyright ?? "";
         Translator.Instance.LanguageChanged += (_, _) =>
         {
             CreditsList.ItemsSource = Credits();
@@ -53,6 +56,9 @@ public partial class AboutView
             Open(credit.Url);
         }
     }
+
+    private void OnLicenseClick(object sender, RoutedEventArgs e) =>
+        Open(Path.Combine(AppContext.BaseDirectory, "LICENSE.txt"));
 
     private void OnNoticesClick(object sender, RoutedEventArgs e) =>
         Open(Path.Combine(AppContext.BaseDirectory, "THIRD-PARTY-NOTICES.md"));

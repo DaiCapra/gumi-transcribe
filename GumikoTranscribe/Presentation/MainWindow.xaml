@@ -153,7 +153,7 @@
                                        FontSize="12"
                                        TextTrimming="CharacterEllipsis"
                                        VerticalAlignment="Center" />
-                            <!-- Each running download, and each stopped part-way, with a button to stop or resume it. -->
+                            <!-- Each running download, and each paused part-way, with buttons to pause or resume it and to delete it. -->
                             <ItemsControl Grid.Row="1"
                                           Grid.ColumnSpan="2"
                                           Margin="0,6,0,0"
@@ -186,25 +186,26 @@
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="*" />
                                                     <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="Auto" />
                                                 </Grid.ColumnDefinitions>
                                                 <ProgressBar Minimum="0"
                                                              Maximum="100"
                                                              VerticalAlignment="Center"
                                                              presentation:Motion.SmoothValue="{Binding Percent, Mode=OneWay}" />
-                                                <!-- Running: a cross stops it and keeps what is downloaded. -->
+                                                <!-- Running: pause, which keeps what is downloaded. -->
                                                 <Button Grid.Column="1"
                                                         Style="{StaticResource IconButton}"
                                                         Padding="4"
-                                                        Margin="4,0,-4,0"
-                                                        Content="{StaticResource CrossIcon}"
-                                                        ToolTip="{loc:Text Models_CancelDownload}"
-                                                        Command="{Binding DataContext.StopCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                        Margin="4,0,0,0"
+                                                        Content="{StaticResource PauseIcon}"
+                                                        ToolTip="{loc:Text Models_PauseDownload}"
+                                                        Command="{Binding DataContext.PauseCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                         CommandParameter="{Binding}"
                                                         Visibility="{Binding IsRunning, Converter={StaticResource BoolToVisibility}}" />
                                                 <!-- Stopped: a play triangle resumes it, a circular arrow retries after an error. -->
                                                 <Button Grid.Column="1"
                                                         Padding="4"
-                                                        Margin="4,0,-4,0"
+                                                        Margin="4,0,0,0"
                                                         ToolTip="{Binding ResumeText}"
                                                         Command="{Binding DataContext.ResumeCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                         CommandParameter="{Binding}"
@@ -220,6 +221,15 @@
                                                         </Style>
                                                     </Button.Style>
                                                 </Button>
+                                                <!-- A trash can stops the download and removes its files. -->
+                                                <Button Grid.Column="2"
+                                                        Style="{StaticResource DangerIconButton}"
+                                                        Padding="4"
+                                                        Margin="0,0,-4,0"
+                                                        Content="{StaticResource TrashIcon}"
+                                                        ToolTip="{loc:Text Delete}"
+                                                        Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                        CommandParameter="{Binding}" />
                                             </Grid>
                                         </Grid>
                                     </DataTemplate>

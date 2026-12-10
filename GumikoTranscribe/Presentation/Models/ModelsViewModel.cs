@@ -177,7 +177,7 @@ public sealed partial class ModelsViewModel : LoadableViewModel
     private Task ToggleFavorite(ModelRowViewModel row) => _controller.SetFavoriteAsync(row.Id, !row.IsFavorite);
 
     [RelayCommand]
-    private void Cancel(ModelRowViewModel row) => _controller.CancelDownload(row.Id);
+    private void Pause(ModelRowViewModel row) => _controller.CancelDownload(row.Id);
 
     // The card click asks CanExecute first, so cards that cannot become active leave the click unhandled.
     [RelayCommand(AllowConcurrentExecutions = true, CanExecute = nameof(CanSetActive))]

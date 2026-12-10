@@ -65,11 +65,11 @@ public class ActiveModelViewModelTests
     }
 
     [Fact]
-    public async Task Stops_Download()
+    public async Task Pauses_Download()
     {
         var viewModel = await LoadAsync(Partial("base", ModelStatus.Downloading));
 
-        viewModel.StopCommand.Execute(viewModel.Downloads[0]);
+        viewModel.PauseCommand.Execute(viewModel.Downloads[0]);
 
         _models.Received(1).CancelDownload("base");
     }
@@ -82,6 +82,16 @@ public class ActiveModelViewModelTests
         await viewModel.ResumeCommand.ExecuteAsync(viewModel.Downloads[0]);
 
         await _models.Received(1).DownloadAsync("base");
+    }
+
+    [Fact]
+    public async Task Deletes_Download()
+    {
+        var viewModel = await LoadAsync(Partial("base", ModelStatus.Downloading));
+
+        await viewModel.DeleteCommand.ExecuteAsync(viewModel.Downloads[0]);
+
+        await _models.Received(1).DeleteAsync("base");
     }
 
     private async Task<ActiveModelViewModel> LoadAsync(params ModelState[] states)
