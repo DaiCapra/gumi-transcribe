@@ -25,6 +25,12 @@
     <!-- A play triangle. -->
     <Geometry x:Key="PlayIcon">M7,4 L19,12 L7,20 Z</Geometry>
 
+    <!-- An arrow out to the top right. -->
+    <Geometry x:Key="ExternalIcon">M7,17 L17,7 M8,7 H17 V16</Geometry>
+
+    <!-- A page with lines. -->
+    <Geometry x:Key="DocumentIcon">M14,2 H6 C5,2 4,3 4,4 V20 C4,21 5,22 6,22 H18 C19,22 20,21 20,20 V8 Z M14,2 V8 H20 M8,13 H16 M8,17 H16</Geometry>
+
     <!-- A circular arrow. -->
     <Geometry x:Key="RetryIcon">M3,12 A9,9 0 1 0 12,3 A9.75,9.75 0 0 0 5.26,5.74 L3,8 M3,3 V8 H8</Geometry>
 
