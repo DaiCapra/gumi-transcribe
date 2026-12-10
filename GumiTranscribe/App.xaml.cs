@@ -48,7 +48,10 @@ public partial class App : Application
                 log.Write("Windows may slow transcribing down while the app is in the background");
             }
 
-            _services.GetRequiredService<MainWindow>().ShowOnStartup();
+            // Closing it quits the app (ShutdownMode in App.xaml), even with the hidden overlay still open.
+            var mainWindow = _services.GetRequiredService<MainWindow>();
+            MainWindow = mainWindow;
+            mainWindow.ShowOnStartup();
 
             // Hidden until the hotkey is held; it shows and hides itself.
             _services.GetRequiredService<RecordingOverlay>();

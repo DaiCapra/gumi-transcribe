@@ -9,7 +9,10 @@ public static class Program
     public static void Main()
     {
         // Must run first: when the installer or updater starts the app to run its hooks, this handles them and exits.
-        VelopackApp.Build().Run();
+        // Uninstalling removes "start with Windows", which would otherwise point at the deleted exe.
+        VelopackApp.Build()
+            .OnBeforeUninstallFastCallback(_ => new StartupRegistration().SetEnabled(false))
+            .Run();
 
         // A second copy only wakes the first, which shows its window.
         using var instance = SingleInstance.Claim();

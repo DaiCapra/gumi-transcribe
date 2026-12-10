@@ -37,7 +37,8 @@ public partial class MainWindow : Window
 
         _settings = settingsController;
         Motion.IsEnabled = () => _settings.Animations;
-        _tray = new TrayIcon(BringToFront, Close);
+        // Exit shuts down rather than closing the window, which may never have been shown when starting in the tray.
+        _tray = new TrayIcon(BringToFront, () => Application.Current.Shutdown());
         Closed += (_, _) => _tray.Dispose();
 
         HistoryPanel.DataContext = history;
