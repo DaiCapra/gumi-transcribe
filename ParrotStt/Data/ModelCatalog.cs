@@ -1,20 +1,8 @@
 namespace ParrotStt.Data;
 
-public sealed class ModelCatalog(ISettingsStore settings, IModelBenchmarks benchmarks) : IModelCatalog
+public sealed class ModelCatalog(IModelBenchmarks benchmarks) : IModelCatalog
 {
-    // Built on every read so a changed repository setting applies to the next download.
-    public IReadOnlyList<ModelInfo> Models
-    {
-        get
-        {
-            var saved = settings.Load().ModelRepository;
-            var repository = ModelRepository.IsValid(saved) ? saved : ModelRepository.Default;
-
-            return _files
-                .Select(file => WithScores(file) with { Url = ModelRepository.FileUrl(repository, file.FileName) })
-                .ToList();
-        }
-    }
+    public IReadOnlyList<ModelInfo> Models => _files.Select(WithScores).ToList();
 
     // A result measured on a different file, such as an older upload, does not count.
     private ModelInfo WithScores(ModelInfo model)
@@ -29,6 +17,20 @@ public sealed class ModelCatalog(ISettingsStore settings, IModelBenchmarks bench
                 AccuracyScore = ModelScores.Accuracy(result.WordErrorRate),
             };
     }
+
+    // The multilingual Whisper models' languages, as transcribe.cpp names them. Large v3 added Cantonese.
+    // Declared before _files: static fields are set in order.
+    private static readonly string[] _whisperLanguages =
+    [
+        "af", "am", "ar", "as", "az", "ba", "be", "bg", "bn", "bo", "br", "bs", "ca", "cs", "cy", "da", "de", "el",
+        "en", "es", "et", "eu", "fa", "fi", "fo", "fr", "gl", "gu", "haw", "ha", "he", "hi", "hr", "ht", "hu", "hy",
+        "id", "is", "it", "ja", "jw", "ka", "kk", "km", "kn", "ko", "la", "lb", "ln", "lo", "lt", "lv", "mg", "mi",
+        "mk", "ml", "mn", "mr", "ms", "mt", "my", "ne", "nl", "nn", "no", "oc", "pa", "pl", "ps", "pt", "ro", "ru",
+        "sa", "sd", "si", "sk", "sl", "sn", "so", "sq", "sr", "su", "sv", "sw", "ta", "te", "tg", "th", "tk", "tl",
+        "tr", "tt", "uk", "ur", "uz", "vi", "yi", "yo", "zh",
+    ];
+
+    private static readonly string[] _largeV3Languages = [.. _whisperLanguages, "yue"];
 
     // Speed and accuracy come from benchmarks.json, written by the ParrotStt.Benchmark tool.
     private static readonly ModelInfo[] _files =
@@ -67,14 +69,32 @@ public sealed class ModelCatalog(ISettingsStore settings, IModelBenchmarks bench
             "Near-best accuracy at a reasonable speed.",
             "ggml-large-v3-turbo-q5_0.bin",
             574041195,
-            "394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2"),
+            "394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2",
+            _largeV3Languages),
         Create(
             "turbo",
             "Large v3 Turbo",
             "Most accurate, but the largest and slowest.",
             "ggml-large-v3-turbo.bin",
             1624555275,
-            "1fc70f774d38eb169993ac391eea357ef47c88757ef72ee5943879b7e8e2bc69"),
+            "1fc70f774d38eb169993ac391eea357ef47c88757ef72ee5943879b7e8e2bc69",
+            _largeV3Languages),
+
+        // Handy's pick of the quants, from its catalog (src-tauri/src/catalog/catalog.json).
+        new(
+            "cohere",
+            "Cohere Transcribe",
+            "Very accurate in 14 languages. Pick the language in Settings.",
+            "cohere-transcribe-03-2026-Q8_0.gguf",
+            ModelRepository.FileUrl(
+                ModelRepository.CohereTranscribe,
+                ModelRepository.CohereTranscribeRevision,
+                "cohere-transcribe-03-2026-Q8_0.gguf"),
+            2410655232,
+            "931916663432fd895423a4291a8400221802b288967ca2d435fc5e3141c9e71e")
+        {
+            Languages = ["en", "fr", "de", "es", "it", "pt", "nl", "pl", "el", "ar", "ja", "zh", "vi", "ko"],
+        },
     ];
 
     private static ModelInfo Create(
@@ -83,6 +103,18 @@ public sealed class ModelCatalog(ISettingsStore settings, IModelBenchmarks bench
         string description,
         string fileName,
         long sizeBytes,
-        string sha256) =>
-        new(id, name, description, fileName, ModelRepository.FileUrl(ModelRepository.Default, fileName), sizeBytes, sha256);
+        string sha256,
+        IReadOnlyList<string>? languages = null) =>
+        new(
+            id,
+            name,
+            description,
+            fileName,
+            ModelRepository.FileUrl(ModelRepository.WhisperCpp, ModelRepository.WhisperCppRevision, fileName),
+            sizeBytes,
+            sha256)
+        {
+            Languages = languages ?? _whisperLanguages,
+            DetectsLanguage = true,
+        };
 }

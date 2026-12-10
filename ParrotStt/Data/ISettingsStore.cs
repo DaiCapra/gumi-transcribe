@@ -5,18 +5,27 @@ public sealed record AppSettings
 {
     public string? ActiveModelId { get; init; }
 
-    /// <summary>Hugging Face repository the model files are downloaded from, as "owner/name".</summary>
-    public string ModelRepository { get; init; } = Data.ModelRepository.Default;
+    /// <summary>
+    /// Language to transcribe, such as "de", or null for automatic: models that detect the language do,
+    /// the others use English.
+    /// </summary>
+    public string? Language { get; init; }
 
     /// <summary>The combination held to record.</summary>
     public HotKey HotKey { get; init; } = HotKey.Default;
 
     /// <summary>Endpoint id of the microphone to record from, or null for the Windows default.</summary>
     public string? MicrophoneId { get; init; }
+
+    /// <summary>Run the model on the GPU when there is one. The CPU is used otherwise.</summary>
+    public bool UseGpu { get; init; } = true;
 }
 
 public interface ISettingsStore
 {
+    /// <summary>Raised with the new settings after each save, on the thread that saved.</summary>
+    event Action<AppSettings>? Changed;
+
     /// <summary>Returns the saved settings, or defaults when the file is missing or unreadable.</summary>
     AppSettings Load();
 

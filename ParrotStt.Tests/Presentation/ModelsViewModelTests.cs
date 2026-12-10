@@ -9,6 +9,7 @@ public class ModelsViewModelTests
     private const long Size = 147_951_465;
 
     private readonly IModelsController _controller = Substitute.For<IModelsController>();
+    private readonly IDictationController _dictation = Substitute.For<IDictationController>();
 
     [Fact]
     public void Lists_Rows()
@@ -90,8 +91,8 @@ public class ModelsViewModelTests
 
         viewModel.SortCommand.Execute(ModelSortColumn.Size);
 
-        Assert.Equal("Size ▲", viewModel.SizeHeader);
-        Assert.Equal("Name", viewModel.NameHeader);
+        Assert.Equal("SIZE ▲", viewModel.SizeHeader);
+        Assert.Equal("NAME", viewModel.NameHeader);
     }
 
     [Fact]
@@ -134,6 +135,57 @@ public class ModelsViewModelTests
         Assert.Equal("Resume", row.DownloadText);
     }
 
+    [Theory]
+    [InlineData(0, "—")]
+    [InlineData(100, "A+")]
+    [InlineData(91, "A−")]
+    [InlineData(88, "B+")]
+    [InlineData(65, "D")]
+    [InlineData(40, "F")]
+    public void Grades_Accuracy(int score, string expected)
+    {
+        var row = new ModelRowViewModel(State("base") with { AccuracyScore = score });
+
+        Assert.Equal(expected, row.AccuracyGrade);
+    }
+
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(10, 1)]
+    [InlineData(60, 3)]
+    [InlineData(90, 4)]
+    public void Shows_Speed_Bars(int score, int expected)
+    {
+        var row = new ModelRowViewModel(State("base") with { SpeedScore = score });
+
+        Assert.Equal(expected, row.SpeedLevel);
+    }
+
+    [Fact]
+    public void Shows_Large_Sizes_In_Gigabytes()
+    {
+        var row = new ModelRowViewModel(State("base") with { SizeBytes = 1624555275 });
+
+        Assert.Equal($"{1.5:0.0} GB", row.SizeText);
+    }
+
+    [Fact]
+    public void Shows_Multilingual()
+    {
+        var row = new ModelRowViewModel(State("base") with { Languages = ["sv", "en", "jw"] });
+
+        Assert.Equal("Multilingual", row.LanguagesText);
+        Assert.Equal(["English", "Javanese", "Swedish"], row.LanguageNames);
+    }
+
+    [Fact]
+    public void Shows_English_Only()
+    {
+        var row = new ModelRowViewModel(State("base"));
+
+        Assert.Equal("English only", row.LanguagesText);
+    }
+
     [Fact]
     public async Task Downloads_Model()
     {
@@ -152,6 +204,85 @@ public class ModelsViewModelTests
         viewModel.SetActiveCommand.Execute(viewModel.Rows[0]);
 
         _controller.Received().SetActiveAsync("base");
+    }
+
+    [Fact]
+    public void Cannot_Set_Active_Model_Twice()
+    {
+        var viewModel = WithModel(State("base", ModelStatus.Active));
+
+        Assert.False(viewModel.SetActiveCommand.CanExecute(viewModel.Rows[0]));
+    }
+
+    [Fact]
+    public void Shows_Switching()
+    {
+        var viewModel = WithModel(State("base", ModelStatus.Active));
+
+        _dictation.LoadingModelId.Returns("base");
+        _dictation.LoadingChanged += Raise.Event<Action>();
+
+        Assert.True(viewModel.Rows[0].IsSwitching);
+        Assert.False(viewModel.Rows[0].ShowCheck);
+    }
+
+    [Fact]
+    public void Sorts_By_Status_First()
+    {
+        var viewModel = Load(State("a"), State("b", ModelStatus.Active));
+
+        Assert.Equal(["b", "a"], viewModel.Rows.Select(row => row.Id));
+    }
+
+    [Fact]
+    public void Reverses_Status_Sort()
+    {
+        var viewModel = Load(State("a"), State("b", ModelStatus.Downloaded), State("c", ModelStatus.Active));
+
+        viewModel.SortCommand.Execute(ModelSortColumn.Status);
+
+        Assert.Equal(["a", "b", "c"], viewModel.Rows.Select(row => row.Id));
+    }
+
+    [Fact]
+    public void Lists_English_First()
+    {
+        var viewModel = Load(State("a") with { Languages = ["sv", "en", "af"] });
+
+        Assert.Equal([null, "English", "Afrikaans", "Swedish"], viewModel.LanguagePicker.Options.Select(o => o.Key));
+    }
+
+    [Fact]
+    public void Divides_After_English_Unless_Searching()
+    {
+        var viewModel = Load(State("a") with { Languages = ["sv", "en", "af"] });
+
+        Assert.Equal([false, true, false, false], viewModel.LanguagePicker.Options.Select(o => o.ShowsDivider));
+
+        viewModel.LanguagePicker.Search = "e";
+
+        Assert.All(viewModel.LanguagePicker.Options, o => Assert.False(o.ShowsDivider));
+    }
+
+    [Fact]
+    public void Searches_Languages()
+    {
+        var viewModel = Load(State("a") with { Languages = ["sv", "en", "af"] });
+
+        viewModel.LanguagePicker.Search = "swe";
+
+        Assert.Equal(["Swedish"], viewModel.LanguagePicker.Options.Select(o => o.Key));
+    }
+
+    [Fact]
+    public void Filters_By_Language()
+    {
+        var viewModel = Load(State("a") with { Languages = ["sv", "en"] }, State("b"));
+
+        viewModel.LanguagePicker.PickCommand.Execute(viewModel.LanguagePicker.Options.Single(o => o.Key == "Swedish"));
+
+        Assert.Equal([true, false], viewModel.Rows.Select(row => row.IsVisible));
+        Assert.False(viewModel.LanguagePicker.IsOpen);
     }
 
     [Fact]
@@ -200,9 +331,16 @@ public class ModelsViewModelTests
         return Load();
     }
 
+    private ModelsViewModel Load(params ModelState[] states)
+    {
+        _controller.GetModelsAsync().Returns(Models(states));
+
+        return Load();
+    }
+
     private ModelsViewModel Load()
     {
-        var viewModel = new ModelsViewModel(_controller);
+        var viewModel = new ModelsViewModel(_controller, _dictation);
         viewModel.LoadAsync().GetAwaiter().GetResult();
 
         return viewModel;
@@ -213,7 +351,7 @@ public class ModelsViewModelTests
     {
         _controller.GetModelsAsync().Returns(Models(State("tiny")));
 
-        var viewModel = new ModelsViewModel(_controller);
+        var viewModel = new ModelsViewModel(_controller, _dictation);
 
         Assert.Empty(viewModel.Rows);
         Assert.False(viewModel.IsLoaded);

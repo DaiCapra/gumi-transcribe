@@ -183,7 +183,8 @@ public sealed class ModelsController(
             downloadedBytes,
             error,
             model.SpeedScore,
-            model.AccuracyScore);
+            model.AccuracyScore,
+            model.Languages);
 
     private void OnProgress(string id, RunningDownload download, DownloadProgress progress)
     {

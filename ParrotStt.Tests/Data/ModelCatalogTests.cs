@@ -5,14 +5,12 @@ namespace ParrotStt.Tests.Data;
 
 public class ModelCatalogTests
 {
-    private readonly ISettingsStore _settings = Substitute.For<ISettingsStore>();
     private readonly IModelBenchmarks _benchmarks = Substitute.For<IModelBenchmarks>();
     private readonly ModelCatalog _catalog;
 
     public ModelCatalogTests()
     {
-        _settings.Load().Returns(new AppSettings());
-        _catalog = new ModelCatalog(_settings, _benchmarks);
+        _catalog = new ModelCatalog(_benchmarks);
     }
 
     [Fact]
@@ -20,7 +18,7 @@ public class ModelCatalogTests
     {
         var ids = _catalog.Models.Select(m => m.Id);
 
-        Assert.Equal(["tiny", "base", "small", "medium-q5", "turbo-q5", "turbo"], ids);
+        Assert.Equal(["tiny", "base", "small", "medium-q5", "turbo-q5", "turbo", "cohere"], ids);
     }
 
     [Fact]
@@ -77,18 +75,18 @@ public class ModelCatalogTests
     }
 
     [Fact]
-    public void Uses_Saved_Repository()
+    public void Urls_Pin_Revision()
     {
-        _settings.Load().Returns(new AppSettings { ModelRepository = "me/mirror" });
-
-        Assert.All(_catalog.Models, m => Assert.Contains("/me/mirror/", m.Url.ToString()));
+        Assert.All(_catalog.Models, m => Assert.DoesNotContain("/resolve/main/", m.Url.ToString()));
     }
 
     [Fact]
-    public void Ignores_Bad_Repository()
+    public void Lists_Languages()
     {
-        _settings.Load().Returns(new AppSettings { ModelRepository = "not a repo" });
+        var cohere = _catalog.Models.Single(m => m.Id == "cohere");
 
-        Assert.All(_catalog.Models, m => Assert.Contains(ModelRepository.Default, m.Url.ToString()));
+        Assert.Equal(14, cohere.LanguageCount);
+        Assert.False(cohere.DetectsLanguage);
+        Assert.All(_catalog.Models, m => Assert.Contains("en", m.Languages));
     }
 }

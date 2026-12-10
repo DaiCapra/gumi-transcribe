@@ -22,43 +22,65 @@
     <Control Style="{StaticResource Spinner}"
              Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibility}}" />
 
-    <StackPanel MaxWidth="520"
+    <Grid Visibility="{Binding IsLoaded, Converter={StaticResource BoolToVisibility}}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel MaxWidth="520" HorizontalAlignment="Left">
+            <TextBlock Text="Hotkey" FontSize="20" Margin="0,0,0,20" />
+
+            <Grid HorizontalAlignment="Left" MinWidth="280">
+                <!-- Takes focus only when clicked, so switching to this tab never starts capturing. -->
+                <TextBox x:Name="ShortcutBox"
+                         Text="{Binding BoxText, Mode=OneWay}"
+                         ToolTip="Click and press a key or combination."
+                         IsReadOnly="True"
+                         IsReadOnlyCaretVisible="False"
+                         Focusable="False"
+                         FontSize="16"
+                         PreviewMouseLeftButtonDown="OnShortcutClick"
+                         GotKeyboardFocus="OnShortcutFocus"
+                         LostKeyboardFocus="OnShortcutBlur"
+                         PreviewKeyDown="OnShortcutKeyDown"
+                         PreviewKeyUp="OnShortcutKeyUp" />
+                <TextBlock Text="Press a key combination…"
+                           FontSize="16"
+                           Foreground="{DynamicResource MutedTextBrush}"
+                           Margin="11,0,0,0"
+                           VerticalAlignment="Center"
+                           IsHitTestVisible="False">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding BoxText}" Value="">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </Grid>
+            <TextBlock Text="{Binding Error}"
+                       Style="{StaticResource HiddenWhenNoError}"
+                       Foreground="{DynamicResource ErrorTextBrush}"
+                       FontSize="12"
+                       TextWrapping="Wrap"
+                       Margin="0,6,0,0" />
+
+            <CheckBox IsChecked="{Binding Consume}"
+                      ToolTip="Other apps don't get the key while you hold it."
+                      Margin="0,20,0,0">
+                <TextBlock Text="Consume the key press" />
+            </CheckBox>
+        </StackPanel>
+
+        <Button Grid.Row="1"
+                Content="Reset to default"
                 HorizontalAlignment="Left"
-                Visibility="{Binding IsLoaded, Converter={StaticResource BoolToVisibility}}">
-        <TextBlock Text="Hotkey" FontSize="20" Margin="0,0,0,20" />
-
-        <Grid>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-            <TextBox x:Name="ShortcutBox"
-                     Text="{Binding BoxText, Mode=OneWay}"
-                     ToolTip="Click and press a key or combination."
-                     IsReadOnly="True"
-                     IsReadOnlyCaretVisible="False"
-                     FontSize="16"
-                     GotKeyboardFocus="OnShortcutFocus"
-                     LostKeyboardFocus="OnShortcutBlur"
-                     PreviewKeyDown="OnShortcutKeyDown"
-                     PreviewKeyUp="OnShortcutKeyUp" />
-            <Button Grid.Column="1"
-                    Content="Reset to default"
-                    Margin="8,0,0,0"
-                    Command="{Binding ResetCommand}" />
-        </Grid>
-        <TextBlock Text="{Binding Error}"
-                   Style="{StaticResource HiddenWhenNoError}"
-                   Foreground="{DynamicResource ErrorTextBrush}"
-                   FontSize="12"
-                   TextWrapping="Wrap"
-                   Margin="0,6,0,0" />
-
-        <CheckBox IsChecked="{Binding Consume}"
-                  ToolTip="Other apps don't get the key while you hold it."
-                  Margin="0,20,0,0">
-            <TextBlock Text="Consume the key press" />
-        </CheckBox>
-    </StackPanel>
+                Command="{Binding ResetCommand}" />
+    </Grid>
     </Grid>
 </presentation:LoadingView>

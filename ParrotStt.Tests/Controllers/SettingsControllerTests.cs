@@ -7,6 +7,7 @@ namespace ParrotStt.Tests.Controllers;
 public class SettingsControllerTests
 {
     private readonly ISettingsStore _settings = Substitute.For<ISettingsStore>();
+    private readonly IModelCatalog _catalog = Substitute.For<IModelCatalog>();
     private readonly IFolderOpener _folders = Substitute.For<IFolderOpener>();
     private readonly SettingsController _controller;
     private AppSettings _saved = new() { ActiveModelId = "tiny" };
@@ -16,7 +17,13 @@ public class SettingsControllerTests
         _settings.Load().Returns(_ => _saved);
         _settings.Update(Arg.Any<Func<AppSettings, AppSettings>>())
             .Returns(call => _saved = call.Arg<Func<AppSettings, AppSettings>>()(_saved));
-        _controller = new SettingsController(_settings, new AppPaths("C:\\data"), _folders, Substitute.For<IAppLog>());
+        _catalog.Models.Returns(
+        [
+            Model("tiny") with { Languages = ["en", "de"], DetectsLanguage = true },
+            Model("cohere") with { Languages = ["fr", "en"] },
+        ]);
+        _controller = new SettingsController(
+            _settings, _catalog, new AppPaths("C:\\data"), _folders, Substitute.For<IAppLog>());
     }
 
     [Fact]
@@ -24,16 +31,66 @@ public class SettingsControllerTests
     {
         var state = await _controller.GetSettingsAsync();
 
-        Assert.Equal(ModelRepository.Default, state.ModelRepository);
+        Assert.Null(state.Language);
         Assert.Equal("C:\\data", state.DataFolder);
     }
 
     [Fact]
-    public async Task Saves_Repository()
+    public async Task Lists_Active_Languages()
     {
-        Assert.True(await _controller.TrySetModelRepositoryAsync(" me/mirror "));
+        var state = await _controller.GetSettingsAsync();
 
-        Assert.Equal(new AppSettings { ActiveModelId = "tiny", ModelRepository = "me/mirror" }, _saved);
+        Assert.Equal([null, "en", "de"], state.Languages.Select(l => l.Code));
+        Assert.Equal(["Auto", "English", "German"], state.Languages.Select(l => l.Name));
+    }
+
+    [Fact]
+    public async Task Names_Default_Language()
+    {
+        _saved = _saved with { ActiveModelId = "cohere" };
+
+        var state = await _controller.GetSettingsAsync();
+
+        Assert.Equal("Auto (English)", state.Languages[0].Name);
+    }
+
+    [Fact]
+    public async Task Lists_All_Without_Model()
+    {
+        _saved = _saved with { ActiveModelId = null };
+
+        var state = await _controller.GetSettingsAsync();
+
+        Assert.Equal(["en", "fr", "de"], state.Languages.Skip(1).Select(l => l.Code));
+    }
+
+    [Fact]
+    public async Task Saves_Language()
+    {
+        await _controller.SetLanguageAsync("de");
+
+        Assert.Equal("de", _saved.Language);
+    }
+
+    [Fact]
+    public void Raises_On_Model_Change()
+    {
+        var raised = 0;
+        _controller.LanguagesChanged += (_, _) => raised++;
+
+        _settings.Changed += Raise.Event<Action<AppSettings>>(_saved with { ActiveModelId = "cohere" });
+        _settings.Changed += Raise.Event<Action<AppSettings>>(_saved with { ActiveModelId = "cohere", UseGpu = false });
+
+        Assert.Equal(1, raised);
+    }
+
+    [Fact]
+    public async Task Saves_Use_Gpu()
+    {
+        await _controller.SetUseGpuAsync(false);
+
+        Assert.False(_saved.UseGpu);
+        Assert.False((await _controller.GetSettingsAsync()).UseGpu);
     }
 
     [Fact]
@@ -45,10 +102,11 @@ public class SettingsControllerTests
     }
 
     [Fact]
-    public async Task Rejects_Bad_Repository()
+    public void Names_Unknown_Code()
     {
-        Assert.False(await _controller.TrySetModelRepositoryAsync("not a repo"));
-
-        _settings.DidNotReceive().Update(Arg.Any<Func<AppSettings, AppSettings>>());
+        Assert.Equal("Javanese", SettingsController.LanguageName("jw"));
+        Assert.Equal("xx", SettingsController.LanguageName("xx"));
     }
+
+    private static ModelInfo Model(string id) => new(id, id, "", id + ".bin", new Uri("https://x/"), 1, "");
 }

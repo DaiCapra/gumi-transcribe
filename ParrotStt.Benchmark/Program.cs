@@ -7,8 +7,14 @@ using ParrotStt.Data;
 // Measures each catalog model's word error rate and speed on FLEURS English and merges the
 // results into ParrotStt/Data/benchmarks.json. Run from the repo:
 //   dotnet run -c Release --project ParrotStt.Benchmark -- [--models tiny,base] [--clips 100] [--threads 8] [--output <path>]
+//     [--engine transcribe-cpp|whisper-net] [--gpu]
+// Scores are measured on the CPU so they mean the same on every machine; a --gpu run is only printed.
 
 var options = Options.Parse(args);
+
+Whisper.net.LibraryLoader.RuntimeOptions.RuntimeLibraryOrder = options.Gpu
+    ? [Whisper.net.LibraryLoader.RuntimeLibrary.Vulkan]
+    : [Whisper.net.LibraryLoader.RuntimeLibrary.Cpu];
 
 using var cancellation = new CancellationTokenSource();
 Console.CancelKeyPress += (_, e) =>
@@ -19,10 +25,9 @@ Console.CancelKeyPress += (_, e) =>
 
 var paths = AppPaths.Default;
 using var http = new HttpClient();
-var settings = new SettingsStore(paths);
 var store = new ModelStore(paths);
 var downloader = new ModelDownloader(http, store);
-var catalog = new ModelCatalog(settings, new ModelBenchmarks(new BenchmarkResults()));
+var catalog = new ModelCatalog(new ModelBenchmarks(new BenchmarkResults()));
 
 var models = catalog.Models
     .Where(model => options.Models is null || options.Models.Contains(model.Id))
@@ -49,7 +54,9 @@ try
     var datasetInfo = new BenchmarkDataset(FleursDataset.Name, clips.Select(c => c.Id).ToList(), Math.Round(clips.Sum(c => c.Seconds), 1));
     var machine = new BenchmarkMachine(CpuName(), options.Threads, RuntimeInformation.OSDescription);
 
-    Console.WriteLine($"{clips.Count} clips, {datasetInfo.AudioSeconds:0} s of audio, {options.Threads} threads, writing to {options.Output}");
+    Console.WriteLine(
+        $"{clips.Count} clips, {datasetInfo.AudioSeconds:0} s of audio, {options.Engine} on the {(options.Gpu ? "GPU" : $"CPU with {options.Threads} threads")}, " +
+        (options.Gpu ? "not saved" : $"writing to {options.Output}"));
 
     foreach (var model in models)
     {
@@ -62,9 +69,11 @@ try
         Console.WriteLine($"Measuring {model.Name}");
 
         var run = await ModelRunner.RunAsync(
+            options.Engine,
             store.GetPath(model),
             clips,
             options.Threads,
+            options.Gpu,
             (done, _) => Console.Write($"\r  {done}/{clips.Count}"),
             cancellation.Token);
 
@@ -80,6 +89,11 @@ try
         Console.WriteLine(
             $"  {result.WordErrorRate:0.00}% word errors (accuracy {ModelScores.Accuracy(result.WordErrorRate)}), " +
             $"{result.RealTimeFactor:0.00}x real time (speed {ModelScores.Speed(result.RealTimeFactor)})");
+
+        if (options.Gpu)
+        {
+            continue;
+        }
 
         // Saved after each model, so a long run that is stopped keeps what it finished.
         var merged = BenchmarkFile.Merge(
@@ -111,18 +125,39 @@ static string CpuName() =>
         ? name.Trim()
         : "Unknown CPU";
 
-internal sealed record Options(IReadOnlySet<string>? Models, int Clips, int Threads, string Output)
+internal sealed record Options(IReadOnlySet<string>? Models, int Clips, int Threads, string Output, Engine Engine, bool Gpu)
 {
     public static Options Parse(string[] args)
     {
         // whisper.cpp tends to run best near the physical core count; half the logical
         // processors is that on most CPUs with two threads per core.
-        var options = new Options(null, 100, Math.Max(1, Environment.ProcessorCount / 2), DefaultOutput());
+        var options = new Options(null, 100, Math.Max(1, Environment.ProcessorCount / 2), DefaultOutput(), Engine.TranscribeCpp, false);
 
-        for (var i = 0; i + 1 < args.Length; i += 2)
+        for (var i = 0; i < args.Length; i += 2)
         {
+            if (args[i] == "--gpu")
+            {
+                options = options with { Gpu = true };
+                i--;
+                continue;
+            }
+
+            if (i + 1 >= args.Length)
+            {
+                throw new ArgumentException($"{args[i]} needs a value");
+            }
+
             options = args[i] switch
             {
+                "--engine" => options with
+                {
+                    Engine = args[i + 1] switch
+                    {
+                        "transcribe-cpp" => Engine.TranscribeCpp,
+                        "whisper-net" => Engine.WhisperNet,
+                        _ => throw new ArgumentException($"Unknown engine {args[i + 1]}"),
+                    },
+                },
                 "--models" => options with { Models = args[i + 1].Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToHashSet() },
                 "--clips" => options with { Clips = int.Parse(args[i + 1]) },
                 "--threads" => options with { Threads = int.Parse(args[i + 1]) },

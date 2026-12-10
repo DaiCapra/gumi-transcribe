@@ -46,8 +46,17 @@ public sealed partial class HotKeyViewModel : LoadableViewModel
         await _controller.SetConsumeAsync(value);
     }
 
-    /// <summary>The shortcut box got focus: stop the hotkey so pressing it is recorded instead of starting a recording.</summary>
-    public void BeginCapture() => _controller.Pause();
+    /// <summary>
+    /// The shortcut box got focus: stop the hotkey so pressing it is recorded instead of starting a recording,
+    /// and empty the box so it prompts for a combination.
+    /// </summary>
+    public void BeginCapture()
+    {
+        _controller.Pause();
+        _pending = null;
+        Error = null;
+        BoxText = "";
+    }
 
     /// <summary>The shortcut box lost focus. A half-typed or invalid combination is dropped and the saved one shown again.</summary>
     public void EndCapture()
@@ -64,8 +73,9 @@ public sealed partial class HotKeyViewModel : LoadableViewModel
     /// <summary>
     /// Keys pressed in the shortcut box. A full, valid combination is saved at once; a null key means
     /// only modifiers are down so far, and an invalid one shows why without saving.
+    /// Returns whether a new shortcut was saved.
     /// </summary>
-    public async Task CaptureAsync(ShortcutModifiers modifiers, int? virtualKey)
+    public async Task<bool> CaptureAsync(ShortcutModifiers modifiers, int? virtualKey)
     {
         Error = null;
 
@@ -73,16 +83,16 @@ public sealed partial class HotKeyViewModel : LoadableViewModel
         {
             _pending = null;
             BoxText = new Shortcut(modifiers, 0).Display;
-            return;
+            return false;
         }
 
-        await SaveAsync(new Shortcut(modifiers, virtualKey.Value));
+        return await SaveAsync(new Shortcut(modifiers, virtualKey.Value));
     }
 
     [RelayCommand]
     private Task Reset() => SaveAsync(_controller.Default);
 
-    private async Task SaveAsync(Shortcut shortcut)
+    private async Task<bool> SaveAsync(Shortcut shortcut)
     {
         _pending = shortcut;
         BoxText = shortcut.Display;
@@ -90,11 +100,11 @@ public sealed partial class HotKeyViewModel : LoadableViewModel
         if (await _controller.TrySetAsync(shortcut))
         {
             Show(shortcut);
+            return true;
         }
-        else
-        {
-            Error = shortcut.Problem;
-        }
+
+        Error = shortcut.Problem;
+        return false;
     }
 
     private void Show(Shortcut shortcut)

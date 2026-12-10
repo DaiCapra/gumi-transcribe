@@ -16,6 +16,7 @@ public partial class MainWindow : Window
     public MainWindow(
         HistoryViewModel history,
         ModelsViewModel models,
+        ActiveModelViewModel activeModel,
         HotKeyViewModel hotKey,
         SettingsViewModel settings,
         LogViewModel log)
@@ -24,6 +25,9 @@ public partial class MainWindow : Window
 
         HistoryPanel.DataContext = history;
         ModelsPanel.DataContext = models;
+        ActiveModelFooter.DataContext = activeModel;
+        // async void: an event handler. A failure reaches the app's UI-thread error handler.
+        Loaded += async (_, _) => await activeModel.LoadAsync();
         HotKeyPanel.DataContext = hotKey;
         SettingsPanel.DataContext = settings;
         LogPanel.DataContext = log;
@@ -44,6 +48,8 @@ public partial class MainWindow : Window
             DragMove();
         }
     }
+
+    private void OnActiveModelClick(object sender, RoutedEventArgs e) => Tabs.SelectedItem = ModelsTab;
 
     private void OnMinimizeClick(object sender, RoutedEventArgs e) => SystemCommands.MinimizeWindow(this);
 

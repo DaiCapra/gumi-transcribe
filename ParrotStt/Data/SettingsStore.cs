@@ -11,6 +11,8 @@ public sealed class SettingsStore(AppPaths paths) : ISettingsStore
     private readonly object _lock = new();
     private AppSettings? _cached;
 
+    public event Action<AppSettings>? Changed;
+
     // Cached because the catalog and controllers load settings many times a second during a download.
     public AppSettings Load()
     {
@@ -24,16 +26,21 @@ public sealed class SettingsStore(AppPaths paths) : ISettingsStore
 
     public AppSettings Update(Func<AppSettings, AppSettings> change)
     {
+        AppSettings settings;
+
         lock (_lock)
         {
-            var settings = change(_cached ??= Read());
+            settings = change(_cached ??= Read());
 
             Directory.CreateDirectory(_paths.Root);
             File.WriteAllText(_paths.SettingsFile, JsonSerializer.Serialize(settings, _options));
             _cached = settings;
-
-            return settings;
         }
+
+        // Outside the lock, so a listener can load settings without waiting on itself.
+        Changed?.Invoke(settings);
+
+        return settings;
     }
 
     private AppSettings Read()

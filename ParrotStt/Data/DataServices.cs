@@ -19,7 +19,7 @@ public static class DataServices
         services.AddSingleton<IFolderOpener, FolderOpener>();
         services.AddSingleton<IAudioDevices, AudioDevices>();
         services.AddSingleton<IAudioRecorder, AudioRecorder>();
-        services.AddSingleton<ITranscriber, Transcriber>();
+        services.AddSingleton<ITranscriber, TranscribeCppTranscriber>();
         services.AddSingleton<IKeyboardHook, KeyboardHook>();
         services.AddSingleton<ICrashLog>(provider => new CrashLog(provider.GetRequiredService<AppPaths>()));
 

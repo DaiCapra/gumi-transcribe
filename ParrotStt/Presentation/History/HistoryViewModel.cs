@@ -12,21 +12,17 @@ namespace ParrotStt.Presentation.History;
 public sealed partial class HistoryViewModel : LoadableViewModel
 {
     private readonly IDictationController _dictation;
-    private readonly IHotKeyController _hotKey;
     private readonly SynchronizationContext? _context;
     private DictationState _state;
-    private string _hotKeyDisplay = "";
 
-    public HistoryViewModel(IDictationController dictation, IHotKeyController hotKey)
+    public HistoryViewModel(IDictationController dictation)
     {
         _dictation = dictation;
-        _hotKey = hotKey;
         _context = SynchronizationContext.Current;
         _state = dictation.State;
 
         _dictation.StateChanged += state => OnUiThread(() => Show(state));
         _dictation.Transcribed += transcript => OnUiThread(() => Show(transcript));
-        _hotKey.Changed += (_, _) => OnUiThread(async () => await RefreshHotKeyAsync());
     }
 
     [ObservableProperty]
@@ -48,7 +44,11 @@ public sealed partial class HistoryViewModel : LoadableViewModel
 
     public bool HasResult => ResultText is not null;
 
-    protected override Task LoadContentAsync() => RefreshHotKeyAsync();
+    protected override Task LoadContentAsync()
+    {
+        Show(_state);
+        return Task.CompletedTask;
+    }
 
     /// <summary>The hold-to-talk button went down. Does the same as pressing the hotkey.</summary>
     public Task PressAsync() => _dictation.PressAsync();
@@ -57,12 +57,6 @@ public sealed partial class HistoryViewModel : LoadableViewModel
 
     [RelayCommand(CanExecute = nameof(HasResult))]
     private void Copy() => Clipboard.SetText(ResultText!);
-
-    private async Task RefreshHotKeyAsync()
-    {
-        _hotKeyDisplay = (await _hotKey.GetCurrentAsync()).Display;
-        Show(_state);
-    }
 
     private void Show(DictationState state)
     {
@@ -73,7 +67,7 @@ public sealed partial class HistoryViewModel : LoadableViewModel
         {
             DictationStatus.Recording => "Listening…",
             DictationStatus.Transcribing => "Transcribing…",
-            _ => state.Message ?? $"Hold {_hotKeyDisplay} to talk.",
+            _ => state.Message ?? "",
         };
     }
 
@@ -84,6 +78,7 @@ public sealed partial class HistoryViewModel : LoadableViewModel
             " · ",
             $"{transcript.Duration.TotalSeconds:F1} s",
             transcript.ModelName,
+            transcript.UsedGpu ? "GPU" : "CPU",
             $"transcribed in {transcript.ProcessingTime.TotalSeconds:F1} s");
     }
 

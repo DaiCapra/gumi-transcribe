@@ -1,18 +1,17 @@
-using System.Text.RegularExpressions;
-
 namespace ParrotStt.Data;
 
-/// <summary>Rules for the Hugging Face repository that model files come from.</summary>
-public static partial class ModelRepository
+/// <summary>
+/// The Hugging Face repositories model files come from. URLs name a commit, not a branch, so a later upload
+/// can't change a file under us; the SHA-256 check would reject it anyway.
+/// </summary>
+public static class ModelRepository
 {
-    public const string Default = "ggerganov/whisper.cpp";
+    public const string WhisperCpp = "ggerganov/whisper.cpp";
+    public const string WhisperCppRevision = "5359861c739e955e79d9a303bcbc70fb988958b1";
 
-    public static bool IsValid(string? repository) =>
-        repository is not null && Pattern().IsMatch(repository);
+    public const string CohereTranscribe = "handy-computer/cohere-transcribe-03-2026-gguf";
+    public const string CohereTranscribeRevision = "dfa4adebb64f3076b7b6b90b721275cc069cb421";
 
-    public static Uri FileUrl(string repository, string fileName) =>
-        new($"https://huggingface.co/{repository}/resolve/main/{fileName}");
-
-    [GeneratedRegex(@"^[A-Za-z0-9][\w.-]*/[A-Za-z0-9][\w.-]*$")]
-    private static partial Regex Pattern();
+    public static Uri FileUrl(string repository, string revision, string fileName) =>
+        new($"https://huggingface.co/{repository}/resolve/{revision}/{fileName}");
 }

@@ -6,13 +6,15 @@ namespace ParrotStt.Tests.Presentation;
 
 public class SettingsViewModelTests
 {
+    private static readonly LanguageOption[] _languages =
+        [new(null, "Auto"), new("en", "English"), new("de", "German")];
+
     private readonly ISettingsController _controller = Substitute.For<ISettingsController>();
     private readonly SettingsViewModel _viewModel;
 
     public SettingsViewModelTests()
     {
-        _controller.GetSettingsAsync().Returns(new SettingsState("me/mirror", "owner/default", "C:\\data"));
-        _controller.TrySetModelRepositoryAsync(Arg.Any<string>()).Returns(true);
+        _controller.GetSettingsAsync().Returns(new SettingsState("de", _languages, "C:\\data", UseGpu: true));
         _viewModel = new SettingsViewModel(_controller);
         _viewModel.LoadAsync().GetAwaiter().GetResult();
     }
@@ -20,37 +22,45 @@ public class SettingsViewModelTests
     [Fact]
     public void Shows_Settings()
     {
-        Assert.Equal("me/mirror", _viewModel.ModelRepository);
+        Assert.Equal("de", _viewModel.LanguagePicker.SelectedKey);
+        Assert.Equal("German", _viewModel.LanguagePicker.Text);
+        Assert.Equal(3, _viewModel.LanguagePicker.Options.Count);
         Assert.Equal("C:\\data", _viewModel.DataFolder);
+        _controller.DidNotReceive().SetLanguageAsync(Arg.Any<string?>());
     }
 
     [Fact]
-    public void Saves_Repository()
+    public void Saves_Language()
     {
-        _viewModel.ModelRepository = "other/mirror";
+        _viewModel.LanguagePicker.PickCommand.Execute(_viewModel.LanguagePicker.Options[0]);
 
-        _viewModel.SaveCommand.Execute(null);
-
-        _controller.Received(1).TrySetModelRepositoryAsync("other/mirror");
+        _controller.Received(1).SetLanguageAsync(null);
     }
 
     [Fact]
-    public void Skips_Unchanged_Repository()
+    public void Shows_Unlisted_As_Auto()
     {
-        _viewModel.SaveCommand.Execute(null);
+        _controller.GetSettingsAsync().Returns(new SettingsState("fr", _languages, "C:\\data", UseGpu: true));
 
-        _controller.DidNotReceive().TrySetModelRepositoryAsync(Arg.Any<string>());
+        _controller.LanguagesChanged += Raise.Event<EventHandler>(_controller, EventArgs.Empty);
+
+        Assert.Null(_viewModel.LanguagePicker.SelectedKey);
+        _controller.DidNotReceive().SetLanguageAsync(Arg.Any<string?>());
     }
 
     [Fact]
-    public void Shows_Error()
+    public void Shows_Gpu_Choice()
     {
-        _controller.TrySetModelRepositoryAsync(Arg.Any<string>()).Returns(false);
-        _viewModel.ModelRepository = "not a repo";
+        Assert.True(_viewModel.UseGpu);
+        _controller.DidNotReceive().SetUseGpuAsync(Arg.Any<bool>());
+    }
 
-        _viewModel.SaveCommand.Execute(null);
+    [Fact]
+    public void Saves_Gpu_Choice()
+    {
+        _viewModel.UseGpu = false;
 
-        Assert.NotNull(_viewModel.Error);
+        _controller.Received(1).SetUseGpuAsync(false);
     }
 
     [Fact]
@@ -59,13 +69,5 @@ public class SettingsViewModelTests
         _viewModel.OpenDataFolderCommand.Execute(null);
 
         _controller.Received(1).OpenDataFolderAsync();
-    }
-
-    [Fact]
-    public void Resets_Repository()
-    {
-        _viewModel.ResetCommand.Execute(null);
-
-        _controller.Received(1).TrySetModelRepositoryAsync("owner/default");
     }
 }

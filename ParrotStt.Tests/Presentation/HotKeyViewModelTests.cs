@@ -89,4 +89,16 @@ public class HotKeyViewModelTests
 
         _controller.Received(1).Pause();
     }
+
+    [Fact]
+    public async Task Empties_Box_While_Capturing_And_Restores_It_After()
+    {
+        await _viewModel.LoadAsync();
+
+        _viewModel.BeginCapture();
+        Assert.Equal("", _viewModel.BoxText);
+
+        _viewModel.EndCapture();
+        Assert.Equal("Win+F12", _viewModel.BoxText);
+    }
 }

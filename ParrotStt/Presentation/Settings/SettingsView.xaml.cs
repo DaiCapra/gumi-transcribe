@@ -1,5 +1,3 @@
-using System.Windows.Input;
-
 namespace ParrotStt.Presentation.Settings;
 
 public partial class SettingsView : LoadingView
@@ -8,7 +6,4 @@ public partial class SettingsView : LoadingView
     {
         InitializeComponent();
     }
-
-    private void OnRepositoryLostFocus(object sender, KeyboardFocusChangedEventArgs e) =>
-        ((SettingsViewModel)DataContext).SaveCommand.Execute(null);
 }

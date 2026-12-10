@@ -16,23 +16,23 @@ public class DictationControllerTests
     private readonly ITranscriber _transcriber = Substitute.For<ITranscriber>();
     private readonly IModelStore _store = Substitute.For<IModelStore>();
     private readonly IAppLog _log = Substitute.For<IAppLog>();
+    private readonly ISettingsStore _settings = Substitute.For<ISettingsStore>();
     private readonly DictationController _controller;
     private readonly List<Transcript> _transcripts = [];
     private AppSettings _saved = new() { ActiveModelId = "tiny", MicrophoneId = "mic-1" };
 
     public DictationControllerTests()
     {
-        var settings = Substitute.For<ISettingsStore>();
-        settings.Load().Returns(_ => _saved);
+        _settings.Load().Returns(_ => _saved);
         var catalog = Substitute.For<IModelCatalog>();
         catalog.Models.Returns([_tiny]);
         _store.IsDownloaded(_tiny).Returns(true);
         _store.GetPath(_tiny).Returns("C:\\models\\ggml-tiny.bin");
         _recorder.Stop().Returns(new float[OneSecond]);
-        _transcriber.TranscribeAsync(Arg.Any<float[]>(), Arg.Any<CancellationToken>()).Returns("hello world");
+        _transcriber.TranscribeAsync(Arg.Any<float[]>(), Arg.Any<string?>(), Arg.Any<CancellationToken>()).Returns("hello world");
 
         _controller = new DictationController(
-            _hook, _recorder, _transcriber, settings, catalog, _store,
+            _hook, _recorder, _transcriber, _settings, catalog, _store,
             Substitute.For<IModelsController>(), _log);
         _controller.Transcribed += _transcripts.Add;
     }
@@ -67,7 +67,39 @@ public class DictationControllerTests
     {
         await RecordAsync();
 
-        await _transcriber.Received().LoadAsync("C:\\models\\ggml-tiny.bin", Accelerator.Cpu, Arg.Any<CancellationToken>());
+        await _transcriber.Received().LoadAsync("C:\\models\\ggml-tiny.bin", Accelerator.Gpu, Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Uses_Cpu_Setting()
+    {
+        _saved = _saved with { UseGpu = false };
+
+        await RecordAsync();
+
+        await _transcriber.Received().LoadAsync(Arg.Any<string>(), Accelerator.Cpu, Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Reports_Gpu_Use()
+    {
+        _transcriber.UsesGpu.Returns(true);
+
+        await RecordAsync();
+
+        Assert.True(Assert.Single(_transcripts).UsedGpu);
+    }
+
+    [Fact]
+    public async Task Reloads_When_Gpu_Toggled()
+    {
+        _controller.Start();
+        await WaitForLoadAsync(Accelerator.Gpu);
+
+        _saved = _saved with { UseGpu = false };
+        _settings.Changed += Raise.Event<Action<AppSettings>>(_saved);
+
+        await WaitForLoadAsync(Accelerator.Cpu);
     }
 
     [Fact]
@@ -105,7 +137,7 @@ public class DictationControllerTests
     [Fact]
     public async Task Skips_Empty_Text()
     {
-        _transcriber.TranscribeAsync(Arg.Any<float[]>(), Arg.Any<CancellationToken>()).Returns("");
+        _transcriber.TranscribeAsync(Arg.Any<float[]>(), Arg.Any<string?>(), Arg.Any<CancellationToken>()).Returns("");
 
         await RecordAsync();
 
@@ -144,12 +176,44 @@ public class DictationControllerTests
     [Fact]
     public async Task Reports_Failed_Transcription()
     {
-        _transcriber.TranscribeAsync(Arg.Any<float[]>(), Arg.Any<CancellationToken>()).ThrowsAsync(new InvalidOperationException("boom"));
+        _transcriber.TranscribeAsync(Arg.Any<float[]>(), Arg.Any<string?>(), Arg.Any<CancellationToken>()).ThrowsAsync(new InvalidOperationException("boom"));
 
         await RecordAsync();
 
         Assert.Equal(DictationStatus.Idle, _controller.State.Status);
         Assert.Contains("boom", _controller.State.Message);
+    }
+
+    [Fact]
+    public async Task Passes_Language()
+    {
+        _saved = _saved with { Language = "en" };
+
+        await RecordAsync();
+
+        await _transcriber.Received().TranscribeAsync(Arg.Any<float[]>(), "en", Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public void Uses_Chosen_Language()
+    {
+        Assert.Equal("de", DictationController.LanguageFor(_tiny with { Languages = ["en", "de"] }, "de"));
+    }
+
+    [Fact]
+    public void Detects_Unlisted_Language()
+    {
+        var detecting = _tiny with { Languages = ["en", "de"], DetectsLanguage = true };
+
+        Assert.Null(DictationController.LanguageFor(detecting, "fr"));
+        Assert.Null(DictationController.LanguageFor(detecting, null));
+    }
+
+    [Fact]
+    public void Defaults_Unsupported_Language()
+    {
+        Assert.Equal("en", DictationController.LanguageFor(_tiny with { Languages = ["fr", "en"] }, "sv"));
+        Assert.Equal("en", DictationController.LanguageFor(_tiny with { Languages = ["fr", "en"] }, null));
     }
 
     [Fact]
@@ -184,6 +248,47 @@ public class DictationControllerTests
         _hook.Pressed += Raise.Event<Action>();
 
         Assert.Equal(DictationStatus.Recording, _controller.State.Status);
+    }
+
+    [Fact]
+    public async Task Reports_Loading_Model()
+    {
+        var load = new TaskCompletionSource();
+        _transcriber.LoadAsync(Arg.Any<string>(), Arg.Any<Accelerator>(), Arg.Any<CancellationToken>()).Returns(load.Task);
+        var seen = new List<string?>();
+        _controller.LoadingChanged += () => seen.Add(_controller.LoadingModelId);
+
+        _controller.Start();
+        await WaitForLoadAsync(Accelerator.Gpu);
+        load.SetResult();
+
+        await WaitUntilAsync(() => seen.Count == 2);
+        Assert.Equal(["tiny", null], seen);
+    }
+
+    private static async Task WaitUntilAsync(Func<bool> condition)
+    {
+        for (var i = 0; i < 200 && !condition(); i++)
+        {
+            await Task.Delay(10);
+        }
+    }
+
+    private async Task WaitForLoadAsync(Accelerator accelerator)
+    {
+        // Preloading runs in the background after Start or a settings change.
+        for (var i = 0; i < 100; i++)
+        {
+            if (_transcriber.ReceivedCalls().Any(call =>
+                call.GetMethodInfo().Name == nameof(ITranscriber.LoadAsync) && Equals(call.GetArguments()[1], accelerator)))
+            {
+                return;
+            }
+
+            await Task.Delay(10);
+        }
+
+        Assert.Fail($"The model was not loaded with {accelerator}.");
     }
 
     private async Task RecordAsync(float level = 0.1f)

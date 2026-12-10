@@ -22,7 +22,8 @@ public sealed record ModelState(
     long DownloadedBytes,
     string? Error,
     int SpeedScore = 0,
-    int AccuracyScore = 0);
+    int AccuracyScore = 0,
+    IReadOnlyList<string>? Languages = null);
 
 /// <summary>
 /// Every method that touches the disk or network is async and does that work off the

@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Text;
+using ParrotStt.Data;
 using Whisper.net;
 
 namespace ParrotStt.Benchmark;
@@ -11,27 +12,78 @@ public sealed record RunResult(IReadOnlyList<string> Transcripts, double AudioSe
     public double RealTimeFactor => ProcessingSeconds > 0 ? AudioSeconds / ProcessingSeconds : 0;
 }
 
-/// <summary>Transcribes clips with one model on the CPU and times it.</summary>
+public enum Engine
+{
+    WhisperNet,
+    TranscribeCpp,
+}
+
+/// <summary>Transcribes clips with one model and times it.</summary>
 public static class ModelRunner
 {
     public static async Task<RunResult> RunAsync(
+        Engine engine,
         string modelPath,
         IReadOnlyList<FleursClip> clips,
         int threads,
+        bool gpu,
         Action<int, string> onClip,
         CancellationToken cancellationToken)
     {
-        using var factory = WhisperFactory.FromPath(modelPath);
+        // Read up front, so only transcription is timed.
+        var audio = clips.Select(clip => WaveFile.ReadSamples(clip.AudioPath)).ToList();
+
+        return engine == Engine.WhisperNet
+            ? await RunWhisperNetAsync(modelPath, clips, audio, threads, gpu, onClip, cancellationToken)
+            : await RunTranscribeCppAsync(modelPath, clips, audio, threads, gpu, onClip, cancellationToken);
+    }
+
+    private static async Task<RunResult> RunTranscribeCppAsync(
+        string modelPath,
+        IReadOnlyList<FleursClip> clips,
+        List<float[]> audio,
+        int threads,
+        bool gpu,
+        Action<int, string> onClip,
+        CancellationToken cancellationToken)
+    {
+        using var transcriber = new TranscribeCppTranscriber(threads: threads);
+        await transcriber.LoadAsync(modelPath, gpu ? Accelerator.Gpu : Accelerator.Cpu, cancellationToken);
+
+        if (gpu && !transcriber.UsesGpu)
+        {
+            throw new InvalidOperationException("The model did not load on the GPU.");
+        }
+
+        return await TimeAsync(clips, audio, samples => transcriber.TranscribeAsync(samples, "en", cancellationToken), onClip);
+    }
+
+    private static async Task<RunResult> RunWhisperNetAsync(
+        string modelPath,
+        IReadOnlyList<FleursClip> clips,
+        List<float[]> audio,
+        int threads,
+        bool gpu,
+        Action<int, string> onClip,
+        CancellationToken cancellationToken)
+    {
+        using var factory = WhisperFactory.FromPath(modelPath, new WhisperFactoryOptions { UseGpu = gpu });
         await using var processor = factory.CreateBuilder()
             .WithLanguage("en")
             .WithThreads(threads)
             .Build();
 
-        // Read up front, so only transcription is timed.
-        var audio = clips.Select(clip => WaveFile.ReadSamples(clip.AudioPath)).ToList();
+        return await TimeAsync(clips, audio, samples => TranscribeAsync(processor, samples, cancellationToken), onClip);
+    }
 
+    private static async Task<RunResult> TimeAsync(
+        IReadOnlyList<FleursClip> clips,
+        List<float[]> audio,
+        Func<float[], Task<string>> transcribe,
+        Action<int, string> onClip)
+    {
         // The first clip is slower while buffers are allocated and caches warm up.
-        await TranscribeAsync(processor, audio[0], cancellationToken);
+        await transcribe(audio[0]);
 
         var transcripts = new List<string>(clips.Count);
         var processing = TimeSpan.Zero;
@@ -39,7 +91,7 @@ public static class ModelRunner
         foreach (var samples in audio)
         {
             var started = Stopwatch.GetTimestamp();
-            var text = await TranscribeAsync(processor, samples, cancellationToken);
+            var text = await transcribe(samples);
             processing += Stopwatch.GetElapsedTime(started);
 
             transcripts.Add(text);

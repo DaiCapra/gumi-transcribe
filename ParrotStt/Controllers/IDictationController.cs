@@ -12,13 +12,15 @@ public sealed record DictationState(DictationStatus Status, string? Message = nu
 
 /// <param name="Duration">Length of the recorded clip.</param>
 /// <param name="ProcessingTime">How long the model took to transcribe it.</param>
+/// <param name="UsedGpu">True when it ran on a GPU, false on the CPU.</param>
 public sealed record Transcript(
     string Text,
     DateTimeOffset RecordedAt,
     TimeSpan Duration,
     string ModelId,
     string ModelName,
-    TimeSpan ProcessingTime);
+    TimeSpan ProcessingTime,
+    bool UsedGpu);
 
 /// <summary>
 /// Hold the hotkey (or call <see cref="PressAsync"/>) to record; let go to transcribe.
@@ -36,6 +38,12 @@ public interface IDictationController
 
     /// <summary>A clip was transcribed into non-empty text. May be raised on any thread.</summary>
     event Action<Transcript>? Transcribed;
+
+    /// <summary>Id of the model being loaded after a switch, or null when none is.</summary>
+    string? LoadingModelId { get; }
+
+    /// <summary><see cref="LoadingModelId"/> changed. May be raised on any thread.</summary>
+    event Action? LoadingChanged;
 
     /// <summary>Starts listening for the hotkey and loads the active model. Call once, on the UI thread.</summary>
     void Start();

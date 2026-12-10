@@ -2,23 +2,28 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ParrotStt.Controllers;
+using ParrotStt.Presentation.Languages;
 
 namespace ParrotStt.Presentation.Models;
 
 public sealed partial class ModelsViewModel : LoadableViewModel
 {
     private readonly IModelsController _controller;
+    private readonly IDictationController _dictation;
     private readonly SynchronizationContext? _context;
     private bool _refreshing;
     private bool _refreshAgain;
     private Dictionary<string, int> _catalogOrder = [];
 
-    public ModelsViewModel(IModelsController controller)
+    public ModelsViewModel(IModelsController controller, IDictationController dictation)
     {
         _controller = controller;
+        _dictation = dictation;
         _context = SynchronizationContext.Current;
 
         _controller.Changed += OnChanged;
+        _dictation.LoadingChanged += OnLoadingChanged;
+        LanguagePicker.Picked += (_, name) => SelectedLanguage = name;
     }
 
     public ObservableCollection<ModelRowViewModel> Rows { get; } = [];
@@ -36,24 +41,50 @@ public sealed partial class ModelsViewModel : LoadableViewModel
     [RelayCommand]
     private void ClearSearch() => SearchText = "";
 
-    /// <summary>The column the rows are sorted by, or null for catalog order.</summary>
+    /// <summary>Filters the rows by language: all languages, then English, then the rest A to Z.</summary>
+    public LanguagePickerViewModel LanguagePicker { get; } = new();
+
+    /// <summary>Only models that transcribe this language are shown; null shows every model.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(NameHeader), nameof(SizeHeader), nameof(SpeedHeader), nameof(AccuracyHeader))]
-    public partial ModelSortColumn? SortColumn { get; private set; }
+    public partial string? SelectedLanguage { get; private set; }
+
+    partial void OnSelectedLanguageChanged(string? value) => ApplyFilter();
+
+    // Every language any model lists, keyed by name.
+    private void CollectLanguages()
+    {
+        var names = Rows.SelectMany(row => row.LanguageNames).Distinct();
+        var items = LanguageOrder.EnglishFirst(names)
+            .Select(name => new LanguagePickerItem(name, name, DividerAfter: name == LanguageOrder.English))
+            .Prepend(new LanguagePickerItem(null, "All languages"))
+            .ToList();
+
+        LanguagePicker.SetItems(items);
+    }
+
+    /// <summary>The column the rows are sorted by, or null for catalog order. Starts with ready-to-use models first.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(
+        nameof(StatusSortArrow), nameof(NameHeader), nameof(SizeHeader), nameof(SpeedHeader), nameof(AccuracyHeader))]
+    public partial ModelSortColumn? SortColumn { get; private set; } = ModelSortColumn.Status;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(NameHeader), nameof(SizeHeader), nameof(SpeedHeader), nameof(AccuracyHeader))]
-    public partial bool SortDescending { get; private set; }
+    [NotifyPropertyChangedFor(
+        nameof(StatusSortArrow), nameof(NameHeader), nameof(SizeHeader), nameof(SpeedHeader), nameof(AccuracyHeader))]
+    public partial bool SortDescending { get; private set; } = true;
 
-    public string NameHeader => Header("Name", ModelSortColumn.Name);
+    /// <summary>The status column's header is an icon; this is the sort arrow beside it, or empty.</summary>
+    public string StatusSortArrow => Header("", ModelSortColumn.Status).Trim();
 
-    public string SizeHeader => Header("Size", ModelSortColumn.Size);
+    public string NameHeader => Header("NAME", ModelSortColumn.Name);
 
-    public string SpeedHeader => Header("Speed", ModelSortColumn.Speed);
+    public string SizeHeader => Header("SIZE", ModelSortColumn.Size);
 
-    public string AccuracyHeader => Header("Accuracy", ModelSortColumn.Accuracy);
+    public string SpeedHeader => Header("SPEED", ModelSortColumn.Speed);
 
-    // A new column starts with the best models first: A to Z, smallest, fastest, most accurate.
+    public string AccuracyHeader => Header("EN", ModelSortColumn.Accuracy);
+
+    // A new column starts with the best models first: ready to use, A to Z, smallest, fastest, most accurate.
     // Clicking the same column again reverses it.
     [RelayCommand]
     private void Sort(ModelSortColumn column)
@@ -65,7 +96,7 @@ public sealed partial class ModelsViewModel : LoadableViewModel
         else
         {
             SortColumn = column;
-            SortDescending = column is ModelSortColumn.Speed or ModelSortColumn.Accuracy;
+            SortDescending = column is ModelSortColumn.Status or ModelSortColumn.Speed or ModelSortColumn.Accuracy;
         }
 
         ApplySort();
@@ -78,7 +109,8 @@ public sealed partial class ModelsViewModel : LoadableViewModel
     [RelayCommand]
     private void Cancel(ModelRowViewModel row) => _controller.CancelDownload(row.Id);
 
-    [RelayCommand(AllowConcurrentExecutions = true)]
+    // The card click asks CanExecute first, so cards that cannot become active leave the click unhandled.
+    [RelayCommand(AllowConcurrentExecutions = true, CanExecute = nameof(CanSetActive))]
     private async Task SetActive(ModelRowViewModel row)
     {
         try
@@ -92,8 +124,31 @@ public sealed partial class ModelsViewModel : LoadableViewModel
         }
     }
 
+    private static bool CanSetActive(ModelRowViewModel? row) => row?.CanSetActive == true;
+
     [RelayCommand(AllowConcurrentExecutions = true)]
     private Task Delete(ModelRowViewModel row) => _controller.DeleteAsync(row.Id);
+
+    private void OnLoadingChanged()
+    {
+        if (_context is null || _context == SynchronizationContext.Current)
+        {
+            ShowLoading();
+        }
+        else
+        {
+            _context.Post(_ => ShowLoading(), null);
+        }
+    }
+
+    private void ShowLoading()
+    {
+        var loading = _dictation.LoadingModelId;
+        foreach (var row in Rows)
+        {
+            row.IsSwitching = row.Id == loading;
+        }
+    }
 
     // async void: an event handler. A failure reaches the app's UI-thread error handler.
     private async void OnChanged(object? sender, EventArgs e)
@@ -153,6 +208,8 @@ public sealed partial class ModelsViewModel : LoadableViewModel
             }
         }
 
+        ShowLoading();
+        CollectLanguages();
         ApplySort();
         ApplyFilter();
     }
@@ -165,6 +222,7 @@ public sealed partial class ModelsViewModel : LoadableViewModel
 
         var sorted = SortColumn switch
         {
+            ModelSortColumn.Status => Order(byCatalog, row => row.Status, Comparer<ModelStatus>.Default),
             ModelSortColumn.Name => Order(byCatalog, row => row.Name, StringComparer.CurrentCultureIgnoreCase),
             ModelSortColumn.Size => Order(byCatalog, row => row.SizeBytes, Comparer<long>.Default),
             ModelSortColumn.Speed => Order(byCatalog, row => row.SpeedScore, Comparer<int>.Default),
@@ -199,8 +257,11 @@ public sealed partial class ModelsViewModel : LoadableViewModel
     {
         foreach (var row in Rows)
         {
-            row.IsVisible = FuzzyMatch.Matches(SearchText, row.Name)
+            var matchesText = FuzzyMatch.Matches(SearchText, row.Name)
                 || row.Description.Contains(SearchText.Trim(), StringComparison.OrdinalIgnoreCase);
+            var matchesLanguage = SelectedLanguage is null || row.LanguageNames.Contains(SelectedLanguage);
+
+            row.IsVisible = matchesText && matchesLanguage;
         }
 
         OnPropertyChanged(nameof(HasNoMatches));

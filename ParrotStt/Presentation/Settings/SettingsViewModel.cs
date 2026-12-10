@@ -1,69 +1,97 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ParrotStt.Controllers;
+using ParrotStt.Presentation.Languages;
 
 namespace ParrotStt.Presentation.Settings;
 
 public sealed partial class SettingsViewModel : LoadableViewModel
 {
     private readonly ISettingsController _controller;
-    private string _defaultRepository = "";
-    private string _savedRepository = "";
+    private readonly SynchronizationContext? _context;
+
+    // Set while values come from the controller, so showing them doesn't save them back.
+    private bool _showing;
 
     public SettingsViewModel(ISettingsController controller)
     {
         _controller = controller;
+        _context = SynchronizationContext.Current;
+
+        _controller.LanguagesChanged += OnLanguagesChanged;
+        LanguagePicker.Picked += OnLanguagePicked;
     }
 
     [ObservableProperty]
     public partial string DataFolder { get; private set; } = "";
 
+    /// <summary>Auto first, then the active model's languages, keyed by code. Saved as soon as one is picked.</summary>
+    public LanguagePickerViewModel LanguagePicker { get; } = new();
+
+    /// <summary>Saved as soon as it changes.</summary>
     [ObservableProperty]
-    public partial string ModelRepository { get; set; } = "";
+    public partial bool UseGpu { get; set; }
 
     protected override async Task LoadContentAsync()
     {
         var state = await _controller.GetSettingsAsync();
 
-        _defaultRepository = state.DefaultModelRepository;
-        _savedRepository = state.ModelRepository;
-        ModelRepository = state.ModelRepository;
+        Show(state);
         DataFolder = state.DataFolder;
     }
 
-    [ObservableProperty]
-    public partial string? Error { get; private set; }
+    // async void is safe here: a failure reaches the app's UI-thread error handler, which logs it.
+    private async void OnLanguagePicked(object? sender, string? code) => await _controller.SetLanguageAsync(code);
 
-    partial void OnModelRepositoryChanged(string value) => Error = null;
-
-    /// <summary>Saves the repository if it changed. Runs on Enter and when the box loses focus.</summary>
-    [RelayCommand]
-    private async Task Save()
+    async partial void OnUseGpuChanged(bool value)
     {
-        if (ModelRepository.Trim() == _savedRepository)
+        if (!_showing)
         {
-            return;
-        }
-
-        if (await _controller.TrySetModelRepositoryAsync(ModelRepository))
-        {
-            _savedRepository = (await _controller.GetSettingsAsync()).ModelRepository;
-            ModelRepository = _savedRepository;
-        }
-        else
-        {
-            Error = "Enter the repository as owner/name, for example " + _defaultRepository + ".";
+            await _controller.SetUseGpuAsync(value);
         }
     }
 
     [RelayCommand]
     private Task OpenDataFolder() => _controller.OpenDataFolderAsync();
 
-    [RelayCommand]
-    private Task Reset()
+    /// <summary>
+    /// A language the new model doesn't list shows as Auto but stays saved, so switching back to a
+    /// model that has it picks it up again.
+    /// </summary>
+    private void Show(SettingsState state)
     {
-        ModelRepository = _defaultRepository;
+        _showing = true;
 
-        return Save();
+        try
+        {
+            LanguagePicker.SetItems(state.Languages.Select(option => new LanguagePickerItem(option.Code, option.Name, DividerAfter: option.Name == LanguageOrder.English)).ToList());
+            LanguagePicker.Select(state.Languages.Any(option => option.Code == state.Language) ? state.Language : null);
+            UseGpu = state.UseGpu;
+        }
+        finally
+        {
+            _showing = false;
+        }
     }
+
+    private void OnLanguagesChanged(object? sender, EventArgs e)
+    {
+        if (!IsLoaded)
+        {
+            return;
+        }
+
+        void Refresh() => _ = RefreshAsync();
+
+        if (_context is null || _context == SynchronizationContext.Current)
+        {
+            Refresh();
+        }
+        else
+        {
+            _context.Post(_ => Refresh(), null);
+        }
+    }
+
+    private async Task RefreshAsync() => Show(await _controller.GetSettingsAsync());
 }

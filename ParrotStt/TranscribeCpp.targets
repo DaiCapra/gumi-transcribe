@@ -1,0 +1,54 @@
+<Project>
+
+  <!--
+    transcribe.cpp's prebuilt Windows library (CPU + Vulkan), downloaded once and checked against its SHA-256.
+    The DLLs go next to the exe; transcribe.dll finds its backend modules (ggml-*.dll) in its own folder.
+    Update the version and hash together, then check TranscribeNative.Version and its structs against include/transcribe.h.
+  -->
+  <PropertyGroup>
+    <TranscribeCppVersion>0.6.0</TranscribeCppVersion>
+    <TranscribeCppSha256>d30604227513b5b6545544940806379b5d4e2349efd47265d4db6611cdab453f</TranscribeCppSha256>
+    <TranscribeCppArchiveName>transcribe-native-$(TranscribeCppVersion)-windows-x86_64-cpu-vulkan.tar.gz</TranscribeCppArchiveName>
+    <TranscribeCppUrl>https://github.com/handy-computer/transcribe.cpp/releases/download/v$(TranscribeCppVersion)/$(TranscribeCppArchiveName)</TranscribeCppUrl>
+    <TranscribeCppCache>$(MSBuildThisFileDirectory)obj\transcribe-cpp\$(TranscribeCppVersion)\</TranscribeCppCache>
+    <TranscribeCppFiles>$(TranscribeCppCache)transcribe-native-windows-x86_64-cpu-vulkan\</TranscribeCppFiles>
+    <TranscribeCppDone>$(TranscribeCppCache)extracted</TranscribeCppDone>
+  </PropertyGroup>
+
+  <Target Name="DownloadTranscribeCpp" Condition="!Exists('$(TranscribeCppDone)')">
+    <DownloadFile SourceUrl="$(TranscribeCppUrl)" DestinationFolder="$(TranscribeCppCache)" Retries="2" />
+
+    <GetFileHash Files="$(TranscribeCppCache)$(TranscribeCppArchiveName)" Algorithm="SHA256">
+      <Output TaskParameter="Hash" PropertyName="TranscribeCppActualSha256" />
+    </GetFileHash>
+
+    <Delete Files="$(TranscribeCppCache)$(TranscribeCppArchiveName)"
+            Condition="'$(TranscribeCppActualSha256.ToLowerInvariant())' != '$(TranscribeCppSha256)'" />
+    <Error Text="$(TranscribeCppArchiveName) has SHA-256 $(TranscribeCppActualSha256), expected $(TranscribeCppSha256)."
+           Condition="'$(TranscribeCppActualSha256.ToLowerInvariant())' != '$(TranscribeCppSha256)'" />
+
+    <!-- tar ships with Windows 10 and later. -->
+    <Exec Command="tar -xzf &quot;$(TranscribeCppArchiveName)&quot;" WorkingDirectory="$(TranscribeCppCache)" />
+    <Delete Files="$(TranscribeCppCache)$(TranscribeCppArchiveName)" />
+    <Touch Files="$(TranscribeCppDone)" AlwaysCreate="true" />
+  </Target>
+
+  <!-- Runs before the copy list is built, so projects that reference this one copy the DLLs too. -->
+  <Target Name="IncludeTranscribeCpp" DependsOnTargets="DownloadTranscribeCpp" BeforeTargets="AssignTargetPaths">
+    <ItemGroup>
+      <_TranscribeCppDll Include="$(TranscribeCppFiles)*.dll" />
+      <_TranscribeCppLicense Include="$(TranscribeCppFiles)licenses\**\LICENSE" />
+
+      <!-- The cache is inside the project folder, so without a link the files would keep its path under bin. -->
+      <None Include="@(_TranscribeCppDll)"
+            Link="%(_TranscribeCppDll.Filename)%(_TranscribeCppDll.Extension)"
+            CopyToOutputDirectory="PreserveNewest"
+            Visible="false" />
+      <None Include="@(_TranscribeCppLicense)"
+            Link="licenses\transcribe.cpp\%(_TranscribeCppLicense.RecursiveDir)LICENSE"
+            CopyToOutputDirectory="PreserveNewest"
+            Visible="false" />
+    </ItemGroup>
+  </Target>
+
+</Project>

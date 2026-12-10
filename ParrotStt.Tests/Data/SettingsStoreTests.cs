@@ -29,11 +29,11 @@ public class SettingsStoreTests : IDisposable
     }
 
     [Fact]
-    public void Saves_Repository()
+    public void Saves_Language()
     {
-        _store.Save(new AppSettings { ModelRepository = "me/mirror" });
+        _store.Save(new AppSettings { Language = "de" });
 
-        Assert.Equal("me/mirror", new SettingsStore(_paths).Load().ModelRepository);
+        Assert.Equal("de", new SettingsStore(_paths).Load().Language);
     }
 
     [Fact]
@@ -41,17 +41,26 @@ public class SettingsStoreTests : IDisposable
     {
         _store.Save(new AppSettings { ActiveModelId = "tiny" });
 
-        _store.Update(current => current with { ModelRepository = "me/mirror" });
+        _store.Update(current => current with { Language = "de" });
 
         var saved = new SettingsStore(_paths).Load();
         Assert.Equal("tiny", saved.ActiveModelId);
-        Assert.Equal("me/mirror", saved.ModelRepository);
+        Assert.Equal("de", saved.Language);
     }
 
     [Fact]
-    public void Defaults_Repository()
+    public void Defaults_Language()
     {
-        Assert.Equal(ModelRepository.Default, _store.Load().ModelRepository);
+        Assert.Null(_store.Load().Language);
+    }
+
+    [Fact]
+    public void Ignores_Old_Repository()
+    {
+        Directory.CreateDirectory(_paths.Root);
+        File.WriteAllText(_paths.SettingsFile, """{ "ActiveModelId": "tiny", "ModelRepository": "me/mirror" }""");
+
+        Assert.Equal("tiny", _store.Load().ActiveModelId);
     }
 
     [Fact]
@@ -79,6 +88,23 @@ public class SettingsStoreTests : IDisposable
         File.WriteAllText(_paths.SettingsFile, """{ "HotKey": { "Modifiers": 3, "VirtualKey": 32 } }""");
 
         Assert.True(_store.Load().HotKey.Consume);
+    }
+
+    [Fact]
+    public void Defaults_To_Gpu()
+    {
+        Assert.True(_store.Load().UseGpu);
+    }
+
+    [Fact]
+    public void Raises_Changed()
+    {
+        AppSettings? changed = null;
+        _store.Changed += settings => changed = settings;
+
+        _store.Update(current => current with { UseGpu = false });
+
+        Assert.False(changed?.UseGpu);
     }
 
     [Fact]

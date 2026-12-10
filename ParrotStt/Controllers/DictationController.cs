@@ -43,7 +43,9 @@ public sealed class DictationController : IDictationController, IDisposable
     private DateTimeOffset _recordingStartedAt;
     private float _peakLevel;
     private ITimer? _maxDurationTimer;
-    private string? _wantedModelPath;
+    private (string? Path, Accelerator Accelerator) _wanted;
+    private string? _loadingModelId;
+    private int _loadGeneration;
 
     public DictationController(
         IKeyboardHook hook,
@@ -75,6 +77,19 @@ public sealed class DictationController : IDictationController, IDisposable
 
     public event Action<Transcript>? Transcribed;
 
+    public event Action? LoadingChanged;
+
+    public string? LoadingModelId
+    {
+        get
+        {
+            lock (_lock)
+            {
+                return _loadingModelId;
+            }
+        }
+    }
+
     public DictationState State
     {
         get
@@ -102,6 +117,7 @@ public sealed class DictationController : IDictationController, IDisposable
         }
 
         _models.Changed += (_, _) => _ = PreloadAsync();
+        _settings.Changed += changed => _ = PreloadAsync();
         _ = PreloadAsync();
     }
 
@@ -223,13 +239,21 @@ public sealed class DictationController : IDictationController, IDisposable
 
         try
         {
-            await _transcriber.LoadAsync(_store.GetPath(model), Accelerator.Cpu);
+            await _transcriber.LoadAsync(_store.GetPath(model), CurrentAccelerator());
+
+            var wanted = _settings.Load().Language;
+            var language = LanguageFor(model, wanted);
+
+            if (wanted is not null && language != wanted)
+            {
+                _log.Write($"{model.Name} doesn't transcribe '{wanted}', using {language ?? "automatic"} instead");
+            }
 
             var started = Stopwatch.GetTimestamp();
-            var text = await _transcriber.TranscribeAsync(samples);
+            var text = await _transcriber.TranscribeAsync(samples, language);
             var processing = Stopwatch.GetElapsedTime(started);
 
-            _log.Write($"Transcribed {duration.TotalSeconds:F1} s with {model.Name} in {processing.TotalSeconds:F1} s");
+            _log.Write($"Transcribed {duration.TotalSeconds:F1} s with {model.Name} on {_transcriber.Device} in {processing.TotalSeconds:F1} s");
 
             if (text.Length == 0)
             {
@@ -238,13 +262,27 @@ public sealed class DictationController : IDictationController, IDisposable
             }
 
             SetIdle(null);
-            Transcribed?.Invoke(new Transcript(text, recordedAt, duration, model.Id, model.Name, processing));
+            Transcribed?.Invoke(new Transcript(text, recordedAt, duration, model.Id, model.Name, processing, _transcriber.UsesGpu));
         }
         catch (Exception ex)
         {
             _log.Write($"Transcription failed: {ex.Message}");
             SetIdle($"Transcription failed: {ex.Message}");
         }
+    }
+
+    /// <summary>
+    /// The language to ask the model for: the chosen one when the model lists it, otherwise automatic.
+    /// Automatic is null for a model that detects the language, and English for one that can't.
+    /// </summary>
+    public static string? LanguageFor(ModelInfo model, string? chosen)
+    {
+        if (chosen is not null && model.Languages.Contains(chosen))
+        {
+            return chosen;
+        }
+
+        return model.DetectsLanguage ? null : model.Languages.Contains("en") ? "en" : model.Languages[0];
     }
 
     public void Dispose()
@@ -279,17 +317,23 @@ public sealed class DictationController : IDictationController, IDisposable
     {
         var model = await Task.Run(ActiveModel);
         var path = model is null ? null : _store.GetPath(model);
+        var accelerator = CurrentAccelerator();
 
-        // Models raise Changed many times a second while downloading; only act when the active model changes.
+        // Models raise Changed many times a second while downloading, and settings change for unrelated
+        // reasons; only act when the model or the accelerator changes.
+        int generation;
         lock (_lock)
         {
-            if (path == _wantedModelPath)
+            if (_wanted == (path, accelerator))
             {
                 return;
             }
 
-            _wantedModelPath = path;
+            _wanted = (path, accelerator);
+            generation = ++_loadGeneration;
         }
+
+        SetLoading(generation, model?.Id);
 
         try
         {
@@ -300,8 +344,8 @@ public sealed class DictationController : IDictationController, IDisposable
             }
 
             var started = Stopwatch.GetTimestamp();
-            await _transcriber.LoadAsync(path!, Accelerator.Cpu);
-            _log.Write($"Loaded {model.Name} ({_transcriber.Runtime}) in {Stopwatch.GetElapsedTime(started).TotalSeconds:F1} s");
+            await _transcriber.LoadAsync(path!, accelerator);
+            _log.Write($"Loaded {model.Name} on {_transcriber.Device} in {Stopwatch.GetElapsedTime(started).TotalSeconds:F1} s");
         }
         catch (Exception ex)
         {
@@ -309,10 +353,33 @@ public sealed class DictationController : IDictationController, IDisposable
 
             lock (_lock)
             {
-                _wantedModelPath = null;
+                _wanted = default;
             }
         }
+        finally
+        {
+            // A newer load may have started meanwhile; it clears its own.
+            SetLoading(generation, null);
+        }
     }
+
+    // Only the latest load sets the loading model, so an older one finishing late does not clear it.
+    private void SetLoading(int generation, string? modelId)
+    {
+        lock (_lock)
+        {
+            if (generation != _loadGeneration || _loadingModelId == modelId)
+            {
+                return;
+            }
+
+            _loadingModelId = modelId;
+        }
+
+        LoadingChanged?.Invoke();
+    }
+
+    private Accelerator CurrentAccelerator() => _settings.Load().UseGpu ? Accelerator.Gpu : Accelerator.Cpu;
 
     private ModelInfo? ActiveModel()
     {

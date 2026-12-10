@@ -7,6 +7,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
     <ApplicationIcon>Assets\icon.ico</ApplicationIcon>
+    <!-- LibraryImport in Data/TranscribeNative.cs. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <ItemGroup>
@@ -15,6 +17,12 @@
     <PackageReference Include="NAudio.Wasapi" Version="3.3.0" />
     <PackageReference Include="Whisper.net" Version="1.9.1" />
     <PackageReference Include="Whisper.net.Runtime" Version="1.9.1" />
+    <PackageReference Include="Whisper.net.Runtime.Vulkan" Version="1.9.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The tests check the native binding's struct sizes. -->
+    <InternalsVisibleTo Include="ParrotStt.Tests" />
   </ItemGroup>
 
   <ItemGroup>
@@ -26,5 +34,7 @@
     <!-- Written by the ParrotStt.Benchmark tool. -->
     <EmbeddedResource Include="Data\benchmarks.json" LogicalName="benchmarks.json" />
   </ItemGroup>
+
+  <Import Project="TranscribeCpp.targets" />
 
 </Project>

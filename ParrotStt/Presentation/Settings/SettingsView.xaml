@@ -5,6 +5,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:presentation="clr-namespace:ParrotStt.Presentation"
              xmlns:local="clr-namespace:ParrotStt.Presentation.Settings"
+             xmlns:languages="clr-namespace:ParrotStt.Presentation.Languages"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=local:SettingsViewModel}">
     <presentation:LoadingView.Resources>
@@ -20,41 +21,15 @@
                 Visibility="{Binding IsLoaded, Converter={StaticResource BoolToVisibility}}">
         <TextBlock Text="Settings" FontSize="20" Margin="0,0,0,20" />
 
-        <TextBlock Text="Model repository" Margin="0,0,0,6" />
-        <Grid>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
+        <TextBlock Text="Language" Margin="0,0,0,6" />
+        <languages:LanguagePicker DataContext="{Binding LanguagePicker}"
+                                  ToolTip="The language you speak. Lists the active model's languages." />
 
-            <!-- Saved on Enter and when the box loses focus. -->
-            <TextBox Text="{Binding ModelRepository, UpdateSourceTrigger=PropertyChanged}"
-                     ToolTip="Hugging Face repository the models are downloaded from, as owner/name."
-                     LostKeyboardFocus="OnRepositoryLostFocus">
-                <TextBox.InputBindings>
-                    <KeyBinding Key="Enter" Command="{Binding SaveCommand}" />
-                </TextBox.InputBindings>
-            </TextBox>
-            <Button Grid.Column="1"
-                    Content="Reset to default"
-                    Margin="8,0,0,0"
-                    Command="{Binding ResetCommand}" />
-        </Grid>
-        <TextBlock Text="{Binding Error}"
-                   Foreground="{DynamicResource ErrorTextBrush}"
-                   FontSize="12"
-                   TextWrapping="Wrap"
-                   Margin="0,6,0,0">
-            <TextBlock.Style>
-                <Style TargetType="TextBlock">
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding Error}" Value="{x:Null}">
-                            <Setter Property="Visibility" Value="Collapsed" />
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </TextBlock.Style>
-        </TextBlock>
+        <CheckBox IsChecked="{Binding UseGpu}"
+                  ToolTip="Falls back to the CPU when there is no GPU."
+                  Margin="0,24,0,0">
+            <TextBlock Text="Use GPU" />
+        </CheckBox>
 
         <TextBlock Text="Data folder" Margin="0,24,0,6" />
         <Grid>

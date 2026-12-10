@@ -20,6 +20,8 @@ Notes below were read from its `main` branch on 2026-12-10. Check the source aga
 - Models come from Hugging Face. Handy also uses GGUF files it finds in the Hugging Face cache.
 - Parakeet V3 is described as "CPU-optimized". Parakeet Unified EN 0.6B is a single Q8_0 GGUF file of 731 MB.
 - Handy hosts model files on its own mirror (`blob.handy.computer`). We don't use it; see `plans/models.md`.
+- Handy's model list is `src-tauri/src/catalog/catalog.json`. Each model names a Hugging Face repo under `handy-computer` (about 85 public `*-gguf` repos), a pinned revision, and a size and SHA-256 for every quant. It also holds Handy's benchmark results.
+- `transcribe-cpp` wraps [transcribe.cpp](https://github.com/handy-computer/transcribe.cpp) (MIT), which has a C API (`include/transcribe.h`) and prebuilt Windows CPU + Vulkan builds. It also loads whisper.cpp `.bin` files. See `plans/transcribe-cpp.md`.
 
 ## Model scores
 

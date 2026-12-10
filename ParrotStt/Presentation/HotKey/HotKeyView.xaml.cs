@@ -1,3 +1,4 @@
+using System.Windows;
 using System.Windows.Input;
 using ParrotStt.Controllers;
 
@@ -5,16 +6,77 @@ namespace ParrotStt.Presentation.HotKey;
 
 public partial class HotKeyView
 {
+    private Window? _window;
+
     public HotKeyView()
     {
         InitializeComponent();
+        Loaded += (_, _) => WatchWindowClicks();
+        Unloaded += (_, _) => UnwatchWindowClicks();
     }
 
     private HotKeyViewModel ViewModel => (HotKeyViewModel)DataContext;
 
+    private void OnShortcutClick(object sender, MouseButtonEventArgs e)
+    {
+        e.Handled = true;
+
+        if (!ShortcutBox.IsKeyboardFocused)
+        {
+            ShortcutBox.Focusable = true;
+            ShortcutBox.Focus();
+        }
+    }
+
     private void OnShortcutFocus(object sender, KeyboardFocusChangedEventArgs e) => ViewModel.BeginCapture();
 
-    private void OnShortcutBlur(object sender, KeyboardFocusChangedEventArgs e) => ViewModel.EndCapture();
+    private void OnShortcutBlur(object sender, KeyboardFocusChangedEventArgs e)
+    {
+        ViewModel.EndCapture();
+        ShortcutBox.Focusable = false;
+
+        // Otherwise switching back to the window would hand focus straight back to the box.
+        ForgetShortcutFocus();
+    }
+
+    // Clicking anywhere but the box (even empty space, which takes no focus) stops capturing.
+    private void WatchWindowClicks()
+    {
+        _window = Window.GetWindow(this);
+
+        if (_window is not null)
+        {
+            _window.PreviewMouseDown += OnWindowMouseDown;
+        }
+    }
+
+    private void UnwatchWindowClicks()
+    {
+        if (_window is not null)
+        {
+            _window.PreviewMouseDown -= OnWindowMouseDown;
+            _window = null;
+        }
+    }
+
+    private void OnWindowMouseDown(object sender, MouseButtonEventArgs e)
+    {
+        if (ShortcutBox.IsKeyboardFocusWithin
+            && !(e.OriginalSource is DependencyObject source && ShortcutBox.IsAncestorOf(source)))
+        {
+            Keyboard.ClearFocus();
+        }
+    }
+
+    private void ForgetShortcutFocus()
+    {
+        var scope = FocusManager.GetFocusScope(ShortcutBox);
+
+        if (scope is not null && FocusManager.GetFocusedElement(scope) == ShortcutBox)
+        {
+            FocusManager.SetFocusedElement(scope, null);
+        }
+    }
 
     // async void is safe here: a failure reaches the app's UI-thread error handler, which logs it.
     private async void OnShortcutKeyDown(object sender, KeyEventArgs e)
@@ -39,7 +101,11 @@ public partial class HotKeyView
         }
 
         var virtualKey = KeyInterop.VirtualKeyFromKey(key);
-        await ViewModel.CaptureAsync(modifiers, Shortcut.IsModifierKey(virtualKey) ? null : virtualKey);
+
+        if (await ViewModel.CaptureAsync(modifiers, Shortcut.IsModifierKey(virtualKey) ? null : virtualKey))
+        {
+            Keyboard.ClearFocus();
+        }
     }
 
     // Swallowed so letting go of Alt doesn't move focus to the window menu.

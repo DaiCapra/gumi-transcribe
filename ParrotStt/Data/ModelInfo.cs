@@ -12,4 +12,14 @@ public sealed record ModelInfo(
     long SizeBytes,
     string Sha256,
     int SpeedScore = 0,
-    int AccuracyScore = 0);
+    int AccuracyScore = 0)
+{
+    /// <summary>Codes of the languages it transcribes, such as "en". transcribe.cpp rejects any other.</summary>
+    public IReadOnlyList<string> Languages { get; init; } = ["en"];
+
+    /// <summary>True when it can tell the language itself; otherwise it must be told.</summary>
+    public bool DetectsLanguage { get; init; }
+
+    /// <summary>How many languages it transcribes; 1 means English only.</summary>
+    public int LanguageCount => Languages.Count;
+}
