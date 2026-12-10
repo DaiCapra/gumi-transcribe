@@ -483,3 +483,6 @@ $RECYCLE.BIN/
 
 # The Log tab lives in a folder the "[Ll]og/" rule above would hide.
 !GumiTranscribe/Presentation/Log/
+
+# Markdown plans
+/plans/
