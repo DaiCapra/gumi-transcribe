@@ -61,6 +61,9 @@
   <data name="Overlay_Title" xml:space="preserve">
     <value>Gumi Transcribe-opname</value>
   </data>
+  <data name="Overlay_Done" xml:space="preserve">
+    <value>Klaar</value>
+  </data>
   <data name="Status_Listening" xml:space="preserve">
     <value>Luisteren…</value>
   </data>
@@ -218,16 +221,16 @@
     <value>Kan niet verwijderen: het bestand is in gebruik.</value>
   </data>
   <data name="Settings_Language" xml:space="preserve">
-    <value>Gesproken taal</value>
+    <value>Dicteertaal</value>
   </data>
   <data name="Settings_Language_ToolTip" xml:space="preserve">
     <value>De taal die u spreekt. Toont de talen van het actieve model.</value>
   </data>
   <data name="Settings_LanguageAuto" xml:space="preserve">
-    <value>Auto</value>
+    <value>Automatisch herkennen</value>
   </data>
-  <data name="Settings_LanguageAutoEnglish" xml:space="preserve">
-    <value>Auto (Engels)</value>
+  <data name="Settings_Language_OnlyOne" xml:space="preserve">
+    <value>Dit model transcribeert alleen {0}.</value>
   </data>
   <data name="Settings_Microphone" xml:space="preserve">
     <value>Microfoon</value>
@@ -248,37 +251,37 @@
     <value>GPU gebruiken</value>
   </data>
   <data name="Settings_UseGpu_ToolTip" xml:space="preserve">
-    <value>Valt terug op de CPU als er geen GPU is.</value>
+    <value>Voert het spraakmodel uit op de videokaart. Dat is veel sneller. Zonder videokaart wordt de processor gebruikt.</value>
   </data>
   <data name="Settings_SkipSilence" xml:space="preserve">
     <value>Stilte overslaan</value>
   </data>
   <data name="Settings_SkipSilence_ToolTip" xml:space="preserve">
-    <value>Laat de stilte voor en na uw spraak weg, zodat de tekst eerder klaar is. Clips zonder spraak worden overgeslagen.</value>
+    <value>Knipt de stilte voor en na het spreken weg. Zo is de tekst sneller klaar. Opnamen zonder spraak worden genegeerd.</value>
   </data>
   <data name="Settings_TranscribeWhileSpeaking" xml:space="preserve">
     <value>Transcriberen terwijl ik spreek</value>
   </data>
   <data name="Settings_TranscribeWhileSpeaking_ToolTip" xml:space="preserve">
-    <value>Lange dictaten worden zin voor zin getranscribeerd terwijl u spreekt, zodat er minder overblijft als u loslaat.</value>
+    <value>Zet lange opnamen al om in tekst terwijl u nog spreekt. De tekst is sneller klaar als u de sneltoets loslaat.</value>
   </data>
   <data name="Settings_ShowTextWhileSpeaking" xml:space="preserve">
     <value>Tekst tonen terwijl ik spreek</value>
   </data>
   <data name="Settings_ShowTextWhileSpeaking_ToolTip" xml:space="preserve">
-    <value>Toont wat u tot nu toe hebt gezegd boven de opnamebalk. Houdt het model bezig terwijl u spreekt, wat grote modellen kan vertragen.</value>
+    <value>Toont uw woorden boven de opnamebalk terwijl u spreekt. Dit kost meer rekenkracht. Grote modellen kunnen trager worden.</value>
   </data>
   <data name="Settings_PasteText" xml:space="preserve">
     <value>Tekst automatisch plakken</value>
   </data>
   <data name="Settings_PasteText_ToolTip" xml:space="preserve">
-    <value>De tekst wordt geplakt waar u typt. Hij blijft ook op het klembord staan.</value>
+    <value>Plakt de tekst waar u typt zodra deze klaar is. De tekst wordt ook naar het klembord gekopieerd.</value>
   </data>
   <data name="Settings_PasteWhereStarted" xml:space="preserve">
-    <value>Altijd plakken waar ik begon</value>
+    <value>Plakken in de app waar ik begon</value>
   </data>
   <data name="Settings_PasteWhereStarted_ToolTip" xml:space="preserve">
-    <value>Ook als u tijdens het spreken in een andere app klikt.</value>
+    <value>Plakt in de app waarin u de opname begon. Dat werkt ook als u eerder naar een andere app gaat.</value>
   </data>
   <data name="Settings_StartWithWindows" xml:space="preserve">
     <value>Met Windows starten</value>
@@ -287,7 +290,7 @@
     <value>Animaties</value>
   </data>
   <data name="Settings_Animations_ToolTip" xml:space="preserve">
-    <value>Vensters, pagina's en knoppen vloeiend in- en uitfaden.</value>
+    <value>Voegt vervaag- en schuifeffecten toe aan vensters, pagina's en knoppen.</value>
   </data>
   <data name="Settings_MinimizeTo" xml:space="preserve">
     <value>Minimaliseren naar</value>
@@ -318,6 +321,18 @@
   </data>
   <data name="Settings_OpenFolder" xml:space="preserve">
     <value>Map openen</value>
+  </data>
+  <data name="Settings_Reset" xml:space="preserve">
+    <value>Standaardinstellingen herstellen</value>
+  </data>
+  <data name="Settings_Reset_ToolTip" xml:space="preserve">
+    <value>Zet elke instelling terug naar de standaard. Je modellen en geschiedenis blijven bewaard.</value>
+  </data>
+  <data name="Settings_Reset_Confirm" xml:space="preserve">
+    <value>Alle instellingen terugzetten naar de standaard? Je modellen en geschiedenis blijven bewaard.</value>
+  </data>
+  <data name="Settings_Reset_Yes" xml:space="preserve">
+    <value>Herstellen</value>
   </data>
   <data name="About_Tagline" xml:space="preserve">
     <value>Lokale spraak-naar-tekst.</value>

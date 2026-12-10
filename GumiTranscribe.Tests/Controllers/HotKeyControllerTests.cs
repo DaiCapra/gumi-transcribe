@@ -18,7 +18,7 @@ public class HotKeyControllerTests
     [Fact]
     public async Task Defaults_Hot_Key()
     {
-        Assert.Equal("Ctrl+Alt+Space", (await _controller.GetCurrentAsync()).Display);
+        Assert.Equal("Ctrl+Space", (await _controller.GetCurrentAsync()).Display);
     }
 
     [Fact]
@@ -56,5 +56,16 @@ public class HotKeyControllerTests
         await _controller.TrySetAsync(new Shortcut(ShortcutModifiers.None, 0xE2));
 
         Assert.Equal(new HotKey(HotKeyModifiers.None, 0xE2, Consume: false), _settings.Saved.HotKey);
+    }
+
+    [Fact]
+    public void Follows_Saved_Hot_Key()
+    {
+        var hotKey = new HotKey(HotKeyModifiers.Alt, 0x41);
+        _settings.Saved = _settings.Saved with { HotKey = hotKey };
+
+        _settings.RaiseChanged();
+
+        _hook.Received(1).SetCombo(hotKey);
     }
 }

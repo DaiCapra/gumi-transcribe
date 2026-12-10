@@ -38,17 +38,27 @@ public class SettingsControllerTests
         var state = await _controller.GetSettingsAsync();
 
         Assert.Equal([null, "en", "de"], state.Languages.Select(l => l.Code));
-        Assert.Equal(["Auto", "English", "Deutsch"], state.Languages.Select(l => l.Name));
+        Assert.Equal(["Detect automatically", "English", "Deutsch"], state.Languages.Select(l => l.Name));
     }
 
     [Fact]
-    public async Task Names_Default_Language()
+    public async Task Hides_Detect_When_Unsupported()
     {
         _settings.Saved = _settings.Saved with { ActiveModelId = "cohere" };
 
         var state = await _controller.GetSettingsAsync();
 
-        Assert.Equal("Auto (English)", state.Languages[0].Name);
+        Assert.Equal(["en", "fr"], state.Languages.Select(l => l.Code));
+    }
+
+    [Fact]
+    public async Task Shows_Default_Language()
+    {
+        _settings.Saved = _settings.Saved with { ActiveModelId = "cohere", Language = null };
+
+        var state = await _controller.GetSettingsAsync();
+
+        Assert.Equal("en", state.Language);
     }
 
     [Fact]
@@ -265,5 +275,28 @@ public class SettingsControllerTests
     public void Orders_By_English_Name()
     {
         Assert.Equal(["ja", "sv"], LanguageOrder.ByEnglishName(["sv", "ja"]));
+    }
+
+    [Fact]
+    public async Task Resets_Settings()
+    {
+        _settings.Saved = _settings.Saved with { UseGpu = false, HotKey = new HotKey(HotKeyModifiers.Alt, 0x41) };
+
+        await _controller.ResetAsync();
+
+        Assert.True(_settings.Saved.UseGpu);
+        Assert.Equal(HotKey.Default, _settings.Saved.HotKey);
+        _startup.Received(1).SetEnabled(false);
+    }
+
+    [Fact]
+    public async Task Reset_Keeps_Model()
+    {
+        _settings.Saved = _settings.Saved with { HistoryEnabled = true };
+
+        await _controller.ResetAsync();
+
+        Assert.Equal("tiny", _settings.Saved.ActiveModelId);
+        Assert.True(_settings.Saved.HistoryEnabled);
     }
 }

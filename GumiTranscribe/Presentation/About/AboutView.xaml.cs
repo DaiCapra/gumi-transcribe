@@ -9,7 +9,7 @@ public sealed record Credit(string Name, string Role, string Url);
 
 public partial class AboutView
 {
-    private string? _version;
+    private string _version = "";
 
     public AboutView()
     {
@@ -39,12 +39,11 @@ public partial class AboutView
             .Select(m => new Credit(m.Family, $"{m.Author} · {m.License}", m.Url))
             .ToList();
 
-    /// <summary>Shows the installed version; nothing for a copy that was not installed with the setup.</summary>
-    public void ShowVersion(string? version)
+    /// <summary>Shows the running version under the tagline.</summary>
+    public void ShowVersion(string version)
     {
         _version = version;
-        VersionText.Text = version is null ? "" : string.Format(Strings.About_Version, version);
-        VersionText.Visibility = version is null ? Visibility.Collapsed : Visibility.Visible;
+        VersionText.Text = string.Format(Strings.About_Version, version);
     }
 
     private void OnCreditClick(object sender, RoutedEventArgs e)

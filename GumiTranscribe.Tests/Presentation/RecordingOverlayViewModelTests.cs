@@ -41,12 +41,33 @@ public class RecordingOverlayViewModelTests
     }
 
     [Fact]
-    public void Hides_When_Done()
+    public void Shows_Check_When_Done()
     {
         SetStatus(DictationStatus.Transcribing);
         SetStatus(DictationStatus.Idle);
 
+        Assert.True(_viewModel.IsDone);
+        Assert.True(_viewModel.IsVisible);
+    }
+
+    [Fact]
+    public void Hides_After_Check()
+    {
+        SetStatus(DictationStatus.Transcribing);
+        SetStatus(DictationStatus.Idle);
+
+        _viewModel.Dismiss();
+
         Assert.False(_viewModel.IsVisible);
+    }
+
+    [Fact]
+    public void No_Check_After_Cancel()
+    {
+        SetStatus(DictationStatus.Transcribing);
+        SetState(new DictationState(DictationStatus.Idle, "Cancelled."));
+
+        Assert.False(_viewModel.IsDone);
     }
 
     [Fact]
@@ -102,7 +123,7 @@ public class RecordingOverlayViewModelTests
     {
         Speak(ticks: 20);
 
-        Assert.True(_viewModel.Bars[3].Value > 0.9);
+        Assert.True(Middle.Value > 0.6);
     }
 
     [Fact]
@@ -112,7 +133,7 @@ public class RecordingOverlayViewModelTests
 
         _viewModel.Tick();
 
-        Assert.True(_viewModel.Bars[3].Value > 0.8);
+        Assert.True(Middle.Value > 0.5);
     }
 
     [Fact]
@@ -120,7 +141,28 @@ public class RecordingOverlayViewModelTests
     {
         Speak(ticks: 20);
 
-        Assert.True(_viewModel.Bars[3].Value > _viewModel.Bars[0].Value);
+        Assert.True(Middle.Value > _viewModel.Bars[0].Value);
+    }
+
+    [Fact]
+    public void Ripples_Outward()
+    {
+        SetStatus(DictationStatus.Recording);
+
+        Speak(ticks: 1);
+
+        Assert.True(Middle.Value > _viewModel.Bars[^1].Value);
+    }
+
+    [Fact]
+    public void Still_While_Silent()
+    {
+        SetStatus(DictationStatus.Recording);
+
+        _viewModel.Tick();
+        _viewModel.Tick();
+
+        Assert.All(_viewModel.Bars, bar => Assert.Equal(0, bar.Value));
     }
 
     [Fact]
@@ -201,6 +243,8 @@ public class RecordingOverlayViewModelTests
     {
         Assert.Equal(0, RecordingOverlayViewModel.Scale(0.001f));
     }
+
+    private LevelBar Middle => _viewModel.Bars[_viewModel.Bars.Count / 2];
 
     private void Speak(int ticks)
     {

@@ -55,10 +55,11 @@ public sealed class SettingsController : ISettingsController
     public Task<SettingsState> GetSettingsAsync() => Task.Run(() =>
     {
         var current = _settings.Load();
+        var active = _catalog.Find(current.ActiveModelId);
 
         return new SettingsState(
-            current.Language,
-            Languages(current.ActiveModelId),
+            active is null ? current.Language : DictationController.LanguageFor(active, current.Language),
+            Languages(active),
             _paths.Root,
             current.UseGpu,
             _startup.IsEnabled,
@@ -78,14 +79,16 @@ public sealed class SettingsController : ISettingsController
 
     public void ApplyDisplayLanguage() => UseDisplayLanguage(_settings.Load().DisplayLanguage);
 
-    public Task SetDisplayLanguageAsync(string? culture)
+    public async Task SetDisplayLanguageAsync(string? culture)
     {
         UseDisplayLanguage(culture);
-        DisplayLanguageChanged?.Invoke(this, EventArgs.Empty);
 
-        return SaveAsync(
+        // Saved first, so a view that reads the settings again on the event sees the new choice.
+        await SaveAsync(
             current => current with { DisplayLanguage = culture },
             $"App language set to {culture ?? "the Windows language"}");
+
+        DisplayLanguageChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public Task<IReadOnlyList<MicrophoneOption>> GetMicrophonesAsync() =>
@@ -151,6 +154,27 @@ public sealed class SettingsController : ISettingsController
         current => current with { Animations = enabled },
         enabled ? "Animations on" : "Animations off");
 
+    public async Task ResetAsync()
+    {
+        var before = _settings.Load().DisplayLanguage;
+
+        await Task.Run(() => _settings.Update(current => new AppSettings
+        {
+            ActiveModelId = current.ActiveModelId,
+            GpuModelIds = current.GpuModelIds,
+            HistoryEnabled = current.HistoryEnabled,
+            HistoryLimit = current.HistoryLimit,
+        }));
+        await SetStartWithWindowsAsync(false);
+        _log.Write("Settings reset to their defaults");
+
+        if (before is not null)
+        {
+            UseDisplayLanguage(null);
+            DisplayLanguageChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
     public Task OpenDataFolderAsync() => Task.Run(() =>
     {
         try
@@ -164,20 +188,25 @@ public sealed class SettingsController : ISettingsController
     });
 
     /// <summary>
-    /// Auto first, then English, then the active model's other languages, each in its own name but ordered by English name. With no active model, every language in
-    /// the catalog, so the choice is ready before the first download.
+    /// English first, then the active model's other languages, each in its own name but ordered by English name.
+    /// Detect automatically comes first when the model can tell the language itself; a model that can't has no
+    /// such choice, as it would only mean its default language. With no active model, every language in the
+    /// catalog, so the choice is ready before the first download.
     /// </summary>
-    private IReadOnlyList<LanguageOption> Languages(string? activeModelId)
+    private IReadOnlyList<LanguageOption> Languages(ModelInfo? active)
     {
-        var active = _catalog.Find(activeModelId);
         var codes = active?.Languages ?? _catalog.Models.SelectMany(model => model.Languages).Distinct().ToList();
-        var automatic = active is { DetectsLanguage: false } ? Strings.Settings_LanguageAutoEnglish : Strings.Settings_LanguageAuto;
-
-        return LanguageOrder.EnglishFirst(
+        var options = LanguageOrder.EnglishFirst(
                 codes.Select(code => new LanguageOption(code, LanguageName.NativeOf(code), LanguageName.Of(code))),
                 option => option.EnglishName!)
-            .Prepend(new LanguageOption(null, automatic))
             .ToList();
+
+        if (active is not { DetectsLanguage: false })
+        {
+            options.Insert(0, new LanguageOption(null, Strings.Settings_LanguageAuto));
+        }
+
+        return options;
     }
 
     /// <summary>Following Windows first, then each translation by its own name, such as "Deutsch".</summary>
@@ -212,10 +241,12 @@ public sealed class SettingsController : ISettingsController
         return options;
     }
 
-    // Sets the process-wide default rather than CultureInfo.CurrentUICulture: that one flows with async calls, so a
-    // change made inside one would be undone when it returns. Null falls back to the Windows display language.
+    // Sets the culture Strings reads its text in, for every thread at once. Thread cultures don't work for this: the
+    // UI thread has the Windows language set as its own, which outranks a process-wide default, and a change to
+    // CurrentUICulture flows with async calls, so one made inside an async method is undone when it returns.
+    // Null reads the text in each thread's language, which is the Windows display language.
     private static void UseDisplayLanguage(string? culture) =>
-        CultureInfo.DefaultThreadCurrentUICulture = culture is not null && Translations.Cultures.Contains(culture)
+        Strings.Culture = culture is not null && Translations.Cultures.Contains(culture)
             ? CultureInfo.GetCultureInfo(culture)
             : null;
 

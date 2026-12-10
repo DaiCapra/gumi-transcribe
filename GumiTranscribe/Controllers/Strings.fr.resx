@@ -61,6 +61,9 @@
   <data name="Overlay_Title" xml:space="preserve">
     <value>Enregistrement Gumi Transcribe</value>
   </data>
+  <data name="Overlay_Done" xml:space="preserve">
+    <value>Terminé</value>
+  </data>
   <data name="Status_Listening" xml:space="preserve">
     <value>Écoute…</value>
   </data>
@@ -218,16 +221,16 @@
     <value>Suppression impossible : fichier en cours d'utilisation.</value>
   </data>
   <data name="Settings_Language" xml:space="preserve">
-    <value>Langue parlée</value>
+    <value>Langue de dictée</value>
   </data>
   <data name="Settings_Language_ToolTip" xml:space="preserve">
     <value>La langue que vous parlez. Affiche les langues du modèle actif.</value>
   </data>
   <data name="Settings_LanguageAuto" xml:space="preserve">
-    <value>Auto</value>
+    <value>Détecter automatiquement</value>
   </data>
-  <data name="Settings_LanguageAutoEnglish" xml:space="preserve">
-    <value>Auto (anglais)</value>
+  <data name="Settings_Language_OnlyOne" xml:space="preserve">
+    <value>Ce modèle ne transcrit que {0}.</value>
   </data>
   <data name="Settings_Microphone" xml:space="preserve">
     <value>Microphone</value>
@@ -248,37 +251,37 @@
     <value>Utiliser le GPU</value>
   </data>
   <data name="Settings_UseGpu_ToolTip" xml:space="preserve">
-    <value>Bascule sur le CPU s'il n'y a pas de GPU.</value>
+    <value>Exécute le modèle vocal sur la carte graphique. C'est beaucoup plus rapide. Le processeur est utilisé s'il n'y a pas de carte graphique.</value>
   </data>
   <data name="Settings_SkipSilence" xml:space="preserve">
     <value>Ignorer les silences</value>
   </data>
   <data name="Settings_SkipSilence_ToolTip" xml:space="preserve">
-    <value>Supprime le silence avant et après votre voix, pour obtenir le texte plus vite. Les clips sans parole sont ignorés.</value>
+    <value>Coupe le silence avant et après votre voix. Le texte est prêt plus vite. Les enregistrements sans parole sont ignorés.</value>
   </data>
   <data name="Settings_TranscribeWhileSpeaking" xml:space="preserve">
     <value>Transcrire pendant que je parle</value>
   </data>
   <data name="Settings_TranscribeWhileSpeaking_ToolTip" xml:space="preserve">
-    <value>Les longues dictées sont transcrites phrase par phrase pendant que vous parlez, il en reste donc moins à traiter quand vous relâchez.</value>
+    <value>Commence à convertir les longs enregistrements pendant que vous parlez. Le texte est prêt plus vite quand vous relâchez le raccourci.</value>
   </data>
   <data name="Settings_ShowTextWhileSpeaking" xml:space="preserve">
     <value>Afficher le texte pendant que je parle</value>
   </data>
   <data name="Settings_ShowTextWhileSpeaking_ToolTip" xml:space="preserve">
-    <value>Affiche au-dessus de la barre d'enregistrement ce que vous avez dit jusqu'ici. Le modèle reste occupé pendant que vous parlez, ce qui peut ralentir les grands modèles.</value>
+    <value>Affiche vos mots au-dessus de la barre d'enregistrement pendant que vous parlez. Cela demande plus de puissance. Les grands modèles peuvent ralentir.</value>
   </data>
   <data name="Settings_PasteText" xml:space="preserve">
     <value>Coller le texte automatiquement</value>
   </data>
   <data name="Settings_PasteText_ToolTip" xml:space="preserve">
-    <value>Le texte est collé là où vous saisissez. Il reste aussi dans le presse-papiers.</value>
+    <value>Colle le texte là où vous écrivez dès qu'il est prêt. Le texte est aussi copié dans le Presse-papiers.</value>
   </data>
   <data name="Settings_PasteWhereStarted" xml:space="preserve">
-    <value>Toujours coller à l'endroit où j'ai commencé</value>
+    <value>Coller dans l'application de départ</value>
   </data>
   <data name="Settings_PasteWhereStarted_ToolTip" xml:space="preserve">
-    <value>Même si vous cliquez dans une autre application en parlant.</value>
+    <value>Colle le texte dans l'application où vous avez commencé l'enregistrement. Cela marche même si vous changez d'application avant la fin.</value>
   </data>
   <data name="Settings_StartWithWindows" xml:space="preserve">
     <value>Démarrer avec Windows</value>
@@ -287,7 +290,7 @@
     <value>Animations</value>
   </data>
   <data name="Settings_Animations_ToolTip" xml:space="preserve">
-    <value>Fondus et glissements doux des fenêtres, pages et boutons.</value>
+    <value>Ajoute des effets de fondu et de glissement aux fenêtres, pages et boutons.</value>
   </data>
   <data name="Settings_MinimizeTo" xml:space="preserve">
     <value>Réduire dans</value>
@@ -318,6 +321,18 @@
   </data>
   <data name="Settings_OpenFolder" xml:space="preserve">
     <value>Ouvrir le dossier</value>
+  </data>
+  <data name="Settings_Reset" xml:space="preserve">
+    <value>Rétablir les valeurs par défaut</value>
+  </data>
+  <data name="Settings_Reset_ToolTip" xml:space="preserve">
+    <value>Rétablit chaque paramètre à sa valeur par défaut. Vos modèles et votre historique sont conservés.</value>
+  </data>
+  <data name="Settings_Reset_Confirm" xml:space="preserve">
+    <value>Rétablir tous les paramètres à leur valeur par défaut ? Vos modèles et votre historique sont conservés.</value>
+  </data>
+  <data name="Settings_Reset_Yes" xml:space="preserve">
+    <value>Rétablir</value>
   </data>
   <data name="About_Tagline" xml:space="preserve">
     <value>Reconnaissance vocale locale.</value>

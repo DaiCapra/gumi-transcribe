@@ -21,6 +21,8 @@
     <SolidColorBrush x:Key="CloseHoverBrush" Color="#C42B1C" />
     <!-- The recording popup's level bars: a softer, lighter take on the accent. -->
     <SolidColorBrush x:Key="MeterBrush" Color="#7FA7C9" />
+    <!-- The pill beside the selected tab: the same light accent, to stand out on the panel. -->
+    <SolidColorBrush x:Key="SelectionBrush" Color="#7FA7C9" />
     <SolidColorBrush x:Key="ErrorTextBrush" Color="#F48771" />
 
 </ResourceDictionary>

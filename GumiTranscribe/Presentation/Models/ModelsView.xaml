@@ -41,7 +41,8 @@
         <Style x:Key="BadgeIcon" TargetType="Viewbox">
             <Setter Property="Width" Value="11" />
             <Setter Property="Height" Value="11" />
-            <Setter Property="Margin" Value="0,0,4,0" />
+            <!-- Centring alone puts the icon a pixel high, since the text's line includes its descent. -->
+            <Setter Property="Margin" Value="0,2,4,0" />
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
 
@@ -70,7 +71,8 @@
             </Grid.ColumnDefinitions>
 
             <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                     controls:Placeholder.Text="{loc:Text Models_Search}">
+                     controls:Placeholder.Text="{loc:Text Models_Search}"
+                     presentation:ControlIcon.Data="{StaticResource SearchIcon}">
                 <TextBox.InputBindings>
                     <KeyBinding Key="Escape" Command="{Binding ClearSearchCommand}" />
                 </TextBox.InputBindings>
@@ -85,6 +87,7 @@
                       Margin="8,0,0,0"
                       MinWidth="120"
                       ItemsSource="{Binding HardwareOptions}"
+                      presentation:ControlIcon.Data="{StaticResource ChipIcon}"
                       DisplayMemberPath="Name"
                       SelectedValuePath="Filter"
                       SelectedValue="{Binding Hardware}"
@@ -246,10 +249,11 @@
                                             <StackPanel Grid.Column="1" Margin="0,0,12,0" VerticalAlignment="Center">
                                                 <WrapPanel>
                                                     <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Margin="0,0,8,0" />
-                                                    <!-- Hovering "Multilingual" opens a scrollable list of the languages. -->
+                                                    <!-- Hovering "Multilingual" opens a scrollable list of the languages.
+                                                         The badges sit at the bottom of the row so their text shares the name's baseline. -->
                                                     <presentation:HoverPopup IsPopupEnabled="{Binding IsMultilingual}"
                                                                              Margin="-4,0,0,0"
-                                                                             VerticalAlignment="Center">
+                                                                             VerticalAlignment="Bottom">
                                                         <Border>
                                                             <StackPanel Orientation="Horizontal">
                                                                 <Viewbox Style="{StaticResource BadgeIcon}">
@@ -288,7 +292,7 @@
                                                     <!-- Shown once the model has loaded on the GPU here. -->
                                                     <Border Style="{StaticResource Badge}"
                                                             Margin="4,0,0,0"
-                                                            VerticalAlignment="Center"
+                                                            VerticalAlignment="Bottom"
                                                             ToolTip="{loc:Text Models_RunsOnGpu}"
                                                             Visibility="{Binding RanOnGpu, Converter={StaticResource BoolToVisibility}}">
                                                         <StackPanel Orientation="Horizontal">
@@ -317,7 +321,7 @@
                                                     <ProgressBar Minimum="0"
                                                                  Maximum="100"
                                                                  MinWidth="120"
-                                                                 Value="{Binding Progress, Mode=OneWay}"
+                                                                 presentation:Motion.SmoothValue="{Binding Progress, Mode=OneWay}"
                                                                  VerticalAlignment="Center" />
                                                     <TextBlock Grid.Column="1"
                                                                Text="{Binding ProgressText}"

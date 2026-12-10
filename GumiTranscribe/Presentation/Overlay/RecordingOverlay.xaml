@@ -4,6 +4,7 @@
         xmlns:loc="clr-namespace:GumiTranscribe.Presentation"
         xmlns:local="clr-namespace:GumiTranscribe.Presentation.Overlay"
         xmlns:presentation="clr-namespace:GumiTranscribe.Presentation"
+        xmlns:controls="clr-namespace:GumiTranscribe.Presentation.Controls"
         Title="{loc:Text Overlay_Title}"
         Width="480" Height="220"
         WindowStyle="None"
@@ -21,7 +22,8 @@
     -->
     <StackPanel x:Name="Body" VerticalAlignment="Bottom" HorizontalAlignment="Center">
         <!-- The text so far, when transcribing while speaking. -->
-        <Border Background="{StaticResource WindowBrush}"
+        <Border x:Name="PartialBox"
+                Background="{StaticResource WindowBrush}"
                 BorderBrush="{StaticResource BorderBrush}"
                 BorderThickness="1"
                 CornerRadius="14"
@@ -31,9 +33,11 @@
                 presentation:Motion.FadeIn="True"
                 Visibility="{Binding HasPartial, Converter={StaticResource BoolToVisibility}}">
             <!--
-                At most three lines: a longer text is pinned to the bottom, so the latest words show, and its top
-                is clipped and faded.
+                At most three lines: a longer text starts with an ellipsis and the latest words that fit, which the
+                code-behind measures. Pinned to the bottom and clipped too, in case the measure is a little off.
             -->
+            <!-- Grows smoothly as words come in, instead of jumping a line or a word at a time. -->
+            <controls:SmoothSize>
             <Grid x:Name="PartialClip" MaxHeight="60" ClipToBounds="True">
                 <TextBlock x:Name="PartialLines"
                            VerticalAlignment="Bottom"
@@ -41,11 +45,13 @@
                            LineStackingStrategy="BlockLineHeight"
                            TextAlignment="Center"
                            TextWrapping="Wrap">
-                    <Run Text="{Binding PartialFinished, Mode=OneWay}" Foreground="{StaticResource TextBrush}" />
-                    <!-- Muted, as it may still change. -->
-                    <Run Text="{Binding PartialUnfinished, Mode=OneWay}" Foreground="{StaticResource MutedTextBrush}" />
+                    <!--
+                        Filled in by the code-behind, so each new word can fade in: finished words in the text color,
+                        the rest muted, as it may still change.
+                    -->
                 </TextBlock>
             </Grid>
+            </controls:SmoothSize>
         </Border>
 
     <Border
@@ -56,17 +62,8 @@
             Height="60"
             HorizontalAlignment="Center"
             Padding="18,0,8,0">
-        <!-- Wide enough to spread the bars, and the same width while transcribing; an error fits its text. -->
-        <Border.Style>
-            <Style TargetType="Border">
-                <Setter Property="MinWidth" Value="200" />
-                <Style.Triggers>
-                    <DataTrigger Binding="{Binding IsFailed}" Value="True">
-                        <Setter Property="MinWidth" Value="0" />
-                    </DataTrigger>
-                </Style.Triggers>
-            </Style>
-        </Border.Style>
+        <!-- Changes width smoothly between states, such as from the bars to an error. -->
+        <controls:SmoothSize>
         <DockPanel>
             <Button DockPanel.Dock="Right"
                     Style="{StaticResource DangerIconButton}"
@@ -77,8 +74,13 @@
                     VerticalAlignment="Center"
                     Command="{Binding CancelCommand}" />
 
+            <!--
+                The bars and the spinner keep the pill 200 wide, with its padding, border and close button, so it
+                doesn't change width between them. An error or the check fits its content.
+            -->
             <Grid>
-                <DockPanel presentation:Motion.FadeIn="True"
+                <DockPanel MinWidth="137"
+                           presentation:Motion.FadeIn="True"
                            Visibility="{Binding IsRecording, Converter={StaticResource BoolToVisibility}}">
                     <!-- Recording dot. -->
                     <Ellipse DockPanel.Dock="Left"
@@ -100,7 +102,8 @@
                                         Margin="1,0"
                                         VerticalAlignment="Center"
                                         RenderTransformOrigin="0.5,0.5"
-                                        Width="5" Height="40">
+                                        Width="5" Height="40"
+                                        Opacity="{Binding Value, Converter={x:Static local:BarOpacity.Instance}}">
                                     <Border.RenderTransform>
                                         <!-- At least a dot when silent, so the row reads as a meter. -->
                                         <ScaleTransform ScaleY="{Binding Value, Converter={x:Static local:BarScale.Instance}}" />
@@ -111,12 +114,28 @@
                     </ItemsControl>
                 </DockPanel>
 
+                <Grid MinWidth="137"
+                      presentation:Motion.FadeIn="True"
+                      Visibility="{Binding IsTranscribing, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <Control Style="{StaticResource Spinner}" Width="16" Height="16" Margin="0,0,10,0" />
+                        <TextBlock Text="{loc:Text Status_Transcribing}"
+                                   Foreground="{StaticResource TextBrush}"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- The clip worked: a check, for a moment. -->
                 <StackPanel Orientation="Horizontal"
                             HorizontalAlignment="Center"
-                            presentation:Motion.FadeIn="True"
-                            Visibility="{Binding IsTranscribing, Converter={StaticResource BoolToVisibility}}">
-                    <Control Style="{StaticResource Spinner}" Width="16" Height="16" Margin="0,0,10,0" />
-                    <TextBlock Text="{loc:Text Status_Transcribing}"
+                            Visibility="{Binding IsDone, Converter={StaticResource BoolToVisibility}}">
+                    <Viewbox Width="18" Height="18" Margin="0,0,10,0" VerticalAlignment="Center"
+                             presentation:Motion.Pop="{Binding IsDone}">
+                        <Path Style="{StaticResource Icon}"
+                              Data="{StaticResource CheckCircleIcon}"
+                              Stroke="{StaticResource SelectionBrush}" />
+                    </Viewbox>
+                    <TextBlock Text="{loc:Text Overlay_Done}"
                                Foreground="{StaticResource TextBrush}"
                                VerticalAlignment="Center" />
                 </StackPanel>
@@ -138,6 +157,7 @@
                 </DockPanel>
             </Grid>
         </DockPanel>
+        </controls:SmoothSize>
     </Border>
     </StackPanel>
 </Window>

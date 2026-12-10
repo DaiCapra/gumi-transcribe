@@ -19,15 +19,19 @@
 
                 <TextBlock Text="{loc:Text Settings_DisplayLanguage}" Margin="0,24,0,6" />
                 <ComboBox ItemsSource="{Binding DisplayLanguages}"
+                          presentation:ControlIcon.Data="{StaticResource GlobeIcon}"
                           DisplayMemberPath="Name"
                           SelectedItem="{Binding DisplayLanguage}" />
 
                 <TextBlock Text="{loc:Text Settings_Language}" Margin="0,24,0,6" />
                 <languages:LanguagePicker DataContext="{Binding LanguagePicker}"
-                                          ToolTip="{loc:Text Settings_Language_ToolTip}" />
+                                          IsEnabled="{Binding DataContext.CanChooseLanguage, RelativeSource={RelativeSource AncestorType=presentation:LoadingView}}"
+                                          ToolTip="{Binding DataContext.LanguageToolTip, RelativeSource={RelativeSource AncestorType=presentation:LoadingView}}"
+                                          ToolTipService.ShowOnDisabled="True" />
 
                 <TextBlock Text="{loc:Text Settings_Microphone}" Margin="0,24,0,6" />
                 <ComboBox ItemsSource="{Binding Microphones}"
+                          presentation:ControlIcon.Data="{StaticResource MicrophoneIcon}"
                           DisplayMemberPath="Name"
                           SelectedItem="{Binding Microphone}"
                           DropDownOpened="OnMicrophonesOpened"
@@ -83,12 +87,14 @@
 
                 <TextBlock Text="{loc:Text Settings_MinimizeTo}" Margin="0,24,0,6" />
                 <ComboBox ItemsSource="{Binding MinimizeOptions}"
+                          presentation:ControlIcon.Data="{StaticResource MinimizeIcon}"
                           DisplayMemberPath="Name"
                           SelectedValuePath="Value"
                           SelectedValue="{Binding MinimizeToTray}" />
 
                 <TextBlock Text="{loc:Text Settings_OnStartup}" Margin="0,24,0,6" />
                 <ComboBox ItemsSource="{Binding StartupOptions}"
+                          presentation:ControlIcon.Data="{StaticResource PowerIcon}"
                           DisplayMemberPath="Name"
                           SelectedValuePath="Value"
                           SelectedValue="{Binding StartMinimized}"
@@ -101,12 +107,40 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
-                    <TextBox Text="{Binding DataFolder, Mode=OneWay}" IsReadOnly="True" />
+                    <TextBox Text="{Binding DataFolder, Mode=OneWay}"
+                             IsReadOnly="True"
+                             presentation:ControlIcon.Data="{StaticResource FolderIcon}" />
                     <Button Grid.Column="1"
                             Content="{loc:Text Settings_OpenFolder}"
+                            presentation:ControlIcon.Data="{StaticResource ExternalIcon}"
                             Margin="8,0,0,0"
                             Command="{Binding OpenDataFolderCommand}" />
                 </Grid>
+
+                <Button Content="{loc:Text Settings_Reset}"
+                        HorizontalAlignment="Left"
+                        Margin="0,32,0,0"
+                        Command="{Binding AskResetCommand}"
+                        ToolTip="{loc:Text Settings_Reset_ToolTip}">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsConfirmingReset}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+
+                <StackPanel Margin="0,32,0,0"
+                            Visibility="{Binding IsConfirmingReset, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Text="{loc:Text Settings_Reset_Confirm}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="{loc:Text Settings_Reset_Yes}" Command="{Binding ResetCommand}" />
+                        <Button Content="{loc:Text Cancel}" Margin="8,0,0,0" Command="{Binding CancelResetCommand}" />
+                    </StackPanel>
+                </StackPanel>
             </StackPanel>
         </ScrollViewer>
     </ContentControl>

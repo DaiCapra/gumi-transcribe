@@ -8,8 +8,14 @@ public sealed record LanguageOption(string? Code, string Name, string? EnglishNa
 /// <param name="Id">Windows' endpoint id, or null for the Windows default.</param>
 public sealed record MicrophoneOption(string? Id, string Name);
 
-/// <param name="Language">The chosen language's code, or null for automatic.</param>
-/// <param name="Languages">Automatic first, then the active model's languages in their own names, ordered by English name.</param>
+/// <param name="Language">
+/// The code of the language the active model transcribes in, or null to detect it. This is the saved choice when
+/// the model lists it, otherwise what the model falls back to, so it is always one of <paramref name="Languages"/>.
+/// </param>
+/// <param name="Languages">
+/// Detect automatically first when the model can, then the active model's languages in their own names,
+/// English first and the rest ordered by English name.
+/// </param>
 /// <param name="Microphone">The chosen microphone's id, or null for the Windows default.</param>
 /// <param name="Microphones">The Windows default first, then the connected microphones by name.</param>
 /// <param name="DisplayLanguage">The culture name the app's text is shown in, or null to follow Windows.</param>
@@ -54,8 +60,8 @@ public interface ISettingsController
     Task SetLanguageAsync(string? code);
 
     /// <summary>
-    /// Raised on the thread that called <see cref="SetDisplayLanguageAsync"/>, once text read from Strings comes in
-    /// the new language, so the views can show it again.
+    /// Raised once the new display language is saved and text read from Strings comes in it, so the views can show
+    /// their text again. Raised on the UI thread when <see cref="SetDisplayLanguageAsync"/> was called there.
     /// </summary>
     event EventHandler? DisplayLanguageChanged;
 
@@ -102,6 +108,12 @@ public interface ISettingsController
 
     /// <summary>Turns the app's animations on or off. Takes effect at once.</summary>
     Task SetAnimationsAsync(bool enabled);
+
+    /// <summary>
+    /// Puts every setting back to its default, the hotkey included, and stops starting with Windows. Keeps the
+    /// active model, the models that ran on the GPU, and the history settings.
+    /// </summary>
+    Task ResetAsync();
 
     /// <summary>Shows the data folder in File Explorer.</summary>
     Task OpenDataFolderAsync();

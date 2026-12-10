@@ -117,8 +117,6 @@
                                         <ContentPresenter />
                                     </Border>
                                 </Grid>
-                                <ControlTemplate.Triggers>
-                                </ControlTemplate.Triggers>
                             </ControlTemplate>
                         </Button.Template>
                         <Grid>
@@ -155,19 +153,19 @@
                         </Grid>
                     </Button>
                 </presentation:SideTabs.Footer>
-                <TabItem x:Name="ModelsTab" Header="{loc:Text Tab_Models}">
+                <TabItem x:Name="ModelsTab" Header="{loc:Text Tab_Models}" presentation:ControlIcon.Data="{StaticResource BoxIcon}">
                     <models:ModelsView x:Name="ModelsPanel" />
                 </TabItem>
-                <TabItem Header="{loc:Text Tab_Settings}">
+                <TabItem Header="{loc:Text Tab_Settings}" presentation:ControlIcon.Data="{StaticResource SlidersIcon}">
                     <settings:SettingsView x:Name="SettingsPanel" />
                 </TabItem>
-                <TabItem Header="{loc:Text Tab_History}">
+                <TabItem Header="{loc:Text Tab_History}" presentation:ControlIcon.Data="{StaticResource ClockIcon}">
                     <history:HistoryView x:Name="HistoryPanel" />
                 </TabItem>
-                <TabItem Header="{loc:Text Tab_Log}">
+                <TabItem Header="{loc:Text Tab_Log}" presentation:ControlIcon.Data="{StaticResource ListIcon}">
                     <log:LogView x:Name="LogPanel" />
                 </TabItem>
-                <TabItem Header="{loc:Text Tab_About}">
+                <TabItem Header="{loc:Text Tab_About}" presentation:ControlIcon.Data="{StaticResource InfoIcon}">
                     <about:AboutView x:Name="AboutPanel" />
                 </TabItem>
             </TabControl>

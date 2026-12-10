@@ -14,8 +14,8 @@ public sealed record UpdateState(UpdateStatus Status, string? Version = null, in
 
 public interface IUpdateController
 {
-    /// <summary>The installed version, or null when the app was not installed with its setup.</summary>
-    string? CurrentVersion { get; }
+    /// <summary>The installed version, or the build's own version when not installed.</summary>
+    string CurrentVersion { get; }
 
     UpdateState State { get; }
 

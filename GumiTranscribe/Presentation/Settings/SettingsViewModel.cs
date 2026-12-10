@@ -25,6 +25,14 @@ public sealed partial class SettingsViewModel : LoadableViewModel
     /// <summary>Auto first, then the active model's languages, keyed by code.</summary>
     public LanguagePickerViewModel LanguagePicker { get; } = new();
 
+    /// <summary>False when the active model transcribes one language only, so there is nothing to choose.</summary>
+    [ObservableProperty]
+    public partial bool CanChooseLanguage { get; private set; } = true;
+
+    /// <summary>What the language picker does, or which language the model is limited to.</summary>
+    [ObservableProperty]
+    public partial string LanguageToolTip { get; private set; } = Strings.Settings_Language_ToolTip;
+
     /// <summary>The Windows default first, then the connected microphones.</summary>
     [ObservableProperty]
     public partial IReadOnlyList<MicrophoneOption> Microphones { get; private set; } = [];
@@ -74,6 +82,10 @@ public sealed partial class SettingsViewModel : LoadableViewModel
 
     [ObservableProperty]
     public partial LanguageOption? DisplayLanguage { get; set; }
+
+    /// <summary>True while asking whether to reset every setting.</summary>
+    [ObservableProperty]
+    public partial bool IsConfirmingReset { get; private set; }
 
     protected override async Task LoadContentAsync()
     {
@@ -136,16 +148,34 @@ public sealed partial class SettingsViewModel : LoadableViewModel
     [RelayCommand]
     private Task OpenDataFolder() => _controller.OpenDataFolderAsync();
 
+    [RelayCommand]
+    private void AskReset() => IsConfirmingReset = true;
+
+    [RelayCommand]
+    private void CancelReset() => IsConfirmingReset = false;
+
+    [RelayCommand]
+    private async Task Reset()
+    {
+        IsConfirmingReset = false;
+        await _controller.ResetAsync();
+        await RefreshAsync();
+    }
+
     /// <summary>
-    /// A language the new model doesn't list shows as Auto but stays saved, so switching back to a
-    /// model that has it picks it up again.
+    /// A language the new model doesn't list shows as what the model uses instead, detecting or its default
+    /// language, but stays saved, so switching back to a model that has it picks it up again.
     /// </summary>
     private void Show(SettingsState state)
     {
         ShowSaved(() =>
         {
             LanguagePicker.SetItems(state.Languages.Select(option => LanguagePickerItem.Language(option.Code, option.Name, option.EnglishName ?? option.Name)).ToList());
-            LanguagePicker.Select(state.Languages.Any(option => option.Code == state.Language) ? state.Language : null);
+            LanguagePicker.Select(state.Languages.Any(option => option.Code == state.Language) ? state.Language : state.Languages.FirstOrDefault()?.Code);
+            CanChooseLanguage = state.Languages.Count > 1;
+            LanguageToolTip = CanChooseLanguage
+                ? Strings.Settings_Language_ToolTip
+                : string.Format(Strings.Settings_Language_OnlyOne, state.Languages[0].Name);
             ShowMicrophones(state.Microphones ?? [], state.Microphone);
             UseGpu = state.UseGpu;
             SkipSilence = state.SkipSilence;

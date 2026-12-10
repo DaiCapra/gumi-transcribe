@@ -19,7 +19,7 @@ public sealed class Translator : INotifyPropertyChanged
     public event EventHandler? LanguageChanged;
 
     /// <summary>The text named <paramref name="key"/> in Strings.resx, or the key when there is none.</summary>
-    public string this[string key] => Strings.ResourceManager.GetString(key) ?? key;
+    public string this[string key] => Strings.ResourceManager.GetString(key, Strings.Culture) ?? key;
 
     /// <summary>Shows every text in the display language just set. Call it on the UI thread.</summary>
     public void Refresh()

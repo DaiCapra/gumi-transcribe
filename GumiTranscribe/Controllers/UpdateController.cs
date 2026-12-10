@@ -21,7 +21,7 @@ public sealed class UpdateController : IUpdateController, IDisposable
 
     public event Action? Changed;
 
-    public string? CurrentVersion => _updater.CurrentVersion;
+    public string CurrentVersion => _updater.CurrentVersion;
 
     public UpdateState State { get; private set; } = new(UpdateStatus.UpToDate);
 

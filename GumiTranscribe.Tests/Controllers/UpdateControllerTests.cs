@@ -89,10 +89,23 @@ public class UpdateControllerTests
     [Fact]
     public async Task Checks_Again_Later()
     {
+        var checks = 0;
+        var checkedAgain = new TaskCompletionSource();
+        _updater.CheckAsync().Returns(_ =>
+        {
+            if (++checks == 2)
+            {
+                checkedAgain.SetResult();
+            }
+
+            return (string?)null;
+        });
+
         _controller.StartChecking();
         _time.Advance(UpdateController.CheckInterval);
 
-        await _updater.Received(2).CheckAsync();
+        // The timer's tick continues on the thread pool.
+        await checkedAgain.Task.WaitAsync(TimeSpan.FromSeconds(5));
     }
 
     [Fact]

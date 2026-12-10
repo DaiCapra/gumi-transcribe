@@ -6,7 +6,8 @@ namespace GumiTranscribe.Presentation.Overlay;
 
 /// <summary>
 /// The small popup shown from pressing the hotkey until the text is ready: while recording, a row of bars,
-/// tallest in the middle, that grows and shrinks with the voice; then a spinner while transcribing.
+/// tallest in the middle, that grows and shrinks with the voice, each sound spreading from the middle outward;
+/// then a spinner while transcribing.
 /// Text transcribed while speaking shows above it as it comes in.
 /// When a clip fails, it shows why until <see cref="Dismiss"/> is called.
 /// </summary>
@@ -33,7 +34,18 @@ public sealed partial class RecordingOverlayViewModel : ObservableObject
     public const int MaxPartialLength = 400;
 
     /// <summary>Each bar's height at full level, a soft hill so the row reads as one shape.</summary>
-    private static readonly double[] _profile = [0.45, 0.65, 0.85, 1, 1, 0.85, 0.65, 0.45];
+    private static readonly double[] _profile = [0.4, 0.55, 0.72, 0.88, 1, 0.88, 0.72, 0.55, 0.4];
+
+    /// <summary>Ticks a level takes to move one bar out from the middle, so each sound ripples outward.</summary>
+    private const int RippleLag = 2;
+
+    /// <summary>The most each bar dips below its level as it wobbles on its own, so the row looks alive, not stamped.</summary>
+    private const double Wobble = 0.3;
+
+    private static readonly int Middle = _profile.Length / 2;
+
+    // Recent smoothed levels, newest first: the middle bar draws the newest, the outer ones older.
+    private readonly double[] _history = new double[Middle * RippleLag + 1];
 
     private readonly IDictationController _dictation;
     private readonly UiThread _ui = new();
@@ -43,6 +55,9 @@ public sealed partial class RecordingOverlayViewModel : ObservableObject
 
     // The smoothed level, 0 to 1, that the bars are drawn from. UI thread only.
     private double _envelope;
+
+    // Ticks since the clip started, for the wobble. UI thread only.
+    private long _time;
 
     public RecordingOverlayViewModel(IDictationController dictation)
     {
@@ -65,6 +80,10 @@ public sealed partial class RecordingOverlayViewModel : ObservableObject
 
     [ObservableProperty]
     public partial bool IsFailed { get; private set; }
+
+    /// <summary>A clip was just transcribed: a check shows for a moment, until <see cref="Dismiss"/>.</summary>
+    [ObservableProperty]
+    public partial bool IsDone { get; private set; }
 
     /// <summary>Why the last clip failed, while <see cref="IsFailed"/>.</summary>
     [ObservableProperty]
@@ -91,7 +110,7 @@ public sealed partial class RecordingOverlayViewModel : ObservableObject
     [RelayCommand]
     private void Cancel()
     {
-        if (IsFailed)
+        if (IsFailed || IsDone)
         {
             Dismiss();
         }
@@ -101,12 +120,13 @@ public sealed partial class RecordingOverlayViewModel : ObservableObject
         }
     }
 
-    /// <summary>Hides the error shown after a failed clip.</summary>
+    /// <summary>Hides the error shown after a failed clip, or the check after one that worked.</summary>
     public void Dismiss()
     {
-        if (IsFailed)
+        if (IsFailed || IsDone)
         {
             IsFailed = false;
+            IsDone = false;
             Error = null;
             IsVisible = IsRecording || IsTranscribing;
         }
@@ -128,10 +148,23 @@ public sealed partial class RecordingOverlayViewModel : ObservableObject
         var target = Scale((float)TakeLevel());
         _envelope += (target - _envelope) * (target > _envelope ? Attack : Release);
 
+        Array.Copy(_history, 0, _history, 1, _history.Length - 1);
+        _history[0] = _envelope;
+        _time++;
+
         for (var i = 0; i < Bars.Count; i++)
         {
-            Bars[i].Value = _envelope * _profile[i];
+            var distance = Math.Abs(i - Middle);
+            Bars[i].Value = _history[distance * RippleLag] * _profile[i] * (1 - Wobble * Wave(i));
         }
+    }
+
+    // 0 to 1, a different speed and start for each bar, so neighbours don't move together.
+    private double Wave(int bar)
+    {
+        var speed = 0.17 + 0.11 * ((bar * 5) % _profile.Length) / _profile.Length;
+
+        return 0.5 + 0.5 * Math.Sin(_time * speed + bar * 2.3);
     }
 
     /// <summary>Loudness on a decibel scale, so quiet speech still moves the bars.</summary>
@@ -159,6 +192,8 @@ public sealed partial class RecordingOverlayViewModel : ObservableObject
             }
 
             _envelope = 0;
+            _time = 0;
+            Array.Clear(_history);
             TakeLevel();
         }
 
@@ -168,11 +203,15 @@ public sealed partial class RecordingOverlayViewModel : ObservableObject
             Partial = null;
         }
 
+        // Transcribed with nothing to report: not cancelled, failed or too short, which all come with a message.
+        var done = IsTranscribing && state is { Status: DictationStatus.Idle, Message: null };
+
         IsRecording = recording;
         IsTranscribing = state.Status == DictationStatus.Transcribing;
+        IsDone = done;
         Error = state.Failed ? state.Message : null;
         IsFailed = state.Failed;
-        IsVisible = IsRecording || IsTranscribing || IsFailed;
+        IsVisible = IsRecording || IsTranscribing || IsFailed || IsDone;
     }
 
     private void ShowPartial(PartialText text)

@@ -1,3 +1,4 @@
+using System.Reflection;
 using Velopack;
 using Velopack.Sources;
 
@@ -14,7 +15,7 @@ public sealed class AppUpdater : IAppUpdater
 
     public bool IsInstalled => _manager.IsInstalled;
 
-    public string? CurrentVersion => _manager.CurrentVersion?.ToString();
+    public string CurrentVersion => _manager.CurrentVersion?.ToString() ?? BuildVersion();
 
     public async Task<string?> CheckAsync()
     {
@@ -31,6 +32,11 @@ public sealed class AppUpdater : IAppUpdater
         await _manager.DownloadUpdatesAsync(update, progress);
         _downloaded = update;
     }
+
+    /// <summary>The version the release workflow builds with, without the commit hash the SDK appends after a '+'.</summary>
+    private static string BuildVersion() =>
+        typeof(AppUpdater).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
+            .Split('+')[0] ?? "";
 
     public void InstallOnExit() =>
         _manager.WaitExitThenApplyUpdates(_downloaded?.TargetFullRelease, silent: false, restart: true);

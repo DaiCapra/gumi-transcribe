@@ -6,8 +6,8 @@ public interface IAppUpdater
     /// <summary>False when the app runs from a build folder rather than an installed copy; it cannot update then.</summary>
     bool IsInstalled { get; }
 
-    /// <summary>The installed version, or null when not installed.</summary>
-    string? CurrentVersion { get; }
+    /// <summary>The installed version, or the build's own version when not installed.</summary>
+    string CurrentVersion { get; }
 
     /// <summary>The newest released version, or null when this one is the newest.</summary>
     Task<string?> CheckAsync();

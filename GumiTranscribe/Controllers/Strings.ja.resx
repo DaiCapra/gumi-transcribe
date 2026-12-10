@@ -61,6 +61,9 @@
   <data name="Overlay_Title" xml:space="preserve">
     <value>Gumi Transcribe 録音</value>
   </data>
+  <data name="Overlay_Done" xml:space="preserve">
+    <value>完了</value>
+  </data>
   <data name="Status_Listening" xml:space="preserve">
     <value>聞き取り中…</value>
   </data>
@@ -218,16 +221,16 @@
     <value>削除できません：ファイルは使用中です。</value>
   </data>
   <data name="Settings_Language" xml:space="preserve">
-    <value>話す言語</value>
+    <value>音声入力の言語</value>
   </data>
   <data name="Settings_Language_ToolTip" xml:space="preserve">
     <value>話す言語です。使用中のモデルが対応する言語が表示されます。</value>
   </data>
   <data name="Settings_LanguageAuto" xml:space="preserve">
-    <value>自動</value>
+    <value>自動検出</value>
   </data>
-  <data name="Settings_LanguageAutoEnglish" xml:space="preserve">
-    <value>自動（英語）</value>
+  <data name="Settings_Language_OnlyOne" xml:space="preserve">
+    <value>このモデルは{0}のみ文字起こしします。</value>
   </data>
   <data name="Settings_Microphone" xml:space="preserve">
     <value>マイク</value>
@@ -248,37 +251,37 @@
     <value>GPU を使う</value>
   </data>
   <data name="Settings_UseGpu_ToolTip" xml:space="preserve">
-    <value>GPU がない場合は CPU を使います。</value>
+    <value>音声モデルをグラフィックス カードで実行します。処理が大幅に速くなります。グラフィックス カードがない場合はプロセッサを使います。</value>
   </data>
   <data name="Settings_SkipSilence" xml:space="preserve">
     <value>無音をスキップ</value>
   </data>
   <data name="Settings_SkipSilence_ToolTip" xml:space="preserve">
-    <value>話す前後の無音を除いて、テキストを早く用意します。音声のないクリップはスキップされます。</value>
+    <value>話す前後の無音を取り除きます。テキストが早く仕上がります。音声のない録音は無視されます。</value>
   </data>
   <data name="Settings_TranscribeWhileSpeaking" xml:space="preserve">
     <value>話しながら文字起こしする</value>
   </data>
   <data name="Settings_TranscribeWhileSpeaking_ToolTip" xml:space="preserve">
-    <value>長い音声入力は、話している間に 1 文ずつ文字起こしされるため、キーを離したあとの待ち時間が短くなります。</value>
+    <value>長い録音を話している間にテキストに変換し始めます。ホットキーを離すとテキストが早く仕上がります。</value>
   </data>
   <data name="Settings_ShowTextWhileSpeaking" xml:space="preserve">
     <value>話しながらテキストを表示する</value>
   </data>
   <data name="Settings_ShowTextWhileSpeaking_ToolTip" xml:space="preserve">
-    <value>ここまでに話した内容を録音バーの上に表示します。話している間もモデルが動き続けるため、大きなモデルでは遅くなることがあります。</value>
+    <value>話している内容を録音バーの上に表示します。処理の負荷が増えます。大きなモデルでは遅くなることがあります。</value>
   </data>
   <data name="Settings_PasteText" xml:space="preserve">
     <value>テキストを自動で貼り付ける</value>
   </data>
   <data name="Settings_PasteText_ToolTip" xml:space="preserve">
-    <value>入力中の場所にテキストを貼り付けます。クリップボードにも残ります。</value>
+    <value>テキストができたら入力中の場所に貼り付けます。テキストはクリップボードにもコピーされます。</value>
   </data>
   <data name="Settings_PasteWhereStarted" xml:space="preserve">
-    <value>常に開始した場所に貼り付ける</value>
+    <value>録音を始めたアプリに貼り付ける</value>
   </data>
   <data name="Settings_PasteWhereStarted_ToolTip" xml:space="preserve">
-    <value>話している間に別のアプリをクリックした場合も同様です。</value>
+    <value>録音を始めたアプリに貼り付けます。途中で別のアプリに切り替えても同じです。</value>
   </data>
   <data name="Settings_StartWithWindows" xml:space="preserve">
     <value>Windows 起動時に開始</value>
@@ -287,7 +290,7 @@
     <value>アニメーション</value>
   </data>
   <data name="Settings_Animations_ToolTip" xml:space="preserve">
-    <value>ウィンドウ、ページ、ボタンをなめらかにフェードやスライドで表示します。</value>
+    <value>ウィンドウ、ページ、ボタンにフェードやスライドの効果を付けます。</value>
   </data>
   <data name="Settings_MinimizeTo" xml:space="preserve">
     <value>最小化先</value>
@@ -318,6 +321,18 @@
   </data>
   <data name="Settings_OpenFolder" xml:space="preserve">
     <value>フォルダーを開く</value>
+  </data>
+  <data name="Settings_Reset" xml:space="preserve">
+    <value>すべて既定に戻す</value>
+  </data>
+  <data name="Settings_Reset_ToolTip" xml:space="preserve">
+    <value>すべての設定を既定に戻します。モデルと履歴はそのまま残ります。</value>
+  </data>
+  <data name="Settings_Reset_Confirm" xml:space="preserve">
+    <value>すべての設定を既定に戻しますか？モデルと履歴はそのまま残ります。</value>
+  </data>
+  <data name="Settings_Reset_Yes" xml:space="preserve">
+    <value>戻す</value>
   </data>
   <data name="About_Tagline" xml:space="preserve">
     <value>ローカルで動作する音声テキスト変換。</value>

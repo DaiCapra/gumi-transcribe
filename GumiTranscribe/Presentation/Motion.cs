@@ -10,20 +10,23 @@ namespace GumiTranscribe.Presentation;
 /// Short fades and pops for state changes, and hover fades. When <see cref="IsEnabled"/> says no, each shows its
 /// end state at once.
 /// </summary>
-public static class Motion
+public static partial class Motion
 {
     private static readonly Duration EnterDuration = TimeSpan.FromMilliseconds(160);
     private static readonly Duration ExitDuration = TimeSpan.FromMilliseconds(110);
 
     private static readonly Duration SlideDuration = TimeSpan.FromMilliseconds(220);
 
-    /// <summary>How far a page or list row travels as it comes in, in pixels.</summary>
+    /// <summary>How far a list row travels as it comes in, in pixels.</summary>
     private const double SlideDistance = 8;
 
     /// <summary>How small an element starts when it pops in, as a share of its size.</summary>
     private const double PopScale = 0.92;
 
-    private static readonly IEasingFunction EaseOut = Freeze(new CubicEase { EasingMode = EasingMode.EaseOut });
+    /// <summary>How long a quick change takes, such as a check popping in or a bubble resizing.</summary>
+    internal static readonly Duration QuickDuration = TimeSpan.FromMilliseconds(180);
+
+    internal static readonly IEasingFunction EaseOut = Freeze(new CubicEase { EasingMode = EasingMode.EaseOut });
     private static readonly IEasingFunction EaseIn = Freeze(new CubicEase { EasingMode = EasingMode.EaseIn });
 
     private static readonly Duration HoverInDuration = TimeSpan.FromMilliseconds(100);
@@ -32,7 +35,7 @@ public static class Motion
     /// <summary>Whether to animate, asked each time something would. The app's Animations setting.</summary>
     public static Func<bool> IsEnabled { get; set; } = () => true;
 
-    private static bool IsOn => IsEnabled();
+    internal static bool IsOn => IsEnabled();
 
     /// <summary>
     /// On a template's hover layer, drawn in the hover colors: it fades in over the resting look while the
@@ -53,35 +56,37 @@ public static class Motion
         }
 
         layer.Opacity = 0;
-
-        // The control is only known once the template is applied, and then never changes.
-        layer.Loaded += (_, _) =>
-        {
-            if (layer.TemplatedParent is not UIElement control || (bool)control.GetValue(HoverHookedProperty))
-            {
-                return;
-            }
-
-            // A layer can load again, e.g. when its tab is shown again, but the control is hooked up once.
-            control.SetValue(HoverHookedProperty, true);
-            control.MouseEnter += (_, _) => FadeTo(layer, 1, HoverInDuration, EaseOut);
-            control.MouseLeave += (_, _) => FadeTo(layer, 0, HoverOutDuration, EaseOut);
-        };
+        layer.Loaded += OnHoverLayerLoaded;
     }
 
-    private static readonly DependencyProperty HoverHookedProperty = DependencyProperty.RegisterAttached(
-        "HoverHooked", typeof(bool), typeof(Motion), new PropertyMetadata(false));
-
-    private static void FadeTo(UIElement target, double opacity, Duration duration, IEasingFunction easing)
+    /// <summary>The control is only known once the template is applied, so it is hooked up on the first load.</summary>
+    private static void OnHoverLayerLoaded(object sender, RoutedEventArgs e)
     {
-        if (IsOn)
+        var layer = (FrameworkElement)sender;
+        layer.Loaded -= OnHoverLayerLoaded;
+
+        if (layer.TemplatedParent is UIElement control)
         {
-            target.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(opacity, duration) { EasingFunction = easing });
+            control.MouseEnter += (_, _) => AnimateTo(layer, UIElement.OpacityProperty, 1, HoverInDuration, EaseOut);
+            control.MouseLeave += (_, _) => AnimateTo(layer, UIElement.OpacityProperty, 0, HoverOutDuration, EaseOut);
+        }
+    }
+
+    /// <summary>
+    /// Animates <paramref name="property"/> to <paramref name="to"/>, or sets it at once when
+    /// <paramref name="animate"/> is false or animations are off.
+    /// </summary>
+    internal static void AnimateTo(
+        IAnimatable target, DependencyProperty property, double to, Duration duration, IEasingFunction? easing, bool animate = true)
+    {
+        if (animate && IsOn)
+        {
+            target.BeginAnimation(property, new DoubleAnimation(to, duration) { EasingFunction = easing });
         }
         else
         {
-            target.BeginAnimation(UIElement.OpacityProperty, null);
-            target.Opacity = opacity;
+            target.BeginAnimation(property, null);
+            ((DependencyObject)target).SetValue(property, to);
         }
     }
 
@@ -160,72 +165,110 @@ public static class Motion
             return;
         }
 
-        Slide(target, -SlideDistance);
-    }
-
-    /// <summary>
-    /// On a TabControl: the selected page fades in while rising into place each time the selection changes.
-    /// Its template must name the page's host PART_SelectedContentHost.
-    /// </summary>
-    public static readonly DependencyProperty PageTransitionProperty = DependencyProperty.RegisterAttached(
-        "PageTransition", typeof(bool), typeof(Motion), new PropertyMetadata(false, OnPageTransitionChanged));
-
-    public static bool GetPageTransition(DependencyObject element) => (bool)element.GetValue(PageTransitionProperty);
-
-    public static void SetPageTransition(DependencyObject element, bool value) => element.SetValue(PageTransitionProperty, value);
-
-    private static void OnPageTransitionChanged(DependencyObject element, DependencyPropertyChangedEventArgs e)
-    {
-        if (element is not TabControl tabs)
-        {
-            return;
-        }
-
-        tabs.SelectionChanged -= OnPageSelected;
-
-        if ((bool)e.NewValue)
-        {
-            tabs.SelectionChanged += OnPageSelected;
-        }
-    }
-
-    private static void OnPageSelected(object sender, SelectionChangedEventArgs e)
-    {
-        // Lists and combo boxes on the page raise the same event, and it bubbles up to here.
-        if (e.OriginalSource != sender || sender is not TabControl tabs || !tabs.IsLoaded)
-        {
-            return;
-        }
-
-        if (tabs.Template.FindName("PART_SelectedContentHost", tabs) is FrameworkElement host)
-        {
-            Slide(host, SlideDistance);
-        }
-    }
-
-    /// <summary>Fades the element in while it moves into place from <paramref name="offset"/> pixels below.</summary>
-    private static void Slide(FrameworkElement target, double offset)
-    {
         if (!IsOn)
         {
             return;
         }
 
-        if (target.RenderTransform is not TranslateTransform { IsFrozen: false } move)
+        // Drops into place from a little above.
+        target.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, SlideDuration) { EasingFunction = EaseOut });
+        TranslateOf(target).BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(-SlideDistance, 0, SlideDuration) { EasingFunction = EaseOut });
+    }
+
+    /// <summary>
+    /// On a TabControl: a pill beside the selected tab slides to the tab picked next, while the page itself
+    /// switches at once. Its template must hold a "SelectionIndicator" of fixed height in a panel with the
+    /// "TabStrip" of tabs, and the pill is centered on the selected tab's height.
+    /// </summary>
+    public static readonly DependencyProperty SlidingSelectionProperty = DependencyProperty.RegisterAttached(
+        "SlidingSelection", typeof(bool), typeof(Motion), new PropertyMetadata(false, OnSlidingSelectionChanged));
+
+    public static bool GetSlidingSelection(DependencyObject element) => (bool)element.GetValue(SlidingSelectionProperty);
+
+    public static void SetSlidingSelection(DependencyObject element, bool value) => element.SetValue(SlidingSelectionProperty, value);
+
+    private static void OnSlidingSelectionChanged(DependencyObject element, DependencyPropertyChangedEventArgs e)
+    {
+        if (element is not TabControl tabs || !(bool)e.NewValue)
         {
-            move = new TranslateTransform();
-            target.RenderTransform = move;
+            return;
         }
 
-        target.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, SlideDuration) { EasingFunction = EaseOut });
-        move.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(offset, 0, SlideDuration) { EasingFunction = EaseOut });
+        tabs.SelectionChanged += (_, args) =>
+        {
+            // Lists and combo boxes on the page raise the same event, and it bubbles up to here.
+            if (args.OriginalSource == tabs)
+            {
+                MoveIndicator(tabs, animate: true);
+            }
+        };
+
+        // Placed without sliding once the tabs are laid out, and again when their sizes change, e.g. with the language.
+        tabs.Loaded += (_, _) =>
+        {
+            if (tabs.Template.FindName("TabStrip", tabs) is FrameworkElement strip)
+            {
+                strip.SizeChanged -= OnTabStripSizeChanged;
+                strip.SizeChanged += OnTabStripSizeChanged;
+            }
+
+            MoveIndicator(tabs, animate: false);
+        };
+    }
+
+    private static void OnTabStripSizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (sender is FrameworkElement { TemplatedParent: TabControl tabs })
+        {
+            MoveIndicator(tabs, animate: false);
+        }
+    }
+
+    private static void MoveIndicator(TabControl tabs, bool animate)
+    {
+        if (tabs.Template.FindName("SelectionIndicator", tabs) is not FrameworkElement indicator
+            || tabs.Template.FindName("TabStrip", tabs) is not FrameworkElement strip
+            || tabs.ItemContainerGenerator.ContainerFromItem(tabs.SelectedItem) is not FrameworkElement tab
+            || !tab.IsLoaded)
+        {
+            return;
+        }
+
+        var top = tab.TranslatePoint(new Point(0, 0), strip).Y + (tab.ActualHeight - indicator.Height) / 2;
+
+        // The first placement never slides: there is nowhere to slide from.
+        AnimateTo(TranslateOf(indicator), TranslateTransform.YProperty, top, SlideDuration, EaseOut,
+            animate && indicator.Visibility == Visibility.Visible);
+
+        indicator.Visibility = Visibility.Visible;
+    }
+
+    /// <summary>How far <see cref="IndentProperty"/> moves an element to the right, in pixels.</summary>
+    private const double IndentDistance = 6;
+
+    /// <summary>Moves the element a little to the right while true, e.g. the selected tab's name.</summary>
+    public static readonly DependencyProperty IndentProperty = DependencyProperty.RegisterAttached(
+        "Indent", typeof(bool), typeof(Motion), new PropertyMetadata(false, OnIndentChanged));
+
+    public static bool GetIndent(DependencyObject element) => (bool)element.GetValue(IndentProperty);
+
+    public static void SetIndent(DependencyObject element, bool value) => element.SetValue(IndentProperty, value);
+
+    private static void OnIndentChanged(DependencyObject element, DependencyPropertyChangedEventArgs e)
+    {
+        if (element is FrameworkElement target)
+        {
+            // Already in place when first shown.
+            AnimateTo(TranslateOf(target), TranslateTransform.XProperty, (bool)e.NewValue ? IndentDistance : 0, SlideDuration, EaseOut,
+                target.IsLoaded);
+        }
     }
 
     /// <summary>Fades the element in while it grows from slightly smaller, anchored at its bottom edge.</summary>
     public static void PopIn(FrameworkElement target)
     {
         NextPop(target);
-        var scale = ScaleOf(target);
+        var scale = ScaleOf(target, BottomCenter);
 
         if (!IsOn)
         {
@@ -256,7 +299,7 @@ public static class Motion
             return;
         }
 
-        var scale = ScaleOf(target);
+        var scale = ScaleOf(target, BottomCenter);
         var fade = new DoubleAnimation(0, ExitDuration) { EasingFunction = EaseIn };
         var shrink = new DoubleAnimation(PopScale, ExitDuration) { EasingFunction = EaseIn };
 
@@ -285,17 +328,32 @@ public static class Motion
         return count;
     }
 
-    private static ScaleTransform ScaleOf(FrameworkElement target)
+    private static readonly Point BottomCenter = new(0.5, 1);
+
+    /// <summary>The element's scale, which it is given if it has none, growing and shrinking about <paramref name="origin"/>.</summary>
+    private static ScaleTransform ScaleOf(FrameworkElement target, Point origin)
     {
-        if (target.RenderTransform is ScaleTransform { IsFrozen: false } scale)
+        target.RenderTransformOrigin = origin;
+
+        if (target.RenderTransform is not ScaleTransform { IsFrozen: false } scale)
         {
-            return scale;
+            scale = new ScaleTransform();
+            target.RenderTransform = scale;
         }
 
-        scale = new ScaleTransform();
-        target.RenderTransformOrigin = new Point(0.5, 1);
-        target.RenderTransform = scale;
         return scale;
+    }
+
+    /// <summary>The element's offset, which it is given if it has none.</summary>
+    private static TranslateTransform TranslateOf(FrameworkElement target)
+    {
+        if (target.RenderTransform is not TranslateTransform { IsFrozen: false } move)
+        {
+            move = new TranslateTransform();
+            target.RenderTransform = move;
+        }
+
+        return move;
     }
 
     private static T Freeze<T>(T freezable) where T : Freezable

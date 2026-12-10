@@ -61,6 +61,9 @@
   <data name="Overlay_Title" xml:space="preserve">
     <value>Gumi Transcribe 녹음</value>
   </data>
+  <data name="Overlay_Done" xml:space="preserve">
+    <value>완료</value>
+  </data>
   <data name="Status_Listening" xml:space="preserve">
     <value>듣는 중…</value>
   </data>
@@ -218,16 +221,16 @@
     <value>삭제할 수 없음: 파일이 사용 중입니다.</value>
   </data>
   <data name="Settings_Language" xml:space="preserve">
-    <value>말하는 언어</value>
+    <value>받아쓰기 언어</value>
   </data>
   <data name="Settings_Language_ToolTip" xml:space="preserve">
     <value>말하는 언어입니다. 활성 모델이 지원하는 언어가 표시됩니다.</value>
   </data>
   <data name="Settings_LanguageAuto" xml:space="preserve">
-    <value>자동</value>
+    <value>자동 감지</value>
   </data>
-  <data name="Settings_LanguageAutoEnglish" xml:space="preserve">
-    <value>자동(영어)</value>
+  <data name="Settings_Language_OnlyOne" xml:space="preserve">
+    <value>이 모델은 {0}만 받아씁니다.</value>
   </data>
   <data name="Settings_Microphone" xml:space="preserve">
     <value>마이크</value>
@@ -248,37 +251,37 @@
     <value>GPU 사용</value>
   </data>
   <data name="Settings_UseGpu_ToolTip" xml:space="preserve">
-    <value>GPU가 없으면 CPU를 사용합니다.</value>
+    <value>음성 모델을 그래픽 카드에서 실행합니다. 훨씬 빠릅니다. 그래픽 카드가 없으면 프로세서를 사용합니다.</value>
   </data>
   <data name="Settings_SkipSilence" xml:space="preserve">
     <value>무음 건너뛰기</value>
   </data>
   <data name="Settings_SkipSilence_ToolTip" xml:space="preserve">
-    <value>말하기 전후의 조용한 구간을 제외하여 텍스트가 더 빨리 준비됩니다. 음성이 없는 클립은 건너뜁니다.</value>
+    <value>말하기 전후의 무음을 잘라냅니다. 텍스트가 더 빨리 준비됩니다. 음성이 없는 녹음은 무시됩니다.</value>
   </data>
   <data name="Settings_TranscribeWhileSpeaking" xml:space="preserve">
     <value>말하는 동안 변환</value>
   </data>
   <data name="Settings_TranscribeWhileSpeaking_ToolTip" xml:space="preserve">
-    <value>긴 받아쓰기는 말하는 동안 한 문장씩 변환되므로 키를 놓았을 때 남은 작업이 줄어듭니다.</value>
+    <value>말하는 동안 긴 녹음을 텍스트로 변환하기 시작합니다. 단축키를 놓으면 텍스트가 더 빨리 준비됩니다.</value>
   </data>
   <data name="Settings_ShowTextWhileSpeaking" xml:space="preserve">
     <value>말하는 동안 텍스트 표시</value>
   </data>
   <data name="Settings_ShowTextWhileSpeaking_ToolTip" xml:space="preserve">
-    <value>지금까지 말한 내용을 녹음 막대 위에 표시합니다. 말하는 동안 모델이 계속 작동하므로 큰 모델은 느려질 수 있습니다.</value>
+    <value>말하는 동안 녹음 막대 위에 말한 내용을 표시합니다. 처리량이 늘어납니다. 큰 모델은 느려질 수 있습니다.</value>
   </data>
   <data name="Settings_PasteText" xml:space="preserve">
     <value>텍스트 자동 붙여넣기</value>
   </data>
   <data name="Settings_PasteText_ToolTip" xml:space="preserve">
-    <value>입력 중인 위치에 텍스트를 붙여넣습니다. 클립보드에도 유지됩니다.</value>
+    <value>텍스트가 준비되면 입력 중인 곳에 붙여넣습니다. 텍스트는 클립보드에도 복사됩니다.</value>
   </data>
   <data name="Settings_PasteWhereStarted" xml:space="preserve">
-    <value>항상 시작한 위치에 붙여넣기</value>
+    <value>녹음을 시작한 앱에 붙여넣기</value>
   </data>
   <data name="Settings_PasteWhereStarted_ToolTip" xml:space="preserve">
-    <value>말하는 동안 다른 앱을 클릭해도 마찬가지입니다.</value>
+    <value>녹음을 시작한 앱에 붙여넣습니다. 중간에 다른 앱으로 전환해도 마찬가지입니다.</value>
   </data>
   <data name="Settings_StartWithWindows" xml:space="preserve">
     <value>Windows 시작 시 실행</value>
@@ -287,7 +290,7 @@
     <value>애니메이션</value>
   </data>
   <data name="Settings_Animations_ToolTip" xml:space="preserve">
-    <value>창, 페이지, 버튼을 부드럽게 페이드하고 슬라이드합니다.</value>
+    <value>창, 페이지, 버튼에 페이드 및 슬라이드 효과를 추가합니다.</value>
   </data>
   <data name="Settings_MinimizeTo" xml:space="preserve">
     <value>최소화 위치</value>
@@ -318,6 +321,18 @@
   </data>
   <data name="Settings_OpenFolder" xml:space="preserve">
     <value>폴더 열기</value>
+  </data>
+  <data name="Settings_Reset" xml:space="preserve">
+    <value>모두 기본값으로 재설정</value>
+  </data>
+  <data name="Settings_Reset_ToolTip" xml:space="preserve">
+    <value>모든 설정을 기본값으로 되돌립니다. 모델과 기록은 그대로 유지됩니다.</value>
+  </data>
+  <data name="Settings_Reset_Confirm" xml:space="preserve">
+    <value>모든 설정을 기본값으로 재설정할까요? 모델과 기록은 그대로 유지됩니다.</value>
+  </data>
+  <data name="Settings_Reset_Yes" xml:space="preserve">
+    <value>재설정</value>
   </data>
   <data name="About_Tagline" xml:space="preserve">
     <value>로컬 음성 텍스트 변환.</value>

@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Documents;
 using System.Windows.Data;
 using System.Windows.Interop;
 using System.Windows.Media;
@@ -29,9 +30,19 @@ public partial class RecordingOverlay : Window
     /// <summary>How long an error stays up before the popup hides on its own.</summary>
     private static readonly TimeSpan ErrorDuration = TimeSpan.FromSeconds(4);
 
+    /// <summary>How long the check stays up after a clip worked.</summary>
+    private static readonly TimeSpan DoneDuration = TimeSpan.FromMilliseconds(700);
+
     private readonly RecordingOverlayViewModel _viewModel;
     private readonly DispatcherTimer _barsTimer;
-    private readonly DispatcherTimer _errorTimer;
+    private readonly DispatcherTimer _dismissTimer;
+
+    // The words of the text so far as last shown, to tell which are new.
+    private string[] _shownWords = [];
+
+    // Where the newest words, shown in the accent, start in _shownWords, and the brush they are drawn with.
+    private int _accentFrom;
+    private Brush? _arriving;
 
     public RecordingOverlay(RecordingOverlayViewModel viewModel)
     {
@@ -42,10 +53,8 @@ public partial class RecordingOverlay : Window
         _barsTimer = new DispatcherTimer(TimeSpan.FromMilliseconds(30), DispatcherPriority.Render, (_, _) => _viewModel.Tick(), Dispatcher);
         _barsTimer.Stop();
 
-        _errorTimer = new DispatcherTimer(ErrorDuration, DispatcherPriority.Normal, (_, _) => _viewModel.Dismiss(), Dispatcher);
-        _errorTimer.Stop();
-
-        PartialLines.SizeChanged += (_, _) => FadeOverflow();
+        _dismissTimer = new DispatcherTimer(ErrorDuration, DispatcherPriority.Normal, (_, _) => _viewModel.Dismiss(), Dispatcher);
+        _dismissTimer.Stop();
 
         SourceInitialized += (_, _) => MakeNonActivating();
         _viewModel.PropertyChanged += OnViewModelChanged;
@@ -71,32 +80,135 @@ public partial class RecordingOverlay : Window
                 _barsTimer.IsEnabled = _viewModel.IsRecording;
                 break;
 
-            // Restarted for each error, so a new one gets its full time.
-            case nameof(RecordingOverlayViewModel.IsFailed):
-                _errorTimer.Stop();
-                _errorTimer.IsEnabled = _viewModel.IsFailed;
+            // An error or the check hides on its own, restarted each time, so a new error gets its full time.
+            case nameof(RecordingOverlayViewModel.IsFailed) or nameof(RecordingOverlayViewModel.IsDone):
+                _dismissTimer.Stop();
+                _dismissTimer.Interval = _viewModel.IsFailed ? ErrorDuration : DoneDuration;
+                _dismissTimer.IsEnabled = _viewModel.IsFailed || _viewModel.IsDone;
                 break;
+
+            case nameof(RecordingOverlayViewModel.Partial):
+                ShowPartial();
+                break;
+
         }
     }
 
-    /// <summary>Fades the top of the text so far when it is taller than its lines, so the cut doesn't look sharp.</summary>
-    private void FadeOverflow()
+    /// <summary>
+    /// Shows the text so far. The newest words fade in, in the accent, and stay in it until newer words arrive;
+    /// then they fade into their own color. Words the preview changed its mind about count as new.
+    /// </summary>
+    private void ShowPartial()
     {
-        PartialClip.OpacityMask = PartialLines.ActualHeight > PartialClip.MaxHeight ? OverflowFade : null;
+        var finished = Words(_viewModel.PartialFinished);
+        var words = finished.Concat(Words(_viewModel.PartialUnfinished)).ToArray();
+        var match = NewWords.Find(_shownWords, words);
+        var added = match.Count < words.Length;
+
+        // Where last time's accented words now start, as words may have been cut from the front.
+        var accentFrom = Math.Max(0, _accentFrom - match.Start);
+
+        var text = (Brush)FindResource("TextBrush");
+        var muted = (Brush)FindResource("MutedTextBrush");
+        var highlight = ((SolidColorBrush)FindResource("SelectionBrush")).Color;
+
+        // When new words arrive, last time's accented words settle into their color.
+        var settlingText = added ? Motion.Settling(highlight, text) : text;
+        var settlingMuted = added ? Motion.Settling(highlight, muted) : muted;
+
+        if (added)
+        {
+            _arriving = Motion.Arriving(highlight);
+        }
+
+        PartialLines.Inlines.Clear();
+        Run? last = null;
+        var start = FirstFitting(words);
+
+        for (var i = start; i < words.Length; i++)
+        {
+            var isFinished = i < finished.Length;
+            var color = isFinished ? text : muted;
+            var accented = i >= accentFrom;
+            var isNew = i >= match.Count;
+
+            // New words, and last time's while nothing newer came, are in the accent.
+            var brush = isNew || (accented && !added) ? _arriving ?? color
+                : accented ? (isFinished ? settlingText : settlingMuted)
+                : color;
+            var word = i == 0 ? words[i] : i == start ? Ellipsis + words[i] : " " + words[i];
+
+            // Words that look alike share a run, so a long text stays a handful of runs.
+            if (last?.Foreground == brush)
+            {
+                last.Text += word;
+            }
+            else
+            {
+                last = new Run(word) { Foreground = brush };
+                PartialLines.Inlines.Add(last);
+            }
+        }
+
+        _shownWords = words;
+        _accentFrom = added ? match.Count : Math.Min(accentFrom, words.Length);
     }
 
-    private static readonly Brush OverflowFade = CreateOverflowFade();
+    private static string[] Words(string text) => text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
-    private static Brush CreateOverflowFade()
+    /// <summary>Put before the text so far when its start is cut.</summary>
+    private const string Ellipsis = "…";
+
+    /// <summary>
+    /// The first word to show so the text so far fits its lines: 0 when it all fits, otherwise the latest words
+    /// that fit after an <see cref="Ellipsis"/>.
+    /// </summary>
+    private int FirstFitting(string[] words)
     {
-        var brush = new LinearGradientBrush(
-            new GradientStopCollection { new(Colors.Transparent, 0), new(Colors.Black, 0.35), new(Colors.Black, 1) },
-            new Point(0, 0),
-            new Point(0, 1));
-        brush.Freeze();
+        if (words.Length == 0 || Fits(words, 0))
+        {
+            return 0;
+        }
 
-        return brush;
+        // The fewest words cut, found by halving: cutting more words never makes the text taller.
+        var low = 1;
+        var high = words.Length - 1;
+
+        while (low < high)
+        {
+            var middle = (low + high) / 2;
+
+            if (Fits(words, middle))
+            {
+                high = middle;
+            }
+            else
+            {
+                low = middle + 1;
+            }
+        }
+
+        return low;
     }
+
+    private bool Fits(string[] words, int start)
+    {
+        var text = (start > 0 ? Ellipsis : "") + string.Join(' ', words, start, words.Length - start);
+        var typeface = new Typeface(PartialLines.FontFamily, PartialLines.FontStyle, PartialLines.FontWeight, PartialLines.FontStretch);
+        var formatted = new FormattedText(text, CultureInfo.CurrentUICulture, PartialLines.FlowDirection, typeface,
+            PartialLines.FontSize, Brushes.Black, VisualTreeHelper.GetDpi(this).PixelsPerDip)
+        {
+            MaxTextWidth = PartialWidth(),
+            LineHeight = PartialLines.LineHeight,
+        };
+
+        return formatted.Height <= PartialClip.MaxHeight + 0.5;
+    }
+
+    /// <summary>The widest the text so far can be: the window less the box's border and padding.</summary>
+    private double PartialWidth() =>
+        Width - PartialBox.BorderThickness.Left - PartialBox.BorderThickness.Right
+            - PartialBox.Padding.Left - PartialBox.Padding.Right;
 
     private void PlaceOnPrimaryScreen()
     {
@@ -145,6 +257,20 @@ public sealed class BarScale : IValueConverter
 
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
         Minimum + (1 - Minimum) * (double)value;
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
+}
+
+/// <summary>Turns a bar's 0 to 1 value into its opacity: louder bars glow brighter.</summary>
+public sealed class BarOpacity : IValueConverter
+{
+    public static readonly BarOpacity Instance = new();
+
+    private const double Minimum = 0.45;
+
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
+        Minimum + (1 - Minimum) * Math.Min(1, (double)value * 1.4);
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
         throw new NotSupportedException();

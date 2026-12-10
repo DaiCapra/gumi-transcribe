@@ -18,8 +18,8 @@ public sealed partial class UpdateViewModel : ObservableObject
         Show();
     }
 
-    /// <summary>The running version, such as "1.2.0", or null when it wasn't installed with the setup.</summary>
-    public string? CurrentVersion => _controller.CurrentVersion;
+    /// <summary>The running version, such as "1.2.0".</summary>
+    public string CurrentVersion => _controller.CurrentVersion;
 
     /// <summary>Raised once the update is downloaded; the app exits so the updater can install it.</summary>
     public event Action? RestartRequested;

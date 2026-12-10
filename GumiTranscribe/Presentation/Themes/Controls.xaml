@@ -82,9 +82,23 @@
                                 BorderThickness="{TemplateBinding BorderThickness}"
                                 CornerRadius="3"
                                 Opacity="0" />
-                        <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <StackPanel Orientation="Horizontal"
+                                    Margin="{TemplateBinding Padding}"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center">
+                            <!-- The optional presentation:ControlIcon.Data, before the text. -->
+                            <Viewbox x:Name="IconBox" Width="14" Height="14" Margin="0,0,8,0" VerticalAlignment="Center">
+                                <Path Style="{StaticResource Icon}"
+                                      Data="{Binding (presentation:ControlIcon.Data), RelativeSource={RelativeSource TemplatedParent}}"
+                                      Stroke="{TemplateBinding Foreground}" />
+                            </Viewbox>
+                            <ContentPresenter VerticalAlignment="Center" />
+                        </StackPanel>
                     </Grid>
                     <ControlTemplate.Triggers>
+                        <Trigger Property="presentation:ControlIcon.Data" Value="{x:Null}">
+                            <Setter TargetName="IconBox" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
                         <Trigger Property="IsDefault" Value="True">
                             <Setter TargetName="Box" Property="Background" Value="{DynamicResource AccentBrush}" />
                             <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
@@ -266,19 +280,36 @@
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
                                 CornerRadius="3">
-                            <!-- No Padding binding here: TextBox applies its Padding to the content host itself. -->
-                            <ScrollViewer x:Name="PART_ContentHost"
-                                          VerticalAlignment="Center" />
+                            <DockPanel>
+                                <!-- The optional presentation:ControlIcon.Data, such as a magnifier on a search box. -->
+                                <Viewbox x:Name="IconBox"
+                                         DockPanel.Dock="Left"
+                                         Width="14" Height="14"
+                                         Margin="9,0,0,0"
+                                         VerticalAlignment="Center">
+                                    <Path Style="{StaticResource Icon}"
+                                          Data="{Binding (presentation:ControlIcon.Data), RelativeSource={RelativeSource TemplatedParent}}"
+                                          Stroke="{DynamicResource MutedTextBrush}" />
+                                </Viewbox>
+                                <!-- No Padding binding here: TextBox applies its Padding to the content host itself. -->
+                                <ScrollViewer x:Name="PART_ContentHost"
+                                              VerticalAlignment="Center" />
+                            </DockPanel>
                         </Border>
                         <TextBlock x:Name="Placeholder"
                                    Text="{TemplateBinding controls:Placeholder.Text}"
                                    Foreground="{DynamicResource MutedTextBrush}"
                                    IsHitTestVisible="False"
                                    VerticalAlignment="Center"
-                                   Margin="11,0,0,0"
+                                   Margin="34,0,0,0"
                                    Visibility="Collapsed" />
                     </Grid>
                     <ControlTemplate.Triggers>
+                        <!-- Without an icon, the placeholder starts at the box's edge, where the text does. -->
+                        <Trigger Property="presentation:ControlIcon.Data" Value="{x:Null}">
+                            <Setter TargetName="IconBox" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="Placeholder" Property="Margin" Value="11,0,0,0" />
+                        </Trigger>
                         <Trigger Property="Text" Value="">
                             <Setter TargetName="Placeholder" Property="Visibility" Value="Visible" />
                         </Trigger>
@@ -330,7 +361,8 @@
                                        Foreground="{DynamicResource ContrastTextBrush}"
                                        HorizontalAlignment="Center"
                                        VerticalAlignment="Center"
-                                       Visibility="Collapsed" />
+                                       Visibility="Collapsed"
+                                       presentation:Motion.Pop="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}}" />
                         </Border>
                         <ContentPresenter Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center" />
                     </Grid>
@@ -393,14 +425,26 @@
                                 </ControlTemplate>
                             </ToggleButton.Template>
                         </ToggleButton>
-                        <ContentPresenter Content="{TemplateBinding SelectionBoxItem}"
-                                          ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
-                                          ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
-                                          ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"
-                                          Margin="{TemplateBinding Padding}"
-                                          IsHitTestVisible="False"
-                                          VerticalAlignment="Center"
-                                          HorizontalAlignment="Left" />
+                        <DockPanel Margin="{TemplateBinding Padding}"
+                                   IsHitTestVisible="False"
+                                   VerticalAlignment="Center"
+                                   HorizontalAlignment="Left">
+                            <!-- The optional presentation:ControlIcon.Data, like the language picker's globe. -->
+                            <Viewbox x:Name="IconBox"
+                                     DockPanel.Dock="Left"
+                                     Width="14" Height="14"
+                                     Margin="0,0,8,0"
+                                     VerticalAlignment="Center">
+                                <Path Style="{StaticResource Icon}"
+                                      Data="{Binding (presentation:ControlIcon.Data), RelativeSource={RelativeSource TemplatedParent}}"
+                                      Stroke="{DynamicResource MutedTextBrush}" />
+                            </Viewbox>
+                            <ContentPresenter Content="{TemplateBinding SelectionBoxItem}"
+                                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                              ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+                                              ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"
+                                              VerticalAlignment="Center" />
+                        </DockPanel>
                         <Popup x:Name="PART_Popup"
                                IsOpen="{TemplateBinding IsDropDownOpen}"
                                Placement="Bottom"
@@ -423,6 +467,9 @@
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsKeyboardFocusWithin" Value="True">
                             <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                        </Trigger>
+                        <Trigger Property="presentation:ControlIcon.Data" Value="{x:Null}">
+                            <Setter TargetName="IconBox" Property="Visibility" Value="Collapsed" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -492,7 +539,7 @@
 
     <!-- Side navigation: tabs in a column on the left, selected content on the right. -->
     <Style x:Key="SideTabControl" TargetType="TabControl">
-        <Setter Property="presentation:Motion.PageTransition" Value="True" />
+        <Setter Property="presentation:Motion.SlidingSelection" Value="True" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Padding" Value="24" />
@@ -513,7 +560,19 @@
                                 <ContentPresenter DockPanel.Dock="Bottom"
                                                   Content="{Binding (presentation:SideTabs.Footer), RelativeSource={RelativeSource TemplatedParent}}" />
                                 <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
-                                    <StackPanel IsItemsHost="True" KeyboardNavigation.TabNavigation="Once" />
+                                    <Grid>
+                                        <StackPanel x:Name="TabStrip" IsItemsHost="True" KeyboardNavigation.TabNavigation="Once" />
+                                        <!-- A pill beside the selected tab, which slides to the tab picked next. -->
+                                        <Border x:Name="SelectionIndicator"
+                                                Background="{DynamicResource SelectionBrush}"
+                                                Width="3"
+                                                Height="16"
+                                                CornerRadius="1.5"
+                                                HorizontalAlignment="Left"
+                                                VerticalAlignment="Top"
+                                                IsHitTestVisible="False"
+                                                Visibility="Hidden" />
+                                    </Grid>
                                 </ScrollViewer>
                             </DockPanel>
                         </Border>
@@ -539,19 +598,34 @@
                     <Grid Background="Transparent">
                         <Border x:Name="Hover" presentation:Motion.HoverFade="True" Background="{DynamicResource RowHoverBrush}" CornerRadius="3" Opacity="0" />
                         <Border x:Name="Row" Background="Transparent" CornerRadius="3" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter ContentSource="Header" />
+                            <!-- The selected tab's icon and name move a little to the right, beside the pill. -->
+                            <StackPanel Orientation="Horizontal"
+                                        presentation:Motion.Indent="{Binding IsSelected, RelativeSource={RelativeSource TemplatedParent}}">
+                                <!-- The optional presentation:ControlIcon.Data, in the tab's text color; blue like the pill when selected. -->
+                                <Viewbox x:Name="IconBox" Width="16" Height="16" Margin="0,0,10,0" VerticalAlignment="Center">
+                                    <Path x:Name="IconPath"
+                                          Style="{StaticResource Icon}"
+                                          Data="{Binding (presentation:ControlIcon.Data), RelativeSource={RelativeSource TemplatedParent}}"
+                                          Stroke="{TemplateBinding Foreground}" />
+                                </Viewbox>
+                                <ContentPresenter ContentSource="Header" VerticalAlignment="Center" />
+                            </StackPanel>
                         </Border>
                     </Grid>
                     <ControlTemplate.Triggers>
+                        <Trigger Property="presentation:ControlIcon.Data" Value="{x:Null}">
+                            <Setter TargetName="IconBox" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
                             <Setter TargetName="Row" Property="Background" Value="{DynamicResource RowHoverBrush}" />
                         </Trigger>
+                        <!-- The tab strip's pill, the blue icon and the indent mark the selected tab, without a background. -->
                         <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="Row" Property="Background" Value="{DynamicResource RowSelectedBrush}" />
                             <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+                            <Setter TargetName="IconPath" Property="Stroke" Value="{DynamicResource SelectionBrush}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

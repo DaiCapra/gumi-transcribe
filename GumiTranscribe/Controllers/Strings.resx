@@ -73,6 +73,9 @@
   <data name="Status_Listening" xml:space="preserve">
     <value>Listening…</value>
   </data>
+  <data name="Overlay_Done" xml:space="preserve">
+    <value>Done</value>
+  </data>
   <data name="Status_Transcribing" xml:space="preserve">
     <value>Transcribing…</value>
   </data>
@@ -236,17 +239,18 @@
     <value>Can't delete: the file is in use.</value>
   </data>
   <data name="Settings_Language" xml:space="preserve">
-    <value>Spoken language</value>
+    <value>Dictation language</value>
     <comment>The language the user speaks.</comment>
   </data>
   <data name="Settings_Language_ToolTip" xml:space="preserve">
     <value>The language you speak. Lists the active model's languages.</value>
   </data>
   <data name="Settings_LanguageAuto" xml:space="preserve">
-    <value>Auto</value>
+    <value>Detect automatically</value>
   </data>
-  <data name="Settings_LanguageAutoEnglish" xml:space="preserve">
-    <value>Auto (English)</value>
+  <data name="Settings_Language_OnlyOne" xml:space="preserve">
+    <value>This model only transcribes {0}.</value>
+    <comment>Tooltip on the disabled speech language picker. {0} is the language, in its own name, e.g. English.</comment>
   </data>
   <data name="Settings_Microphone" xml:space="preserve">
     <value>Microphone</value>
@@ -268,37 +272,37 @@
     <value>Use GPU</value>
   </data>
   <data name="Settings_UseGpu_ToolTip" xml:space="preserve">
-    <value>Falls back to the CPU when there is no GPU.</value>
+    <value>Runs the speech model on your graphics card. This is much faster. The processor is used if there is no graphics card.</value>
   </data>
   <data name="Settings_SkipSilence" xml:space="preserve">
     <value>Skip silence</value>
   </data>
   <data name="Settings_SkipSilence_ToolTip" xml:space="preserve">
-    <value>Leaves out the quiet before and after you speak, so the text is ready sooner. Clips without speech are skipped.</value>
+    <value>Cuts the silence before and after you speak. Your text is ready sooner. Recordings without speech are ignored.</value>
   </data>
   <data name="Settings_TranscribeWhileSpeaking" xml:space="preserve">
     <value>Transcribe while I speak</value>
   </data>
   <data name="Settings_TranscribeWhileSpeaking_ToolTip" xml:space="preserve">
-    <value>Long dictations are transcribed a sentence at a time while you speak, so less is left when you let go.</value>
+    <value>Starts writing out long recordings while you still talk. The text is ready sooner when you let go of the hotkey.</value>
   </data>
   <data name="Settings_ShowTextWhileSpeaking" xml:space="preserve">
     <value>Show text while I speak</value>
   </data>
   <data name="Settings_ShowTextWhileSpeaking_ToolTip" xml:space="preserve">
-    <value>Shows what you've said so far above the recording bar. Keeps the model busy while you speak, which can slow down large models.</value>
+    <value>Shows your words above the recording bar as you speak. This uses more processing power. Large models may get slower.</value>
   </data>
   <data name="Settings_PasteText" xml:space="preserve">
     <value>Paste text automatically</value>
   </data>
   <data name="Settings_PasteText_ToolTip" xml:space="preserve">
-    <value>The text is pasted where you're typing. It's also kept on the clipboard.</value>
+    <value>Pastes the text where you're typing as soon as it's ready. The text is also copied to the clipboard.</value>
   </data>
   <data name="Settings_PasteWhereStarted" xml:space="preserve">
-    <value>Always paste where I started</value>
+    <value>Paste into the app I started in</value>
   </data>
   <data name="Settings_PasteWhereStarted_ToolTip" xml:space="preserve">
-    <value>Even if you click into another app while speaking.</value>
+    <value>Pastes into the app you started recording in. This works even if you switch to another app before it's done.</value>
   </data>
   <data name="Settings_StartWithWindows" xml:space="preserve">
     <value>Start with Windows</value>
@@ -307,7 +311,7 @@
     <value>Animations</value>
   </data>
   <data name="Settings_Animations_ToolTip" xml:space="preserve">
-    <value>Fade and slide windows, pages and buttons.</value>
+    <value>Adds fade and slide effects to windows, pages and buttons.</value>
   </data>
   <data name="Settings_MinimizeTo" xml:space="preserve">
     <value>Minimize to</value>
@@ -339,6 +343,18 @@
   </data>
   <data name="Settings_OpenFolder" xml:space="preserve">
     <value>Open folder</value>
+  </data>
+  <data name="Settings_Reset" xml:space="preserve">
+    <value>Reset to defaults</value>
+  </data>
+  <data name="Settings_Reset_ToolTip" xml:space="preserve">
+    <value>Puts every setting back to its default. Your models and history stay.</value>
+  </data>
+  <data name="Settings_Reset_Confirm" xml:space="preserve">
+    <value>Reset every setting to its default? Your models and history stay.</value>
+  </data>
+  <data name="Settings_Reset_Yes" xml:space="preserve">
+    <value>Reset</value>
   </data>
   <data name="About_Tagline" xml:space="preserve">
     <value>Local speech to text.</value>

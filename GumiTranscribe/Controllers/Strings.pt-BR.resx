@@ -61,6 +61,9 @@
   <data name="Overlay_Title" xml:space="preserve">
     <value>Gravação do Gumi Transcribe</value>
   </data>
+  <data name="Overlay_Done" xml:space="preserve">
+    <value>Pronto</value>
+  </data>
   <data name="Status_Listening" xml:space="preserve">
     <value>Ouvindo…</value>
   </data>
@@ -218,16 +221,16 @@
     <value>Não é possível excluir: o arquivo está em uso.</value>
   </data>
   <data name="Settings_Language" xml:space="preserve">
-    <value>Idioma falado</value>
+    <value>Idioma de ditado</value>
   </data>
   <data name="Settings_Language_ToolTip" xml:space="preserve">
     <value>O idioma que você fala. Lista os idiomas do modelo ativo.</value>
   </data>
   <data name="Settings_LanguageAuto" xml:space="preserve">
-    <value>Auto</value>
+    <value>Detectar automaticamente</value>
   </data>
-  <data name="Settings_LanguageAutoEnglish" xml:space="preserve">
-    <value>Auto (inglês)</value>
+  <data name="Settings_Language_OnlyOne" xml:space="preserve">
+    <value>Este modelo só transcreve {0}.</value>
   </data>
   <data name="Settings_Microphone" xml:space="preserve">
     <value>Microfone</value>
@@ -248,37 +251,37 @@
     <value>Usar GPU</value>
   </data>
   <data name="Settings_UseGpu_ToolTip" xml:space="preserve">
-    <value>Volta para a CPU quando não há GPU.</value>
+    <value>Executa o modelo de voz na placa de vídeo. É muito mais rápido. Sem placa de vídeo o processador é usado.</value>
   </data>
   <data name="Settings_SkipSilence" xml:space="preserve">
     <value>Ignorar silêncio</value>
   </data>
   <data name="Settings_SkipSilence_ToolTip" xml:space="preserve">
-    <value>Omite o silêncio antes e depois da sua fala, para o texto ficar pronto mais cedo. Clipes sem fala são ignorados.</value>
+    <value>Corta o silêncio antes e depois da sua fala. Assim o texto fica pronto mais rápido. Gravações sem fala são ignoradas.</value>
   </data>
   <data name="Settings_TranscribeWhileSpeaking" xml:space="preserve">
     <value>Transcrever enquanto eu falo</value>
   </data>
   <data name="Settings_TranscribeWhileSpeaking_ToolTip" xml:space="preserve">
-    <value>Ditados longos são transcritos uma frase por vez enquanto você fala, sobrando menos quando você solta.</value>
+    <value>Começa a transformar gravações longas em texto enquanto você ainda fala. O texto fica pronto mais rápido quando você solta o atalho.</value>
   </data>
   <data name="Settings_ShowTextWhileSpeaking" xml:space="preserve">
     <value>Mostrar texto enquanto eu falo</value>
   </data>
   <data name="Settings_ShowTextWhileSpeaking_ToolTip" xml:space="preserve">
-    <value>Mostra o que você disse até agora acima da barra de gravação. Mantém o modelo ocupado enquanto você fala, o que pode deixar modelos grandes mais lentos.</value>
+    <value>Mostra suas palavras acima da barra de gravação enquanto você fala. Isso usa mais processamento. Modelos grandes podem ficar mais lentos.</value>
   </data>
   <data name="Settings_PasteText" xml:space="preserve">
     <value>Colar texto automaticamente</value>
   </data>
   <data name="Settings_PasteText_ToolTip" xml:space="preserve">
-    <value>O texto é colado onde você está digitando. Ele também fica na área de transferência.</value>
+    <value>Cola o texto onde você está digitando assim que ele fica pronto. O texto também é copiado para a área de transferência.</value>
   </data>
   <data name="Settings_PasteWhereStarted" xml:space="preserve">
-    <value>Sempre colar onde comecei</value>
+    <value>Colar no app onde comecei</value>
   </data>
   <data name="Settings_PasteWhereStarted_ToolTip" xml:space="preserve">
-    <value>Mesmo que você clique em outro app durante a fala.</value>
+    <value>Cola no app em que você começou a gravar. Funciona mesmo se você mudar para outro app antes do fim.</value>
   </data>
   <data name="Settings_StartWithWindows" xml:space="preserve">
     <value>Iniciar com o Windows</value>
@@ -287,7 +290,7 @@
     <value>Animações</value>
   </data>
   <data name="Settings_Animations_ToolTip" xml:space="preserve">
-    <value>Esmaecer e deslizar suavemente janelas, páginas e botões.</value>
+    <value>Adiciona efeitos de esmaecer e deslizar a janelas, páginas e botões.</value>
   </data>
   <data name="Settings_MinimizeTo" xml:space="preserve">
     <value>Minimizar para</value>
@@ -318,6 +321,18 @@
   </data>
   <data name="Settings_OpenFolder" xml:space="preserve">
     <value>Abrir pasta</value>
+  </data>
+  <data name="Settings_Reset" xml:space="preserve">
+    <value>Restaurar padrões</value>
+  </data>
+  <data name="Settings_Reset_ToolTip" xml:space="preserve">
+    <value>Volta cada configuração ao padrão. Seus modelos e histórico são mantidos.</value>
+  </data>
+  <data name="Settings_Reset_Confirm" xml:space="preserve">
+    <value>Restaurar todas as configurações ao padrão? Seus modelos e histórico são mantidos.</value>
+  </data>
+  <data name="Settings_Reset_Yes" xml:space="preserve">
+    <value>Restaurar</value>
   </data>
   <data name="About_Tagline" xml:space="preserve">
     <value>Conversão de fala em texto local.</value>

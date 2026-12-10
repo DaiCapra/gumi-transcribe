@@ -12,6 +12,7 @@ public sealed partial class HotKeyViewModel : LoadableViewModel
     public HotKeyViewModel(IHotKeyController controller)
     {
         _controller = controller;
+        _controller.Changed += OnChanged;
     }
 
     /// <summary>What the shortcut box shows: the combination being typed, or the saved one.</summary>
@@ -25,12 +26,7 @@ public sealed partial class HotKeyViewModel : LoadableViewModel
     [ObservableProperty]
     public partial bool Consume { get; set; } = true;
 
-    protected override async Task LoadContentAsync()
-    {
-        var consume = await _controller.GetConsumeAsync();
-        ShowSaved(() => Consume = consume);
-        Show(await _controller.GetCurrentAsync());
-    }
+    protected override Task LoadContentAsync() => RefreshAsync();
 
     // async void is safe here: a failure reaches the app's UI-thread error handler, which logs it.
     async partial void OnConsumeChanged(bool value) => await SaveUnlessShowingAsync(() => _controller.SetConsumeAsync(value));
@@ -91,6 +87,22 @@ public sealed partial class HotKeyViewModel : LoadableViewModel
 
         Error = shortcut.Problem;
         return false;
+    }
+
+    // Shows a combination saved elsewhere, such as by resetting all settings.
+    private void OnChanged(object? sender, EventArgs e)
+    {
+        if (IsLoaded)
+        {
+            OnUiThread(() => _ = RefreshAsync());
+        }
+    }
+
+    private async Task RefreshAsync()
+    {
+        var consume = await _controller.GetConsumeAsync();
+        ShowSaved(() => Consume = consume);
+        Show(await _controller.GetCurrentAsync());
     }
 
     private void Show(Shortcut shortcut)

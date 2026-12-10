@@ -21,7 +21,8 @@
             <!-- Search -->
             <TextBox MinWidth="400"
                      Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                     controls:Placeholder.Text="{loc:Text History_Search}">
+                     controls:Placeholder.Text="{loc:Text History_Search}"
+                     presentation:ControlIcon.Data="{StaticResource SearchIcon}">
                 <TextBox.InputBindings>
                     <KeyBinding Key="Escape" Command="{Binding ClearSearchCommand}" />
                 </TextBox.InputBindings>
@@ -33,6 +34,7 @@
                          Height="10"
                          Fill="{DynamicResource ErrorTextBrush}"
                          Margin="0,0,8,0"
+                         presentation:Motion.Pulse="True"
                          Visibility="{Binding IsRecording, Converter={StaticResource BoolToVisibility}}" />
                 <Control Style="{StaticResource Spinner}"
                          Width="16"
@@ -64,7 +66,12 @@
                                    Style="{StaticResource SecondaryText}"
                                    TextWrapping="Wrap"
                                    VerticalAlignment="Center" />
-                        <Button Grid.Column="1" Content="{loc:Text Copy}" Command="{Binding CopyCommand}" Margin="12,0,0,0" />
+                        <Button Grid.Column="1"
+                                Content="{loc:Text Copy}"
+                                presentation:ControlIcon.Data="{StaticResource CopyIcon}"
+                                Command="{Binding CopyCommand}"
+                                presentation:Motion.Confirm="{loc:Text Log_Copied}"
+                                Margin="12,0,0,0" />
                     </Grid>
                 </StackPanel>
             </Border>
@@ -100,7 +107,9 @@
 
                 <Button Grid.Column="2"
                         Content="{loc:Text Clear}"
-                        Command="{Binding ClearCommand}"
+                        presentation:ControlIcon.Data="{StaticResource TrashIcon}"
+                        presentation:Motion.CommandAfterFade="{Binding ClearCommand}"
+                        presentation:Motion.FadeTarget="{Binding ElementName=HistoryList}"
                         Visibility="{Binding HasItems, Converter={StaticResource BoolToVisibility}}" />
             </Grid>
         </StackPanel>
@@ -112,7 +121,7 @@
 
         <!-- Saved transcripts, newest first -->
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-            <ItemsControl ItemsSource="{Binding Items}">
+            <ItemsControl x:Name="HistoryList" ItemsSource="{Binding Items}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="{x:Type local:HistoryItemViewModel}">
                         <Border BorderBrush="{DynamicResource BorderBrush}"
@@ -137,12 +146,13 @@
                                             Content="{StaticResource CopyIcon}"
                                             ToolTip="{loc:Text Copy}"
                                             Command="{Binding DataContext.CopyItemCommand, RelativeSource={RelativeSource AncestorType={x:Type local:HistoryView}}}"
-                                            CommandParameter="{Binding}" />
+                                            CommandParameter="{Binding}"
+                                            presentation:Motion.Confirm="{StaticResource CheckIcon}" />
                                     <Button Style="{StaticResource DangerIconButton}"
                                             Content="{StaticResource TrashIcon}"
                                             ToolTip="{loc:Text Delete}"
-                                            Command="{Binding DataContext.DeleteItemCommand, RelativeSource={RelativeSource AncestorType={x:Type local:HistoryView}}}"
-                                            CommandParameter="{Binding}" />
+                                            presentation:Motion.CommandAfterFade="{Binding DataContext.DeleteItemCommand, RelativeSource={RelativeSource AncestorType={x:Type local:HistoryView}}}"
+                                            presentation:Motion.CommandAfterFadeParameter="{Binding}" />
                                 </StackPanel>
                             </Grid>
                         </Border>

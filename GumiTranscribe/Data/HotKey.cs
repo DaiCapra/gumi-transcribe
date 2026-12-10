@@ -17,6 +17,6 @@ public sealed record HotKey(HotKeyModifiers Modifiers, int VirtualKey, bool Cons
 {
     private const int Space = 0x20;
 
-    /// <summary>Ctrl+Alt+Space. claude-shell already uses Ctrl+Shift+Space.</summary>
-    public static HotKey Default { get; } = new(HotKeyModifiers.Ctrl | HotKeyModifiers.Alt, Space);
+    /// <summary>Ctrl+Space.</summary>
+    public static HotKey Default { get; } = new(HotKeyModifiers.Ctrl, Space);
 }

@@ -61,6 +61,9 @@
   <data name="Overlay_Title" xml:space="preserve">
     <value>Gumi Transcribe 录音</value>
   </data>
+  <data name="Overlay_Done" xml:space="preserve">
+    <value>完成</value>
+  </data>
   <data name="Status_Listening" xml:space="preserve">
     <value>正在聆听…</value>
   </data>
@@ -218,16 +221,16 @@
     <value>无法删除：文件正在使用中。</value>
   </data>
   <data name="Settings_Language" xml:space="preserve">
-    <value>说话语言</value>
+    <value>听写语言</value>
   </data>
   <data name="Settings_Language_ToolTip" xml:space="preserve">
     <value>你说话使用的语言。列出当前模型支持的语言。</value>
   </data>
   <data name="Settings_LanguageAuto" xml:space="preserve">
-    <value>自动</value>
+    <value>自动检测</value>
   </data>
-  <data name="Settings_LanguageAutoEnglish" xml:space="preserve">
-    <value>自动（英语）</value>
+  <data name="Settings_Language_OnlyOne" xml:space="preserve">
+    <value>此模型仅转写{0}。</value>
   </data>
   <data name="Settings_Microphone" xml:space="preserve">
     <value>麦克风</value>
@@ -248,37 +251,37 @@
     <value>使用 GPU</value>
   </data>
   <data name="Settings_UseGpu_ToolTip" xml:space="preserve">
-    <value>没有 GPU 时使用 CPU。</value>
+    <value>在显卡上运行语音模型。速度快得多。没有显卡时使用处理器。</value>
   </data>
   <data name="Settings_SkipSilence" xml:space="preserve">
     <value>跳过静音</value>
   </data>
   <data name="Settings_SkipSilence_ToolTip" xml:space="preserve">
-    <value>去掉你说话前后的安静部分，让文本更快就绪。没有语音的片段会被跳过。</value>
+    <value>去掉说话前后的静音。文字会更快出来。没有语音的录音会被忽略。</value>
   </data>
   <data name="Settings_TranscribeWhileSpeaking" xml:space="preserve">
     <value>边说边转录</value>
   </data>
   <data name="Settings_TranscribeWhileSpeaking_ToolTip" xml:space="preserve">
-    <value>较长的听写会在你说话时逐句转录，因此松开按键时剩余的工作更少。</value>
+    <value>说话时就开始把长录音转成文字。松开快捷键后文字更快出来。</value>
   </data>
   <data name="Settings_ShowTextWhileSpeaking" xml:space="preserve">
     <value>边说边显示文本</value>
   </data>
   <data name="Settings_ShowTextWhileSpeaking_ToolTip" xml:space="preserve">
-    <value>在录音条上方显示你目前说过的内容。说话时模型会保持运行，这可能会拖慢大型模型。</value>
+    <value>说话时在录音条上方显示你说的话。这会占用更多算力。大型模型可能变慢。</value>
   </data>
   <data name="Settings_PasteText" xml:space="preserve">
     <value>自动粘贴文本</value>
   </data>
   <data name="Settings_PasteText_ToolTip" xml:space="preserve">
-    <value>文本会粘贴到你正在输入的位置，同时保留在剪贴板中。</value>
+    <value>文字准备好后粘贴到你正在输入的位置。文字也会复制到剪贴板。</value>
   </data>
   <data name="Settings_PasteWhereStarted" xml:space="preserve">
-    <value>始终粘贴到开始位置</value>
+    <value>粘贴到开始录音的应用</value>
   </data>
   <data name="Settings_PasteWhereStarted_ToolTip" xml:space="preserve">
-    <value>即使你在说话时点击了其他应用。</value>
+    <value>粘贴到开始录音时所在的应用。中途切换到其他应用也一样。</value>
   </data>
   <data name="Settings_StartWithWindows" xml:space="preserve">
     <value>开机时启动</value>
@@ -287,7 +290,7 @@
     <value>动画</value>
   </data>
   <data name="Settings_Animations_ToolTip" xml:space="preserve">
-    <value>窗口、页面和按钮平滑淡入和滑动。</value>
+    <value>为窗口、页面和按钮添加淡入淡出和滑动效果。</value>
   </data>
   <data name="Settings_MinimizeTo" xml:space="preserve">
     <value>最小化到</value>
@@ -318,6 +321,18 @@
   </data>
   <data name="Settings_OpenFolder" xml:space="preserve">
     <value>打开文件夹</value>
+  </data>
+  <data name="Settings_Reset" xml:space="preserve">
+    <value>全部重置为默认值</value>
+  </data>
+  <data name="Settings_Reset_ToolTip" xml:space="preserve">
+    <value>将所有设置恢复为默认值。模型和历史记录会保留。</value>
+  </data>
+  <data name="Settings_Reset_Confirm" xml:space="preserve">
+    <value>要将所有设置恢复为默认值吗？模型和历史记录会保留。</value>
+  </data>
+  <data name="Settings_Reset_Yes" xml:space="preserve">
+    <value>重置</value>
   </data>
   <data name="About_Tagline" xml:space="preserve">
     <value>本地语音转文本。</value>

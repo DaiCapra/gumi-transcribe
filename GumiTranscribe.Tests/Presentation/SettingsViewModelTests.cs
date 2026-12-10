@@ -46,6 +46,23 @@ public class SettingsViewModelTests
     }
 
     [Fact]
+    public void Locks_Single_Language()
+    {
+        _controller.GetSettingsAsync().Returns(new SettingsState("en", [new("en", "English")], "C:\\data", UseGpu: true));
+
+        _controller.LanguagesChanged += Raise.Event<EventHandler>(_controller, EventArgs.Empty);
+
+        Assert.False(_viewModel.CanChooseLanguage);
+        Assert.Contains("English", _viewModel.LanguageToolTip);
+    }
+
+    [Fact]
+    public void Allows_Several_Languages()
+    {
+        Assert.True(_viewModel.CanChooseLanguage);
+    }
+
+    [Fact]
     public void Shows_Unlisted_As_Auto()
     {
         _controller.GetSettingsAsync().Returns(new SettingsState("fr", _languages, "C:\\data", UseGpu: true));
@@ -191,5 +208,25 @@ public class SettingsViewModelTests
         _viewModel.OpenDataFolderCommand.Execute(null);
 
         _controller.Received(1).OpenDataFolderAsync();
+    }
+
+    [Fact]
+    public async Task Asks_Before_Reset()
+    {
+        _viewModel.AskResetCommand.Execute(null);
+
+        Assert.True(_viewModel.IsConfirmingReset);
+        await _controller.DidNotReceive().ResetAsync();
+    }
+
+    [Fact]
+    public async Task Resets_Settings()
+    {
+        _viewModel.AskResetCommand.Execute(null);
+
+        await _viewModel.ResetCommand.ExecuteAsync(null);
+
+        Assert.False(_viewModel.IsConfirmingReset);
+        await _controller.Received(1).ResetAsync();
     }
 }

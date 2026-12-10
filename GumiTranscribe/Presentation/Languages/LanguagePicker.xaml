@@ -91,6 +91,7 @@
                     <TextBox x:Name="SearchBox"
                              Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"
                              controls:Placeholder.Text="{loc:Text Languages_Search}"
+                             presentation:ControlIcon.Data="{StaticResource SearchIcon}"
                              Margin="0,0,0,6">
                         <TextBox.InputBindings>
                             <KeyBinding Key="Enter" Command="{Binding PickFirstCommand}" />

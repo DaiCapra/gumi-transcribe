@@ -61,6 +61,9 @@
   <data name="Overlay_Title" xml:space="preserve">
     <value>Gumi Transcribe spelar in</value>
   </data>
+  <data name="Overlay_Done" xml:space="preserve">
+    <value>Klart</value>
+  </data>
   <data name="Status_Listening" xml:space="preserve">
     <value>Lyssnar…</value>
   </data>
@@ -218,16 +221,16 @@
     <value>Kan inte ta bort: filen används.</value>
   </data>
   <data name="Settings_Language" xml:space="preserve">
-    <value>Talat språk</value>
+    <value>Dikteringsspråk</value>
   </data>
   <data name="Settings_Language_ToolTip" xml:space="preserve">
     <value>Språket du talar. Visar den aktiva modellens språk.</value>
   </data>
   <data name="Settings_LanguageAuto" xml:space="preserve">
-    <value>Auto</value>
+    <value>Identifiera automatiskt</value>
   </data>
-  <data name="Settings_LanguageAutoEnglish" xml:space="preserve">
-    <value>Auto (engelska)</value>
+  <data name="Settings_Language_OnlyOne" xml:space="preserve">
+    <value>Den här modellen transkriberar bara {0}.</value>
   </data>
   <data name="Settings_Microphone" xml:space="preserve">
     <value>Mikrofon</value>
@@ -248,37 +251,37 @@
     <value>Använd GPU</value>
   </data>
   <data name="Settings_UseGpu_ToolTip" xml:space="preserve">
-    <value>Använder CPU om det saknas GPU.</value>
+    <value>Kör talmodellen på grafikkortet. Det är mycket snabbare. Utan grafikkort används processorn.</value>
   </data>
   <data name="Settings_SkipSilence" xml:space="preserve">
     <value>Hoppa över tystnad</value>
   </data>
   <data name="Settings_SkipSilence_ToolTip" xml:space="preserve">
-    <value>Utelämnar tystnaden före och efter att du talar, så texten blir klar snabbare. Klipp utan tal hoppas över.</value>
+    <value>Klipper bort tystnaden före och efter att du pratar. Då blir texten klar snabbare. Inspelningar utan tal ignoreras.</value>
   </data>
   <data name="Settings_TranscribeWhileSpeaking" xml:space="preserve">
     <value>Transkribera medan jag talar</value>
   </data>
   <data name="Settings_TranscribeWhileSpeaking_ToolTip" xml:space="preserve">
-    <value>Långa diktamen transkriberas en mening i taget medan du talar, så mindre återstår när du släpper.</value>
+    <value>Börjar göra om långa inspelningar till text medan du pratar. Texten blir klar snabbare när du släpper kortkommandot.</value>
   </data>
   <data name="Settings_ShowTextWhileSpeaking" xml:space="preserve">
     <value>Visa text medan jag talar</value>
   </data>
   <data name="Settings_ShowTextWhileSpeaking_ToolTip" xml:space="preserve">
-    <value>Visar vad du har sagt hittills ovanför inspelningsfältet. Håller modellen sysselsatt medan du talar, vilket kan göra stora modeller långsammare.</value>
+    <value>Visar dina ord ovanför inspelningsfältet medan du pratar. Det kräver mer datorkraft. Stora modeller kan bli långsammare.</value>
   </data>
   <data name="Settings_PasteText" xml:space="preserve">
     <value>Klistra in text automatiskt</value>
   </data>
   <data name="Settings_PasteText_ToolTip" xml:space="preserve">
-    <value>Texten klistras in där du skriver. Den finns också kvar i Urklipp.</value>
+    <value>Klistrar in texten där du skriver så fort den är klar. Texten kopieras också till Urklipp.</value>
   </data>
   <data name="Settings_PasteWhereStarted" xml:space="preserve">
-    <value>Klistra alltid in där jag började</value>
+    <value>Klistra in i appen där jag började</value>
   </data>
   <data name="Settings_PasteWhereStarted_ToolTip" xml:space="preserve">
-    <value>Även om du klickar i en annan app medan du talar.</value>
+    <value>Klistrar in i appen där du startade inspelningen. Det gäller även om du byter app innan den är klar.</value>
   </data>
   <data name="Settings_StartWithWindows" xml:space="preserve">
     <value>Starta med Windows</value>
@@ -287,7 +290,7 @@
     <value>Animationer</value>
   </data>
   <data name="Settings_Animations_ToolTip" xml:space="preserve">
-    <value>Tona och glid in fönster, sidor och knappar mjukt.</value>
+    <value>Lägger till ton- och glideffekter på fönster, sidor och knappar.</value>
   </data>
   <data name="Settings_MinimizeTo" xml:space="preserve">
     <value>Minimera till</value>
@@ -318,6 +321,18 @@
   </data>
   <data name="Settings_OpenFolder" xml:space="preserve">
     <value>Öppna mappen</value>
+  </data>
+  <data name="Settings_Reset" xml:space="preserve">
+    <value>Återställ standardinställningar</value>
+  </data>
+  <data name="Settings_Reset_ToolTip" xml:space="preserve">
+    <value>Återställer varje inställning till sitt standardvärde. Dina modeller och din historik finns kvar.</value>
+  </data>
+  <data name="Settings_Reset_Confirm" xml:space="preserve">
+    <value>Återställa alla inställningar till sina standardvärden? Dina modeller och din historik finns kvar.</value>
+  </data>
+  <data name="Settings_Reset_Yes" xml:space="preserve">
+    <value>Återställ</value>
   </data>
   <data name="About_Tagline" xml:space="preserve">
     <value>Lokal tal-till-text.</value>

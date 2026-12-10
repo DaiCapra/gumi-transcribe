@@ -14,10 +14,12 @@
             <TextBlock Text="{loc:Text Settings_Hotkey}" Margin="0,0,0,6" />
 
             <StackPanel Orientation="Horizontal">
+                <Grid>
                 <!-- Takes focus only when clicked, so opening Settings never starts capturing. -->
                 <TextBox x:Name="ShortcutBox"
                          Text="{Binding BoxText, Mode=OneWay}"
                          controls:Placeholder.Text="{loc:Text HotKey_Placeholder}"
+                         presentation:ControlIcon.Data="{StaticResource KeyboardIcon}"
                          ToolTip="{loc:Text HotKey_Box_ToolTip}"
                          MinWidth="280"
                          IsReadOnly="True"
@@ -29,7 +31,17 @@
                          LostKeyboardFocus="OnShortcutBlur"
                          PreviewKeyDown="OnShortcutKeyDown"
                          PreviewKeyUp="OnShortcutKeyUp" />
+                <!-- While the box waits for keys, a soft accent ring beats around it. -->
+                <Border BorderBrush="{DynamicResource AccentHoverBrush}"
+                        BorderThickness="2"
+                        CornerRadius="4"
+                        Margin="-1"
+                        IsHitTestVisible="False"
+                        presentation:Motion.Pulse="True"
+                        Visibility="{Binding IsKeyboardFocused, ElementName=ShortcutBox, Converter={StaticResource BoolToVisibility}}" />
+                </Grid>
                 <Button Content="{loc:Text HotKey_Reset}"
+                        presentation:ControlIcon.Data="{StaticResource RetryIcon}"
                         Margin="8,0,0,0"
                         Command="{Binding ResetCommand}" />
             </StackPanel>
