@@ -43,7 +43,12 @@ public class JsonFileTests : IDisposable
     {
         JsonFile.Write(File1, new List<string> { "a" });
         var file = File.Open(File1, FileMode.Open, FileAccess.Read, FileShare.None);
-        _ = Task.Delay(100).ContinueWith(_ => file.Dispose());
+        // Its own thread, not the thread pool, which a busy test run can hold up past every retry.
+        new Thread(() =>
+        {
+            Thread.Sleep(100);
+            file.Dispose();
+        }).Start();
 
         JsonFile.Write(File1, new List<string> { "b" });
 
