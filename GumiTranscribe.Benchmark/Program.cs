@@ -6,8 +6,9 @@ using GumiTranscribe.Data;
 
 // Measures each catalog model's word error rate and speed on FLEURS English and merges the
 // results into GumiTranscribe/Data/benchmarks.json. Run from the repo:
-//   dotnet run -c Release --project GumiTranscribe.Benchmark -- [--models tiny,base] [--clips 100] [--threads 8] [--output <path>]
-//     [--gpu]
+//   dotnet run -c Release --project GumiTranscribe.Benchmark --artifacts-path artifacts/benchmark -- [--models tiny,base] [--clips 100]
+//     [--threads 8] [--output <path>] [--gpu]
+// The artifacts path builds into its own folder, so a running app, which locks its own bin folder, can't fail the build.
 // Scores are measured on the CPU so they mean the same on every machine; a --gpu run is only printed.
 
 var options = Options.Parse(args);
