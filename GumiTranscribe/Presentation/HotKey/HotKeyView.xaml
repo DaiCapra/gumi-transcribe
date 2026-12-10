@@ -1,6 +1,7 @@
 <presentation:LoadingView x:Class="GumiTranscribe.Presentation.HotKey.HotKeyView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:GumiTranscribe.Presentation"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:presentation="clr-namespace:GumiTranscribe.Presentation"
@@ -9,21 +10,15 @@
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=local:HotKeyViewModel}">
     <ContentControl Style="{StaticResource LoadingContent}">
-        <Grid>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="*" />
-                <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
+        <StackPanel>
+            <TextBlock Text="{loc:Text Settings_Hotkey}" Margin="0,0,0,6" />
 
-            <StackPanel MaxWidth="520" HorizontalAlignment="Left">
-                <TextBlock Text="Hotkey" Style="{StaticResource PageTitle}" />
-
-                <!-- Takes focus only when clicked, so switching to this tab never starts capturing. -->
+            <StackPanel Orientation="Horizontal">
+                <!-- Takes focus only when clicked, so opening Settings never starts capturing. -->
                 <TextBox x:Name="ShortcutBox"
                          Text="{Binding BoxText, Mode=OneWay}"
-                         controls:Placeholder.Text="Press a key combination…"
-                         ToolTip="Click and press a key or combination."
-                         HorizontalAlignment="Left"
+                         controls:Placeholder.Text="{loc:Text HotKey_Placeholder}"
+                         ToolTip="{loc:Text HotKey_Box_ToolTip}"
                          MinWidth="280"
                          IsReadOnly="True"
                          IsReadOnlyCaretVisible="False"
@@ -34,29 +29,28 @@
                          LostKeyboardFocus="OnShortcutBlur"
                          PreviewKeyDown="OnShortcutKeyDown"
                          PreviewKeyUp="OnShortcutKeyUp" />
-                <TextBlock Text="{Binding Error}" Margin="0,6,0,0">
-                    <TextBlock.Style>
-                        <Style TargetType="TextBlock" BasedOn="{StaticResource ErrorText}">
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding Error}" Value="{x:Null}">
-                                    <Setter Property="Visibility" Value="Collapsed" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </TextBlock.Style>
-                </TextBlock>
-
-                <CheckBox IsChecked="{Binding Consume}"
-                          ToolTip="Other apps don't get the key while you hold it."
-                          Margin="0,20,0,0">
-                    <TextBlock Text="Consume the key press" />
-                </CheckBox>
+                <Button Content="{loc:Text HotKey_Reset}"
+                        Margin="8,0,0,0"
+                        Command="{Binding ResetCommand}" />
             </StackPanel>
 
-            <Button Grid.Row="1"
-                    Content="Reset to default"
-                    HorizontalAlignment="Left"
-                    Command="{Binding ResetCommand}" />
-        </Grid>
+            <TextBlock Text="{Binding Error}" Margin="0,6,0,0">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock" BasedOn="{StaticResource ErrorText}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Error}" Value="{x:Null}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+
+            <CheckBox IsChecked="{Binding Consume}"
+                      ToolTip="{loc:Text HotKey_Consume_ToolTip}"
+                      Margin="0,12,0,0">
+                <TextBlock Text="{loc:Text HotKey_Consume}" />
+            </CheckBox>
+        </StackPanel>
     </ContentControl>
 </presentation:LoadingView>

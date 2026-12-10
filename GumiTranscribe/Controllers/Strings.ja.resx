@@ -1,0 +1,357 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Window_Minimize" xml:space="preserve">
+    <value>最小化</value>
+  </data>
+  <data name="Window_Maximize" xml:space="preserve">
+    <value>最大化</value>
+  </data>
+  <data name="Window_Restore" xml:space="preserve">
+    <value>元に戻す</value>
+  </data>
+  <data name="Window_Close" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="ActiveModel_ToolTip" xml:space="preserve">
+    <value>使用中のモデル</value>
+  </data>
+  <data name="ActiveModel_None" xml:space="preserve">
+    <value>モデルなし</value>
+  </data>
+  <data name="Tab_Models" xml:space="preserve">
+    <value>モデル</value>
+  </data>
+  <data name="Settings_Hotkey" xml:space="preserve">
+    <value>ホットキー</value>
+  </data>
+  <data name="Tab_Settings" xml:space="preserve">
+    <value>設定</value>
+  </data>
+  <data name="Tab_History" xml:space="preserve">
+    <value>履歴</value>
+  </data>
+  <data name="Tab_Log" xml:space="preserve">
+    <value>ログ</value>
+  </data>
+  <data name="Tab_About" xml:space="preserve">
+    <value>情報</value>
+  </data>
+  <data name="Tray_Open" xml:space="preserve">
+    <value>開く</value>
+  </data>
+  <data name="Tray_Exit" xml:space="preserve">
+    <value>終了</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>コピー</value>
+  </data>
+  <data name="Clear" xml:space="preserve">
+    <value>クリア</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="Overlay_Title" xml:space="preserve">
+    <value>Gumi Transcribe 録音</value>
+  </data>
+  <data name="Status_Listening" xml:space="preserve">
+    <value>聞き取り中…</value>
+  </data>
+  <data name="Status_Transcribing" xml:space="preserve">
+    <value>文字起こし中…</value>
+  </data>
+  <data name="Dictation_NoModel" xml:space="preserve">
+    <value>先にモデルをダウンロードしてください。</value>
+  </data>
+  <data name="Dictation_Cancelled" xml:space="preserve">
+    <value>キャンセルしました。</value>
+  </data>
+  <data name="Dictation_TooShort" xml:space="preserve">
+    <value>短すぎます。</value>
+  </data>
+  <data name="Dictation_NothingHeard" xml:space="preserve">
+    <value>音声が聞こえませんでした。</value>
+  </data>
+  <data name="Dictation_NoWords" xml:space="preserve">
+    <value>単語が認識されませんでした。</value>
+  </data>
+  <data name="Dictation_Failed" xml:space="preserve">
+    <value>文字起こしに失敗しました：{0}</value>
+  </data>
+  <data name="History_Search" xml:space="preserve">
+    <value>履歴を検索</value>
+  </data>
+  <data name="History_Save" xml:space="preserve">
+    <value>履歴を保存</value>
+  </data>
+  <data name="History_Save_ToolTip" xml:space="preserve">
+    <value>文字起こしをデータ フォルダーに保存します。このコンピューター内にのみ保存されます。</value>
+  </data>
+  <data name="History_KeepLast" xml:space="preserve">
+    <value>保持する件数：</value>
+  </data>
+  <data name="History_Limit_ToolTip" xml:space="preserve">
+    <value>0 にすると、すべての文字起こしを保持します。上限を超えた古いものは、次の保存時に削除されます。</value>
+  </data>
+  <data name="History_LimitUnit" xml:space="preserve">
+    <value>件（0 ですべて）</value>
+  </data>
+  <data name="History_NoMatches" xml:space="preserve">
+    <value>検索に一致する文字起こしはありません。</value>
+  </data>
+  <data name="History_TranscribedIn" xml:space="preserve">
+    <value>{0:F1} 秒で文字起こし</value>
+  </data>
+  <data name="HotKey_Placeholder" xml:space="preserve">
+    <value>キーの組み合わせを押してください…</value>
+  </data>
+  <data name="HotKey_Box_ToolTip" xml:space="preserve">
+    <value>クリックして、キーまたは組み合わせを押します。</value>
+  </data>
+  <data name="HotKey_Consume" xml:space="preserve">
+    <value>キー入力をブロックする</value>
+  </data>
+  <data name="HotKey_Consume_ToolTip" xml:space="preserve">
+    <value>押している間、他のアプリにキーが渡されません。</value>
+  </data>
+  <data name="HotKey_Reset" xml:space="preserve">
+    <value>既定に戻す</value>
+  </data>
+  <data name="HotKey_Problem" xml:space="preserve">
+    <value>キーを押してください。</value>
+  </data>
+  <data name="Languages_Search" xml:space="preserve">
+    <value>言語を検索</value>
+  </data>
+  <data name="Languages_NoMatches" xml:space="preserve">
+    <value>一致する言語がありません。</value>
+  </data>
+  <data name="Log_CopyAll" xml:space="preserve">
+    <value>すべてコピー</value>
+  </data>
+  <data name="Log_Copied" xml:space="preserve">
+    <value>コピーしました</value>
+  </data>
+  <data name="Log_CopyFailed" xml:space="preserve">
+    <value>コピーに失敗しました</value>
+  </data>
+  <data name="Models_Search" xml:space="preserve">
+    <value>モデルを検索</value>
+  </data>
+  <data name="Models_Hardware_ToolTip" xml:space="preserve">
+    <value>GPU を選ぶと、GPU で実行されたことのあるモデルを表示します。</value>
+  </data>
+  <data name="Models_AllHardware" xml:space="preserve">
+    <value>すべてのハードウェア</value>
+  </data>
+  <data name="Models_CpuOnly" xml:space="preserve">
+    <value>CPU のみ</value>
+  </data>
+  <data name="Models_AllLanguages" xml:space="preserve">
+    <value>すべての言語</value>
+  </data>
+  <data name="Models_SortStatus_ToolTip" xml:space="preserve">
+    <value>ダウンロード済みで並べ替え</value>
+  </data>
+  <data name="Models_Header_Name" xml:space="preserve">
+    <value>名前</value>
+  </data>
+  <data name="Models_Header_Size" xml:space="preserve">
+    <value>サイズ</value>
+  </data>
+  <data name="Models_Header_Speed" xml:space="preserve">
+    <value>速度</value>
+  </data>
+  <data name="Models_Header_Accuracy" xml:space="preserve">
+    <value>EN</value>
+  </data>
+  <data name="Models_Accuracy_ToolTip" xml:space="preserve">
+    <value>英語の精度</value>
+  </data>
+  <data name="Models_NoMatches" xml:space="preserve">
+    <value>フィルターに一致するモデルはありません。</value>
+  </data>
+  <data name="Models_Loading" xml:space="preserve">
+    <value>読み込み中</value>
+  </data>
+  <data name="Models_RunsOnGpu" xml:space="preserve">
+    <value>GPU で実行</value>
+  </data>
+  <data name="Models_CancelDownload" xml:space="preserve">
+    <value>ダウンロードをキャンセル</value>
+  </data>
+  <data name="Models_Multilingual" xml:space="preserve">
+    <value>多言語</value>
+  </data>
+  <data name="Models_OnlyLanguage" xml:space="preserve">
+    <value>{0}のみ</value>
+  </data>
+  <data name="Models_Speed" xml:space="preserve">
+    <value>速度 {0} / 100</value>
+  </data>
+  <data name="Models_Accuracy" xml:space="preserve">
+    <value>精度 {0} / 100</value>
+  </data>
+  <data name="Models_Download" xml:space="preserve">
+    <value>ダウンロード</value>
+  </data>
+  <data name="Models_Resume" xml:space="preserve">
+    <value>再開</value>
+  </data>
+  <data name="Models_Retry" xml:space="preserve">
+    <value>再試行</value>
+  </data>
+  <data name="Models_DownloadCorrupted" xml:space="preserve">
+    <value>ダウンロードが破損しています。</value>
+  </data>
+  <data name="Models_DownloadFailed" xml:space="preserve">
+    <value>ダウンロードに失敗しました。</value>
+  </data>
+  <data name="Models_FileInUse" xml:space="preserve">
+    <value>削除できません：ファイルは使用中です。</value>
+  </data>
+  <data name="Settings_Language" xml:space="preserve">
+    <value>言語</value>
+  </data>
+  <data name="Settings_Language_ToolTip" xml:space="preserve">
+    <value>話す言語です。使用中のモデルが対応する言語が表示されます。</value>
+  </data>
+  <data name="Settings_LanguageAuto" xml:space="preserve">
+    <value>自動</value>
+  </data>
+  <data name="Settings_LanguageAutoEnglish" xml:space="preserve">
+    <value>自動（英語）</value>
+  </data>
+  <data name="Settings_Microphone" xml:space="preserve">
+    <value>マイク</value>
+  </data>
+  <data name="Settings_Microphone_ToolTip" xml:space="preserve">
+    <value>[Windows の既定] は、Windows のサウンド設定で選んだマイクに従います。</value>
+  </data>
+  <data name="Settings_WindowsDefault" xml:space="preserve">
+    <value>Windows の既定</value>
+  </data>
+  <data name="Settings_WindowsDefaultNamed" xml:space="preserve">
+    <value>Windows の既定（{0}）</value>
+  </data>
+  <data name="Settings_NotConnected" xml:space="preserve">
+    <value>未接続</value>
+  </data>
+  <data name="Settings_UseGpu" xml:space="preserve">
+    <value>GPU を使う</value>
+  </data>
+  <data name="Settings_UseGpu_ToolTip" xml:space="preserve">
+    <value>GPU がない場合は CPU を使います。</value>
+  </data>
+  <data name="Settings_SkipSilence" xml:space="preserve">
+    <value>無音をスキップ</value>
+  </data>
+  <data name="Settings_SkipSilence_ToolTip" xml:space="preserve">
+    <value>話す前後の無音を除いて、テキストを早く用意します。音声のないクリップはスキップされます。</value>
+  </data>
+  <data name="Settings_TranscribeWhileSpeaking" xml:space="preserve">
+    <value>話しながら文字起こしする</value>
+  </data>
+  <data name="Settings_TranscribeWhileSpeaking_ToolTip" xml:space="preserve">
+    <value>長い音声入力は、話している間に 1 文ずつ文字起こしされるため、キーを離したあとの待ち時間が短くなります。</value>
+  </data>
+  <data name="Settings_ShowTextWhileSpeaking" xml:space="preserve">
+    <value>話しながらテキストを表示する</value>
+  </data>
+  <data name="Settings_ShowTextWhileSpeaking_ToolTip" xml:space="preserve">
+    <value>ここまでに話した内容を録音バーの上に表示します。話している間もモデルが動き続けるため、大きなモデルでは遅くなることがあります。</value>
+  </data>
+  <data name="Settings_PasteText" xml:space="preserve">
+    <value>テキストを自動で貼り付ける</value>
+  </data>
+  <data name="Settings_PasteText_ToolTip" xml:space="preserve">
+    <value>入力中の場所にテキストを貼り付けます。クリップボードにも残ります。</value>
+  </data>
+  <data name="Settings_PasteWhereStarted" xml:space="preserve">
+    <value>常に開始した場所に貼り付ける</value>
+  </data>
+  <data name="Settings_PasteWhereStarted_ToolTip" xml:space="preserve">
+    <value>話している間に別のアプリをクリックした場合も同様です。</value>
+  </data>
+  <data name="Settings_StartWithWindows" xml:space="preserve">
+    <value>Windows 起動時に開始</value>
+  </data>
+  <data name="Settings_Animations" xml:space="preserve">
+    <value>アニメーション</value>
+  </data>
+  <data name="Settings_Animations_ToolTip" xml:space="preserve">
+    <value>ウィンドウ、ページ、ボタンをなめらかにフェードやスライドで表示します。</value>
+  </data>
+  <data name="Settings_MinimizeTo" xml:space="preserve">
+    <value>最小化先</value>
+  </data>
+  <data name="Settings_Taskbar" xml:space="preserve">
+    <value>タスク バー</value>
+  </data>
+  <data name="Settings_SystemTray" xml:space="preserve">
+    <value>通知領域</value>
+  </data>
+  <data name="Settings_OnStartup" xml:space="preserve">
+    <value>起動時</value>
+  </data>
+  <data name="Settings_OnStartup_ToolTip" xml:space="preserve">
+    <value>最小化すると、上で選んだ通知領域またはタスク バーに移動します。</value>
+  </data>
+  <data name="Settings_Normal" xml:space="preserve">
+    <value>通常</value>
+  </data>
+  <data name="Settings_Minimized" xml:space="preserve">
+    <value>最小化</value>
+  </data>
+  <data name="Settings_DisplayLanguage" xml:space="preserve">
+    <value>アプリの言語</value>
+  </data>
+  <data name="Settings_DataFolder" xml:space="preserve">
+    <value>データ フォルダー</value>
+  </data>
+  <data name="Settings_OpenFolder" xml:space="preserve">
+    <value>フォルダーを開く</value>
+  </data>
+  <data name="About_Tagline" xml:space="preserve">
+    <value>ローカルで動作する音声テキスト変換。</value>
+  </data>
+  <data name="About_BuiltWith" xml:space="preserve">
+    <value>使用技術</value>
+  </data>
+  <data name="About_Models" xml:space="preserve">
+    <value>モデル</value>
+  </data>
+  <data name="About_Notices" xml:space="preserve">
+    <value>サードパーティの通知</value>
+  </data>
+  <data name="About_Handy" xml:space="preserve">
+    <value>モデル一覧、スコア、アイデア：CJ Pais</value>
+  </data>
+  <data name="About_SpeechEngine" xml:space="preserve">
+    <value>音声エンジン</value>
+  </data>
+  <data name="About_TensorLibrary" xml:space="preserve">
+    <value>テンソル ライブラリ</value>
+  </data>
+  <data name="About_VoiceActivity" xml:space="preserve">
+    <value>音声区間検出</value>
+  </data>
+  <data name="About_Recording" xml:space="preserve">
+    <value>マイク録音</value>
+  </data>
+  <data name="About_AppIcon" xml:space="preserve">
+    <value>アプリのアイコン：Microsoft</value>
+  </data>
+  <data name="App_StartFailed" xml:space="preserve">
+    <value>Gumi Transcribe を起動できませんでした：{0}
+
+詳細：{1}</value>
+  </data>
+</root>

@@ -7,6 +7,7 @@ namespace GumiTranscribe.Presentation.Overlay;
 /// <summary>
 /// The small popup shown from pressing the hotkey until the text is ready: while recording, a row of bars,
 /// tallest in the middle, that grows and shrinks with the voice; then a spinner while transcribing.
+/// Text transcribed while speaking shows above it as it comes in.
 /// When a clip fails, it shows why until <see cref="Dismiss"/> is called.
 /// </summary>
 public sealed partial class RecordingOverlayViewModel : ObservableObject
@@ -24,6 +25,12 @@ public sealed partial class RecordingOverlayViewModel : ObservableObject
 
     /// <summary>Share of the gap to a quieter level closed each tick: falls slowly, so pauses between words don't flicker.</summary>
     private const double Release = 0.12;
+
+    /// <summary>
+    /// The most of the text so far that is kept; the start is cut so the latest words stay in view. More than the
+    /// overlay's few lines show, so the view decides where the text starts, and a long clip stays cheap to lay out.
+    /// </summary>
+    public const int MaxPartialLength = 400;
 
     /// <summary>Each bar's height at full level, a soft hill so the row reads as one shape.</summary>
     private static readonly double[] _profile = [0.45, 0.65, 0.85, 1, 1, 0.85, 0.65, 0.45];
@@ -44,6 +51,7 @@ public sealed partial class RecordingOverlayViewModel : ObservableObject
 
         dictation.StateChanged += state => OnUiThread(() => Show(state));
         dictation.LevelChanged += AddLevel;
+        dictation.PartialTranscribed += text => OnUiThread(() => ShowPartial(text));
     }
 
     [ObservableProperty]
@@ -61,6 +69,20 @@ public sealed partial class RecordingOverlayViewModel : ObservableObject
     /// <summary>Why the last clip failed, while <see cref="IsFailed"/>.</summary>
     [ObservableProperty]
     public partial string? Error { get; private set; }
+
+    /// <summary>The end of the clip's text so far, while recording or transcribing. Null when there is none yet.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPartial), nameof(PartialFinished), nameof(PartialUnfinished))]
+    public partial PartialText? Partial { get; private set; }
+
+    public bool HasPartial => Partial is not null;
+
+    /// <summary>The text that won't change any more.</summary>
+    public string PartialFinished => Partial?.Finished ?? "";
+
+    /// <summary>The preview of what is still being said, after a space when it follows finished text.</summary>
+    public string PartialUnfinished =>
+        Partial is { Finished.Length: > 0, Unfinished.Length: > 0 } ? " " + Partial.Unfinished : Partial?.Unfinished ?? "";
 
     /// <summary>Left to right. Each bar's <see cref="LevelBar.Value"/> is 0 to 1.</summary>
     public IReadOnlyList<LevelBar> Bars { get; } = _profile.Select(_ => new LevelBar()).ToArray();
@@ -140,12 +162,56 @@ public sealed partial class RecordingOverlayViewModel : ObservableObject
             TakeLevel();
         }
 
+        // Every clip ends in Idle, so the next one starts without text.
+        if (state.Status == DictationStatus.Idle)
+        {
+            Partial = null;
+        }
+
         IsRecording = recording;
         IsTranscribing = state.Status == DictationStatus.Transcribing;
         Error = state.Failed ? state.Message : null;
         IsFailed = state.Failed;
         IsVisible = IsRecording || IsTranscribing || IsFailed;
     }
+
+    private void ShowPartial(PartialText text)
+    {
+        if (IsRecording || IsTranscribing)
+        {
+            Partial = Tail(text);
+        }
+    }
+
+    /// <summary>
+    /// The end of <paramref name="text"/>, at most <see cref="MaxPartialLength"/> long counting the space between its
+    /// parts, starting at a word. Finished text is cut first. Null when it is empty.
+    /// </summary>
+    public static PartialText? Tail(PartialText text)
+    {
+        var gap = text.Finished.Length > 0 && text.Unfinished.Length > 0 ? 1 : 0;
+        var length = text.Finished.Length + gap + text.Unfinished.Length;
+
+        if (length == 0)
+        {
+            return null;
+        }
+
+        if (length <= MaxPartialLength)
+        {
+            return text;
+        }
+
+        // Room for the ellipsis.
+        var cut = length - (MaxPartialLength - 1);
+
+        return cut < text.Finished.Length
+            ? text with { Finished = "…" + FromWord(text.Finished[cut..]) }
+            : new PartialText("", "…" + FromWord(text.Unfinished[(cut - text.Finished.Length - gap)..]));
+    }
+
+    // Drops the partial word at the start of a cut.
+    private static string FromWord(string text) => text.IndexOf(' ') is var space and >= 0 ? text[(space + 1)..] : text;
 
     // The average level since the last call, which starts a new average.
     private double TakeLevel()

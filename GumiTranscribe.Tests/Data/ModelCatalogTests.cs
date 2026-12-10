@@ -35,6 +35,12 @@ public class ModelCatalogTests
     }
 
     [Fact]
+    public void Credits_Every_Model()
+    {
+        Assert.All(_catalog.Models, m => Assert.NotNull(m.Origin));
+    }
+
+    [Fact]
     public void Scores_In_Range()
     {
         Assert.All(_catalog.Models, m =>

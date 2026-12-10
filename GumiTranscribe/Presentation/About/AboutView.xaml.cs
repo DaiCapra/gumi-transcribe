@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
+using GumiTranscribe.Controllers;
 
 namespace GumiTranscribe.Presentation.About;
 
@@ -10,29 +11,26 @@ public partial class AboutView
 {
     private static readonly Credit[] _credits =
     [
-        new("Handy", "Model list, scores and the idea, by CJ Pais", "https://github.com/cjpais/Handy"),
-        new("transcribe.cpp", "Speech engine", "https://github.com/handy-computer/transcribe.cpp"),
-        new("ggml", "Tensor library", "https://github.com/ggml-org/ggml"),
-        new("Silero VAD", "Voice activity detection", "https://github.com/snakers4/silero-vad"),
-        new("NAudio", "Microphone recording", "https://github.com/naudio/NAudio"),
+        new("Handy", Strings.About_Handy, "https://github.com/cjpais/Handy"),
+        new("transcribe.cpp", Strings.About_SpeechEngine, "https://github.com/handy-computer/transcribe.cpp"),
+        new("ggml", Strings.About_TensorLibrary, "https://github.com/ggml-org/ggml"),
+        new("Silero VAD", Strings.About_VoiceActivity, "https://github.com/snakers4/silero-vad"),
+        new("NAudio", Strings.About_Recording, "https://github.com/naudio/NAudio"),
         new(".NET Community Toolkit", "MVVM", "https://github.com/CommunityToolkit/dotnet"),
-        new("Fluent Emoji", "App icon, by Microsoft", "https://github.com/microsoft/fluentui-emoji"),
-    ];
-
-    private static readonly Credit[] _models =
-    [
-        new("Whisper", "OpenAI", "https://github.com/openai/whisper"),
-        new("Parakeet and Canary", "NVIDIA", "https://huggingface.co/nvidia"),
-        new("Cohere Transcribe", "Cohere", "https://huggingface.co/CohereLabs"),
-        new("Qwen3-ASR", "Qwen team, Alibaba Cloud", "https://huggingface.co/Qwen"),
+        new("Fluent Emoji", Strings.About_AppIcon, "https://github.com/microsoft/fluentui-emoji"),
     ];
 
     public AboutView()
     {
         InitializeComponent();
         CreditsList.ItemsSource = _credits;
-        ModelsList.ItemsSource = _models;
     }
+
+    /// <summary>Lists each model family with its maker and license.</summary>
+    public void ShowModels(IEnumerable<ModelCredit> models) =>
+        ModelsList.ItemsSource = models
+            .Select(m => new Credit(m.Family, $"{m.Author} · {m.License}", m.Url))
+            .ToList();
 
     private void OnCreditClick(object sender, RoutedEventArgs e)
     {

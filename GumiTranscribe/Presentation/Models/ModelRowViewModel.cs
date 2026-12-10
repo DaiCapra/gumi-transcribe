@@ -47,10 +47,13 @@ public sealed partial class ModelRowViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(AccuracyText), nameof(AccuracyGrade), nameof(IsTopGrade))]
     public partial int AccuracyScore { get; private set; }
 
-    /// <summary>English names of the languages it transcribes, A to Z.</summary>
+    /// <summary>Codes of the languages it transcribes, A to Z by English name.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(LanguagesText), nameof(IsMultilingual))]
-    public partial IReadOnlyList<string> LanguageNames { get; private set; } = [];
+    [NotifyPropertyChangedFor(nameof(LanguageNames), nameof(LanguagesText), nameof(IsMultilingual))]
+    public partial IReadOnlyList<string> LanguageCodes { get; private set; } = [];
+
+    /// <summary>The languages it transcribes, each in its own name, in the order of <see cref="LanguageCodes"/>.</summary>
+    public IReadOnlyList<string> LanguageNames { get; private set; } = [];
 
     /// <summary>True when the model has loaded on the GPU on this machine.</summary>
     [ObservableProperty]
@@ -116,13 +119,15 @@ public sealed partial class ModelRowViewModel : ObservableObject
 
     public bool HasSpeedBar4 => SpeedLevel >= 4;
 
-    public bool IsMultilingual => LanguageNames.Count > 1;
+    public bool IsMultilingual => LanguageCodes.Count > 1;
 
-    public string LanguagesText => IsMultilingual ? "Multilingual" : $"{LanguageNames.FirstOrDefault()} only";
+    public string LanguagesText => IsMultilingual ? Strings.Models_Multilingual : string.Format(Strings.Models_OnlyLanguage, LanguageNames.FirstOrDefault());
 
-    public string SpeedText => $"Speed {SpeedScore} of 100";
+    partial void OnLanguageCodesChanged(IReadOnlyList<string> value) => LanguageNames = value.Select(LanguageName.NativeOf).ToList();
 
-    public string AccuracyText => $"Accuracy {AccuracyScore} of 100";
+    public string SpeedText => string.Format(Strings.Models_Speed, SpeedScore);
+
+    public string AccuracyText => string.Format(Strings.Models_Accuracy, AccuracyScore);
 
     /// <summary>Download progress, 0 to 100.</summary>
     public double Progress => SizeBytes > 0 ? Math.Clamp(DownloadedBytes * 100.0 / SizeBytes, 0, 100) : 0;
@@ -147,7 +152,7 @@ public sealed partial class ModelRowViewModel : ObservableObject
 
     public bool HasError => !string.IsNullOrEmpty(Error);
 
-    public string DownloadText => HasError ? "Retry" : DownloadedBytes > 0 ? "Resume" : "Download";
+    public string DownloadText => HasError ? Strings.Models_Retry : DownloadedBytes > 0 ? Strings.Models_Resume : Strings.Models_Download;
 
     public void Update(ModelState state)
     {
@@ -156,10 +161,10 @@ public sealed partial class ModelRowViewModel : ObservableObject
         SizeBytes = state.SizeBytes;
         SpeedScore = state.SpeedScore;
         AccuracyScore = state.AccuracyScore;
-        var names = LanguageName.All(state.Languages ?? ["en"]);
-        if (!names.SequenceEqual(LanguageNames))
+        var codes = LanguageOrder.ByEnglishName(state.Languages ?? ["en"]);
+        if (!codes.SequenceEqual(LanguageCodes))
         {
-            LanguageNames = names;
+            LanguageCodes = codes;
         }
         RanOnGpu = state.RanOnGpu;
         DownloadedBytes = state.DownloadedBytes;

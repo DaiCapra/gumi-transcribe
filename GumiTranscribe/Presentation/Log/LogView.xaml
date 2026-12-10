@@ -1,6 +1,7 @@
 <presentation:LoadingView x:Class="GumiTranscribe.Presentation.Log.LogView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:GumiTranscribe.Presentation"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:presentation="clr-namespace:GumiTranscribe.Presentation"
@@ -15,11 +16,11 @@
             </Grid.RowDefinitions>
 
             <Grid Margin="0,0,0,12">
-                <TextBlock Text="Log" Style="{StaticResource PageTitle}" Margin="0" />
+                <TextBlock Text="{loc:Text Tab_Log}" Style="{StaticResource PageTitle}" Margin="0" />
 
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom">
-                    <Button x:Name="CopyButton" Content="Copy all" MinWidth="80" Click="OnCopyAllClick" />
-                    <Button Content="Clear" Margin="8,0,0,0" Command="{Binding ClearCommand}" />
+                    <Button x:Name="CopyButton" Content="{loc:Text Log_CopyAll}" MinWidth="80" Click="OnCopyAllClick" />
+                    <Button Content="{loc:Text Clear}" Margin="8,0,0,0" Command="{Binding ClearCommand}" />
                 </StackPanel>
             </Grid>
 

@@ -19,4 +19,7 @@ public sealed record ModelInfo(
 
     /// <summary>True when it can tell the language itself; otherwise it must be told.</summary>
     public bool DetectsLanguage { get; init; }
+
+    /// <summary>Who made it and its license, or null when unknown.</summary>
+    public ModelOrigin? Origin { get; init; }
 }

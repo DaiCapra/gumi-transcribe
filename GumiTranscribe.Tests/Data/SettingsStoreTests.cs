@@ -115,6 +115,12 @@ public class SettingsStoreTests : IDisposable
     }
 
     [Fact]
+    public void Animates_By_Default()
+    {
+        Assert.True(_store.Load().Animations);
+    }
+
+    [Fact]
     public void Raises_Changed()
     {
         AppSettings? changed = null;

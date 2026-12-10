@@ -1,0 +1,357 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Window_Minimize" xml:space="preserve">
+    <value>Riduci a icona</value>
+  </data>
+  <data name="Window_Maximize" xml:space="preserve">
+    <value>Ingrandisci</value>
+  </data>
+  <data name="Window_Restore" xml:space="preserve">
+    <value>Ripristina</value>
+  </data>
+  <data name="Window_Close" xml:space="preserve">
+    <value>Chiudi</value>
+  </data>
+  <data name="ActiveModel_ToolTip" xml:space="preserve">
+    <value>Modello attivo</value>
+  </data>
+  <data name="ActiveModel_None" xml:space="preserve">
+    <value>Nessun modello</value>
+  </data>
+  <data name="Tab_Models" xml:space="preserve">
+    <value>Modelli</value>
+  </data>
+  <data name="Settings_Hotkey" xml:space="preserve">
+    <value>Scorciatoia</value>
+  </data>
+  <data name="Tab_Settings" xml:space="preserve">
+    <value>Impostazioni</value>
+  </data>
+  <data name="Tab_History" xml:space="preserve">
+    <value>Cronologia</value>
+  </data>
+  <data name="Tab_Log" xml:space="preserve">
+    <value>Registro</value>
+  </data>
+  <data name="Tab_About" xml:space="preserve">
+    <value>Informazioni</value>
+  </data>
+  <data name="Tray_Open" xml:space="preserve">
+    <value>Apri</value>
+  </data>
+  <data name="Tray_Exit" xml:space="preserve">
+    <value>Esci</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>Copia</value>
+  </data>
+  <data name="Clear" xml:space="preserve">
+    <value>Cancella</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Elimina</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Annulla</value>
+  </data>
+  <data name="Overlay_Title" xml:space="preserve">
+    <value>Registrazione di Gumi Transcribe</value>
+  </data>
+  <data name="Status_Listening" xml:space="preserve">
+    <value>In ascolto…</value>
+  </data>
+  <data name="Status_Transcribing" xml:space="preserve">
+    <value>Trascrizione in corso…</value>
+  </data>
+  <data name="Dictation_NoModel" xml:space="preserve">
+    <value>Scarica prima un modello.</value>
+  </data>
+  <data name="Dictation_Cancelled" xml:space="preserve">
+    <value>Annullato.</value>
+  </data>
+  <data name="Dictation_TooShort" xml:space="preserve">
+    <value>Troppo breve.</value>
+  </data>
+  <data name="Dictation_NothingHeard" xml:space="preserve">
+    <value>Nessun suono rilevato.</value>
+  </data>
+  <data name="Dictation_NoWords" xml:space="preserve">
+    <value>Nessuna parola riconosciuta.</value>
+  </data>
+  <data name="Dictation_Failed" xml:space="preserve">
+    <value>Trascrizione non riuscita: {0}</value>
+  </data>
+  <data name="History_Search" xml:space="preserve">
+    <value>Cerca nella cronologia</value>
+  </data>
+  <data name="History_Save" xml:space="preserve">
+    <value>Salva cronologia</value>
+  </data>
+  <data name="History_Save_ToolTip" xml:space="preserve">
+    <value>Salva le trascrizioni nella cartella dei dati, solo su questo computer.</value>
+  </data>
+  <data name="History_KeepLast" xml:space="preserve">
+    <value>Conserva le ultime</value>
+  </data>
+  <data name="History_Limit_ToolTip" xml:space="preserve">
+    <value>Con 0 le conservi tutte. Le più vecchie oltre il limite vengono eliminate quando salvi la successiva.</value>
+  </data>
+  <data name="History_LimitUnit" xml:space="preserve">
+    <value>trascrizioni (0 per tutte)</value>
+  </data>
+  <data name="History_NoMatches" xml:space="preserve">
+    <value>Nessuna trascrizione corrisponde alla ricerca.</value>
+  </data>
+  <data name="History_TranscribedIn" xml:space="preserve">
+    <value>trascritto in {0:F1} s</value>
+  </data>
+  <data name="HotKey_Placeholder" xml:space="preserve">
+    <value>Premi una combinazione di tasti…</value>
+  </data>
+  <data name="HotKey_Box_ToolTip" xml:space="preserve">
+    <value>Fai clic e premi un tasto o una combinazione.</value>
+  </data>
+  <data name="HotKey_Consume" xml:space="preserve">
+    <value>Blocca il tasto</value>
+  </data>
+  <data name="HotKey_Consume_ToolTip" xml:space="preserve">
+    <value>Le altre app non ricevono il tasto finché lo tieni premuto.</value>
+  </data>
+  <data name="HotKey_Reset" xml:space="preserve">
+    <value>Ripristina predefinito</value>
+  </data>
+  <data name="HotKey_Problem" xml:space="preserve">
+    <value>Premi un tasto.</value>
+  </data>
+  <data name="Languages_Search" xml:space="preserve">
+    <value>Cerca lingue</value>
+  </data>
+  <data name="Languages_NoMatches" xml:space="preserve">
+    <value>Nessuna lingua corrisponde.</value>
+  </data>
+  <data name="Log_CopyAll" xml:space="preserve">
+    <value>Copia tutto</value>
+  </data>
+  <data name="Log_Copied" xml:space="preserve">
+    <value>Copiato</value>
+  </data>
+  <data name="Log_CopyFailed" xml:space="preserve">
+    <value>Copia non riuscita</value>
+  </data>
+  <data name="Models_Search" xml:space="preserve">
+    <value>Cerca modelli</value>
+  </data>
+  <data name="Models_Hardware_ToolTip" xml:space="preserve">
+    <value>GPU mostra i modelli eseguiti sulla tua GPU.</value>
+  </data>
+  <data name="Models_AllHardware" xml:space="preserve">
+    <value>Tutto l'hardware</value>
+  </data>
+  <data name="Models_CpuOnly" xml:space="preserve">
+    <value>Solo CPU</value>
+  </data>
+  <data name="Models_AllLanguages" xml:space="preserve">
+    <value>Tutte le lingue</value>
+  </data>
+  <data name="Models_SortStatus_ToolTip" xml:space="preserve">
+    <value>Ordina per scaricati</value>
+  </data>
+  <data name="Models_Header_Name" xml:space="preserve">
+    <value>NOME</value>
+  </data>
+  <data name="Models_Header_Size" xml:space="preserve">
+    <value>DIMENSIONE</value>
+  </data>
+  <data name="Models_Header_Speed" xml:space="preserve">
+    <value>VELOCITÀ</value>
+  </data>
+  <data name="Models_Header_Accuracy" xml:space="preserve">
+    <value>EN</value>
+  </data>
+  <data name="Models_Accuracy_ToolTip" xml:space="preserve">
+    <value>Accuratezza in inglese</value>
+  </data>
+  <data name="Models_NoMatches" xml:space="preserve">
+    <value>Nessun modello corrisponde ai filtri.</value>
+  </data>
+  <data name="Models_Loading" xml:space="preserve">
+    <value>Caricamento</value>
+  </data>
+  <data name="Models_RunsOnGpu" xml:space="preserve">
+    <value>Viene eseguito sulla tua GPU</value>
+  </data>
+  <data name="Models_CancelDownload" xml:space="preserve">
+    <value>Annulla download</value>
+  </data>
+  <data name="Models_Multilingual" xml:space="preserve">
+    <value>Multilingue</value>
+  </data>
+  <data name="Models_OnlyLanguage" xml:space="preserve">
+    <value>Solo {0}</value>
+  </data>
+  <data name="Models_Speed" xml:space="preserve">
+    <value>Velocità {0} su 100</value>
+  </data>
+  <data name="Models_Accuracy" xml:space="preserve">
+    <value>Accuratezza {0} su 100</value>
+  </data>
+  <data name="Models_Download" xml:space="preserve">
+    <value>Scarica</value>
+  </data>
+  <data name="Models_Resume" xml:space="preserve">
+    <value>Riprendi</value>
+  </data>
+  <data name="Models_Retry" xml:space="preserve">
+    <value>Riprova</value>
+  </data>
+  <data name="Models_DownloadCorrupted" xml:space="preserve">
+    <value>Download danneggiato.</value>
+  </data>
+  <data name="Models_DownloadFailed" xml:space="preserve">
+    <value>Download non riuscito.</value>
+  </data>
+  <data name="Models_FileInUse" xml:space="preserve">
+    <value>Impossibile eliminare: il file è in uso.</value>
+  </data>
+  <data name="Settings_Language" xml:space="preserve">
+    <value>Lingua</value>
+  </data>
+  <data name="Settings_Language_ToolTip" xml:space="preserve">
+    <value>La lingua che parli. Elenca le lingue del modello attivo.</value>
+  </data>
+  <data name="Settings_LanguageAuto" xml:space="preserve">
+    <value>Auto</value>
+  </data>
+  <data name="Settings_LanguageAutoEnglish" xml:space="preserve">
+    <value>Auto (inglese)</value>
+  </data>
+  <data name="Settings_Microphone" xml:space="preserve">
+    <value>Microfono</value>
+  </data>
+  <data name="Settings_Microphone_ToolTip" xml:space="preserve">
+    <value>Predefinito di Windows segue il microfono scelto nelle impostazioni audio di Windows.</value>
+  </data>
+  <data name="Settings_WindowsDefault" xml:space="preserve">
+    <value>Predefinito di Windows</value>
+  </data>
+  <data name="Settings_WindowsDefaultNamed" xml:space="preserve">
+    <value>Predefinito di Windows ({0})</value>
+  </data>
+  <data name="Settings_NotConnected" xml:space="preserve">
+    <value>Non connesso</value>
+  </data>
+  <data name="Settings_UseGpu" xml:space="preserve">
+    <value>Usa GPU</value>
+  </data>
+  <data name="Settings_UseGpu_ToolTip" xml:space="preserve">
+    <value>Passa alla CPU se non è presente una GPU.</value>
+  </data>
+  <data name="Settings_SkipSilence" xml:space="preserve">
+    <value>Salta il silenzio</value>
+  </data>
+  <data name="Settings_SkipSilence_ToolTip" xml:space="preserve">
+    <value>Esclude il silenzio prima e dopo che parli, così il testo è pronto prima. Le clip senza voce vengono saltate.</value>
+  </data>
+  <data name="Settings_TranscribeWhileSpeaking" xml:space="preserve">
+    <value>Trascrivi mentre parlo</value>
+  </data>
+  <data name="Settings_TranscribeWhileSpeaking_ToolTip" xml:space="preserve">
+    <value>Le dettature lunghe vengono trascritte una frase alla volta mentre parli, così resta meno da fare quando rilasci.</value>
+  </data>
+  <data name="Settings_ShowTextWhileSpeaking" xml:space="preserve">
+    <value>Mostra il testo mentre parlo</value>
+  </data>
+  <data name="Settings_ShowTextWhileSpeaking_ToolTip" xml:space="preserve">
+    <value>Mostra ciò che hai detto finora sopra la barra di registrazione. Tiene occupato il modello mentre parli, il che può rallentare i modelli grandi.</value>
+  </data>
+  <data name="Settings_PasteText" xml:space="preserve">
+    <value>Incolla il testo automaticamente</value>
+  </data>
+  <data name="Settings_PasteText_ToolTip" xml:space="preserve">
+    <value>Il testo viene incollato dove stai scrivendo. Resta anche negli Appunti.</value>
+  </data>
+  <data name="Settings_PasteWhereStarted" xml:space="preserve">
+    <value>Incolla sempre dove ho iniziato</value>
+  </data>
+  <data name="Settings_PasteWhereStarted_ToolTip" xml:space="preserve">
+    <value>Anche se fai clic su un'altra app mentre parli.</value>
+  </data>
+  <data name="Settings_StartWithWindows" xml:space="preserve">
+    <value>Avvia con Windows</value>
+  </data>
+  <data name="Settings_Animations" xml:space="preserve">
+    <value>Animazioni</value>
+  </data>
+  <data name="Settings_Animations_ToolTip" xml:space="preserve">
+    <value>Dissolvenze e scorrimenti fluidi per finestre, pagine e pulsanti.</value>
+  </data>
+  <data name="Settings_MinimizeTo" xml:space="preserve">
+    <value>Riduci a icona in</value>
+  </data>
+  <data name="Settings_Taskbar" xml:space="preserve">
+    <value>Barra delle applicazioni</value>
+  </data>
+  <data name="Settings_SystemTray" xml:space="preserve">
+    <value>Area di notifica</value>
+  </data>
+  <data name="Settings_OnStartup" xml:space="preserve">
+    <value>All'avvio</value>
+  </data>
+  <data name="Settings_OnStartup_ToolTip" xml:space="preserve">
+    <value>Ridotta a icona va nell'area di notifica o nella barra delle applicazioni, come scelto sopra.</value>
+  </data>
+  <data name="Settings_Normal" xml:space="preserve">
+    <value>Normale</value>
+  </data>
+  <data name="Settings_Minimized" xml:space="preserve">
+    <value>Ridotta a icona</value>
+  </data>
+  <data name="Settings_DisplayLanguage" xml:space="preserve">
+    <value>Lingua dell'app</value>
+  </data>
+  <data name="Settings_DataFolder" xml:space="preserve">
+    <value>Cartella dei dati</value>
+  </data>
+  <data name="Settings_OpenFolder" xml:space="preserve">
+    <value>Apri cartella</value>
+  </data>
+  <data name="About_Tagline" xml:space="preserve">
+    <value>Trascrizione vocale locale.</value>
+  </data>
+  <data name="About_BuiltWith" xml:space="preserve">
+    <value>CREATO CON</value>
+  </data>
+  <data name="About_Models" xml:space="preserve">
+    <value>MODELLI</value>
+  </data>
+  <data name="About_Notices" xml:space="preserve">
+    <value>Avvisi di terze parti</value>
+  </data>
+  <data name="About_Handy" xml:space="preserve">
+    <value>Elenco dei modelli, punteggi e idea, di CJ Pais</value>
+  </data>
+  <data name="About_SpeechEngine" xml:space="preserve">
+    <value>Motore vocale</value>
+  </data>
+  <data name="About_TensorLibrary" xml:space="preserve">
+    <value>Libreria di tensori</value>
+  </data>
+  <data name="About_VoiceActivity" xml:space="preserve">
+    <value>Rilevamento dell'attività vocale</value>
+  </data>
+  <data name="About_Recording" xml:space="preserve">
+    <value>Registrazione dal microfono</value>
+  </data>
+  <data name="About_AppIcon" xml:space="preserve">
+    <value>Icona dell'app, di Microsoft</value>
+  </data>
+  <data name="App_StartFailed" xml:space="preserve">
+    <value>Impossibile avviare Gumi Transcribe: {0}
+
+Dettagli: {1}</value>
+  </data>
+</root>

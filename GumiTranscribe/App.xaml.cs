@@ -35,6 +35,11 @@ public partial class App : Application
                 .AddGumiTranscribe()
                 .BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true });
 
+            // Before any window, so all of them show their text in the chosen language, and again on each change.
+            var settings = _services.GetRequiredService<ISettingsController>();
+            settings.ApplyDisplayLanguage();
+            settings.DisplayLanguageChanged += (_, _) => Translator.Instance.Refresh();
+
             var log = _services.GetRequiredService<IAppLog>();
             log.Write("Gumi Transcribe started");
 
@@ -55,7 +60,7 @@ public partial class App : Application
         {
             Record("Startup", ex);
             MessageBox.Show(
-                $"Gumi Transcribe could not start.\n\n{ex.Message}\n\nDetails were saved to:\n{AppPaths.Default.CrashLogFile}",
+                string.Format(Strings.App_StartFailed, ex.Message, AppPaths.Default.CrashLogFile),
                 "Gumi Transcribe",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);

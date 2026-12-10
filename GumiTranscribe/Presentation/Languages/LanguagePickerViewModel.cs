@@ -86,7 +86,7 @@ public sealed partial class LanguagePickerViewModel : ObservableObject
 
         Options = _items
             .Where(item => search.Length == 0
-                || (item.Key is not null && item.Name.Contains(search, StringComparison.CurrentCultureIgnoreCase)))
+                || (item.Key is not null && item.Matches(search)))
             .Select(item => new LanguagePickerOption(item.Key, item.Name, item.Key == SelectedKey, item.DividerAfter && search.Length == 0))
             .ToList();
     }

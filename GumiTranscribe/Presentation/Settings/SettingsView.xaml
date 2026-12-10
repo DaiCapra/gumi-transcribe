@@ -5,73 +5,109 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:presentation="clr-namespace:GumiTranscribe.Presentation"
              xmlns:local="clr-namespace:GumiTranscribe.Presentation.Settings"
+             xmlns:hotkey="clr-namespace:GumiTranscribe.Presentation.HotKey"
              xmlns:languages="clr-namespace:GumiTranscribe.Presentation.Languages"
+             xmlns:loc="clr-namespace:GumiTranscribe.Presentation"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=local:SettingsViewModel}">
     <ContentControl Style="{StaticResource LoadingContent}">
-        <StackPanel MaxWidth="520" HorizontalAlignment="Left">
-            <TextBlock Text="Settings" Style="{StaticResource PageTitle}" />
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel MaxWidth="520" HorizontalAlignment="Left">
+                <TextBlock Text="{loc:Text Tab_Settings}" Style="{StaticResource PageTitle}" />
 
-            <TextBlock Text="Language" Margin="0,0,0,6" />
-            <languages:LanguagePicker DataContext="{Binding LanguagePicker}"
-                                      ToolTip="The language you speak. Lists the active model's languages." />
+                <hotkey:HotKeyView x:Name="HotKeyPanel" />
 
-            <TextBlock Text="Microphone" Margin="0,24,0,6" />
-            <ComboBox ItemsSource="{Binding Microphones}"
-                      DisplayMemberPath="Name"
-                      SelectedItem="{Binding Microphone}"
-                      DropDownOpened="OnMicrophonesOpened"
-                      ToolTip="Windows default follows the microphone chosen in Windows sound settings." />
+                <TextBlock Text="{loc:Text Settings_Language}" Margin="0,24,0,6" />
+                <languages:LanguagePicker DataContext="{Binding LanguagePicker}"
+                                          ToolTip="{loc:Text Settings_Language_ToolTip}" />
 
-            <CheckBox IsChecked="{Binding UseGpu}"
-                      ToolTip="Falls back to the CPU when there is no GPU."
-                      Margin="0,24,0,0">
-                <TextBlock Text="Use GPU" />
-            </CheckBox>
+                <TextBlock Text="{loc:Text Settings_Microphone}" Margin="0,24,0,6" />
+                <ComboBox ItemsSource="{Binding Microphones}"
+                          DisplayMemberPath="Name"
+                          SelectedItem="{Binding Microphone}"
+                          DropDownOpened="OnMicrophonesOpened"
+                          ToolTip="{loc:Text Settings_Microphone_ToolTip}" />
 
-            <CheckBox IsChecked="{Binding PasteText}"
-                      ToolTip="The text is pasted where you're typing. It's also kept on the clipboard."
-                      Margin="0,12,0,0">
-                <TextBlock Text="Paste text automatically" />
-            </CheckBox>
+                <CheckBox IsChecked="{Binding UseGpu}"
+                          ToolTip="{loc:Text Settings_UseGpu_ToolTip}"
+                          Margin="0,24,0,0">
+                    <TextBlock Text="{loc:Text Settings_UseGpu}" />
+                </CheckBox>
 
-            <CheckBox IsChecked="{Binding PasteWhereStarted}"
-                      IsEnabled="{Binding PasteText}"
-                      ToolTip="Even if you click into another app while speaking."
-                      Margin="0,12,0,0">
-                <TextBlock Text="Always paste where I started" />
-            </CheckBox>
+                <CheckBox IsChecked="{Binding SkipSilence}"
+                          ToolTip="{loc:Text Settings_SkipSilence_ToolTip}"
+                          Margin="0,12,0,0">
+                    <TextBlock Text="{loc:Text Settings_SkipSilence}" />
+                </CheckBox>
 
-            <CheckBox IsChecked="{Binding StartWithWindows}" Margin="0,12,0,0">
-                <TextBlock Text="Start with Windows" />
-            </CheckBox>
+                <CheckBox IsChecked="{Binding TranscribeWhileSpeaking}"
+                          ToolTip="{loc:Text Settings_TranscribeWhileSpeaking_ToolTip}"
+                          Margin="0,12,0,0">
+                    <TextBlock Text="{loc:Text Settings_TranscribeWhileSpeaking}" />
+                </CheckBox>
 
-            <TextBlock Text="Minimize to" Margin="0,24,0,6" />
-            <ComboBox ItemsSource="{Binding MinimizeOptions}"
-                      DisplayMemberPath="Name"
-                      SelectedValuePath="Value"
-                      SelectedValue="{Binding MinimizeToTray}" />
+                <CheckBox IsChecked="{Binding ShowTextWhileSpeaking}"
+                          IsEnabled="{Binding TranscribeWhileSpeaking}"
+                          ToolTip="{loc:Text Settings_ShowTextWhileSpeaking_ToolTip}"
+                          Margin="0,12,0,0">
+                    <TextBlock Text="{loc:Text Settings_ShowTextWhileSpeaking}" />
+                </CheckBox>
 
-            <TextBlock Text="On startup" Margin="0,24,0,6" />
-            <ComboBox ItemsSource="{Binding StartupOptions}"
-                      DisplayMemberPath="Name"
-                      SelectedValuePath="Value"
-                      SelectedValue="{Binding StartMinimized}"
-                      ToolTip="Minimized goes to the tray or the taskbar, as chosen above." />
+                <CheckBox IsChecked="{Binding PasteText}"
+                          ToolTip="{loc:Text Settings_PasteText_ToolTip}"
+                          Margin="0,12,0,0">
+                    <TextBlock Text="{loc:Text Settings_PasteText}" />
+                </CheckBox>
 
-            <TextBlock Text="Data folder" Margin="0,24,0,6" />
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
+                <CheckBox IsChecked="{Binding PasteWhereStarted}"
+                          IsEnabled="{Binding PasteText}"
+                          ToolTip="{loc:Text Settings_PasteWhereStarted_ToolTip}"
+                          Margin="0,12,0,0">
+                    <TextBlock Text="{loc:Text Settings_PasteWhereStarted}" />
+                </CheckBox>
 
-                <TextBox Text="{Binding DataFolder, Mode=OneWay}" IsReadOnly="True" />
-                <Button Grid.Column="1"
-                        Content="Open folder"
-                        Margin="8,0,0,0"
-                        Command="{Binding OpenDataFolderCommand}" />
-            </Grid>
-        </StackPanel>
+                <CheckBox IsChecked="{Binding StartWithWindows}" Margin="0,12,0,0">
+                    <TextBlock Text="{loc:Text Settings_StartWithWindows}" />
+                </CheckBox>
+
+                <CheckBox IsChecked="{Binding Animations}"
+                          ToolTip="{loc:Text Settings_Animations_ToolTip}"
+                          Margin="0,12,0,0">
+                    <TextBlock Text="{loc:Text Settings_Animations}" />
+                </CheckBox>
+
+                <TextBlock Text="{loc:Text Settings_MinimizeTo}" Margin="0,24,0,6" />
+                <ComboBox ItemsSource="{Binding MinimizeOptions}"
+                          DisplayMemberPath="Name"
+                          SelectedValuePath="Value"
+                          SelectedValue="{Binding MinimizeToTray}" />
+
+                <TextBlock Text="{loc:Text Settings_OnStartup}" Margin="0,24,0,6" />
+                <ComboBox ItemsSource="{Binding StartupOptions}"
+                          DisplayMemberPath="Name"
+                          SelectedValuePath="Value"
+                          SelectedValue="{Binding StartMinimized}"
+                          ToolTip="{loc:Text Settings_OnStartup_ToolTip}" />
+
+                <TextBlock Text="{loc:Text Settings_DisplayLanguage}" Margin="0,24,0,6" />
+                <ComboBox ItemsSource="{Binding DisplayLanguages}"
+                          DisplayMemberPath="Name"
+                          SelectedItem="{Binding DisplayLanguage}" />
+
+                <TextBlock Text="{loc:Text Settings_DataFolder}" Margin="0,24,0,6" />
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBox Text="{Binding DataFolder, Mode=OneWay}" IsReadOnly="True" />
+                    <Button Grid.Column="1"
+                            Content="{loc:Text Settings_OpenFolder}"
+                            Margin="8,0,0,0"
+                            Command="{Binding OpenDataFolderCommand}" />
+                </Grid>
+            </StackPanel>
+        </ScrollViewer>
     </ContentControl>
 </presentation:LoadingView>

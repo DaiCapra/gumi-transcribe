@@ -12,13 +12,17 @@ public class SettingsViewModelTests
     private static readonly MicrophoneOption[] _microphones =
         [new(null, "Windows default"), new("usb", "USB Mic")];
 
+    private static readonly LanguageOption[] _displayLanguages =
+        [new(null, "Windows default"), new("en-US", "English (United States)")];
+
     private readonly ISettingsController _controller = Substitute.For<ISettingsController>();
     private readonly SettingsViewModel _viewModel;
 
     public SettingsViewModelTests()
     {
         _controller.GetSettingsAsync().Returns(
-            new SettingsState("de", _languages, "C:\\data", UseGpu: true, Microphone: "usb", Microphones: _microphones));
+            new SettingsState("de", _languages, "C:\\data", UseGpu: true, Microphone: "usb", Microphones: _microphones,
+                DisplayLanguage: "en-US", DisplayLanguages: _displayLanguages));
         _viewModel = new SettingsViewModel(_controller);
         _viewModel.LoadAsync().GetAwaiter().GetResult();
     }
@@ -80,6 +84,21 @@ public class SettingsViewModelTests
     }
 
     [Fact]
+    public void Shows_App_Language()
+    {
+        Assert.Equal("English (United States)", _viewModel.DisplayLanguage?.Name);
+        _controller.DidNotReceive().SetDisplayLanguageAsync(Arg.Any<string?>());
+    }
+
+    [Fact]
+    public void Saves_App_Language()
+    {
+        _viewModel.DisplayLanguage = _viewModel.DisplayLanguages[0];
+
+        _controller.Received(1).SetDisplayLanguageAsync(null);
+    }
+
+    [Fact]
     public void Shows_Gpu_Choice()
     {
         Assert.True(_viewModel.UseGpu);
@@ -111,6 +130,30 @@ public class SettingsViewModelTests
     }
 
     [Fact]
+    public void Saves_Skip_Silence()
+    {
+        _viewModel.SkipSilence = false;
+
+        _controller.Received(1).SetSkipSilenceAsync(false);
+    }
+
+    [Fact]
+    public void Saves_Transcribe_While_Speaking()
+    {
+        _viewModel.TranscribeWhileSpeaking = false;
+
+        _controller.Received(1).SetTranscribeWhileSpeakingAsync(false);
+    }
+
+    [Fact]
+    public void Saves_Show_Text_While_Speaking()
+    {
+        _viewModel.ShowTextWhileSpeaking = false;
+
+        _controller.Received(1).SetShowTextWhileSpeakingAsync(false);
+    }
+
+    [Fact]
     public void Saves_Start_With_Windows()
     {
         _viewModel.StartWithWindows = true;
@@ -132,6 +175,14 @@ public class SettingsViewModelTests
         _viewModel.MinimizeToTray = false;
 
         _controller.Received(1).SetMinimizeToTrayAsync(false);
+    }
+
+    [Fact]
+    public void Saves_Animations()
+    {
+        _viewModel.Animations = false;
+
+        _controller.Received(1).SetAnimationsAsync(false);
     }
 
     [Fact]

@@ -29,7 +29,7 @@ public sealed partial class ActiveModelViewModel : LoadableViewModel
 
     public bool HasModel => Name is not null;
 
-    public string Text => Name ?? "No model";
+    public string Text => Name ?? Strings.ActiveModel_None;
 
     protected override Task LoadContentAsync() => RefreshAsync();
 

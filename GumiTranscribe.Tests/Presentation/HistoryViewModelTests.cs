@@ -60,6 +60,22 @@ public class HistoryViewModelTests
         Assert.Equal(["c"], _viewModel.Items.Select(i => i.Id));
     }
 
+    [Fact]
+    public void First_Load_Is_Not_New()
+    {
+        Assert.DoesNotContain(_viewModel.Items, i => i.IsNew);
+    }
+
+    [Fact]
+    public void Marks_New_Transcripts()
+    {
+        _history.GetAsync().Returns(new HistoryState(true, 1000, [Saved("c"), Saved("a")]));
+
+        _history.Changed += Raise.Event<Action>();
+
+        Assert.Equal([true, false], _viewModel.Items.Select(i => i.IsNew));
+    }
+
     private static SavedTranscript Saved(string id) => new(
         id,
         new Transcript($"Text {id}", DateTimeOffset.Now, TimeSpan.FromSeconds(2), "tiny", "Tiny", TimeSpan.FromSeconds(0.3), UsedGpu: false));

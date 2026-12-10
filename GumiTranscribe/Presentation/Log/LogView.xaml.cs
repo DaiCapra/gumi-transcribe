@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using GumiTranscribe.Controllers;
 
 namespace GumiTranscribe.Presentation.Log;
 
@@ -23,12 +24,12 @@ public partial class LogView : LoadingView
         try
         {
             Clipboard.SetDataObject(log.GetAllText(), copy: true);
-            CopyButton.Content = "Copied";
+            CopyButton.Content = Strings.Log_Copied;
         }
         catch (COMException)
         {
             // Another program is holding the clipboard open.
-            CopyButton.Content = "Copy failed";
+            CopyButton.Content = Strings.Log_CopyFailed;
         }
     }
 
@@ -46,7 +47,7 @@ public partial class LogView : LoadingView
             return;
         }
 
-        CopyButton.Content = "Copy all";
+        CopyButton.Content = Strings.Log_CopyAll;
 
         if (_followNewLines)
         {

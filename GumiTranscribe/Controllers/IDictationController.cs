@@ -11,6 +11,11 @@ public enum DictationStatus
 /// <param name="Failed">True when the last clip ended with <paramref name="Message"/> as an error, false when it worked or was cancelled.</param>
 public sealed record DictationState(DictationStatus Status, string? Message = null, bool Failed = false);
 
+/// <summary>The text so far of a clip under way.</summary>
+/// <param name="Finished">Text of the pieces already transcribed, which won't change.</param>
+/// <param name="Unfinished">A preview of the piece still being spoken, which may still change. Empty when there is none.</param>
+public sealed record PartialText(string Finished, string Unfinished);
+
 /// <param name="Duration">Length of the recorded clip.</param>
 /// <param name="ProcessingTime">How long the model took to transcribe it.</param>
 /// <param name="UsedGpu">True when it ran on a GPU, false on the CPU.</param>
@@ -36,6 +41,12 @@ public interface IDictationController
 
     /// <summary>Microphone loudness, 0 to 1, while recording. Raised often, on the capture thread.</summary>
     event Action<float>? LevelChanged;
+
+    /// <summary>
+    /// The text so far of the clip being recorded or transcribed, raised each time a piece of it is done.
+    /// Only clips transcribed while speaking have pieces before the end. May be raised on any thread.
+    /// </summary>
+    event Action<PartialText>? PartialTranscribed;
 
     /// <summary>A clip was transcribed into non-empty text. May be raised on any thread.</summary>
     event Action<Transcript>? Transcribed;

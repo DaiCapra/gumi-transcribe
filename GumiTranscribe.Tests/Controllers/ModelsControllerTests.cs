@@ -30,6 +30,18 @@ public class ModelsControllerTests
     }
 
     [Fact]
+    public void Credits_Each_Family_Once()
+    {
+        var origin = new ModelOrigin("Whisper", "OpenAI", "MIT", new Uri("https://example.com"));
+        var catalog = TestModels.Catalog(_tiny with { Origin = origin }, _base with { Origin = origin });
+        var controller = new ModelsController(catalog, _store, _downloader, _settings.Store, Substitute.For<IAppLog>());
+
+        var credits = controller.GetCredits();
+
+        Assert.Equal([new ModelCredit("Whisper", "OpenAI", "MIT", "https://example.com/")], credits);
+    }
+
+    [Fact]
     public async Task Sets_Active_Model()
     {
         _store.IsDownloaded(_tiny).Returns(true);
@@ -95,7 +107,7 @@ public class ModelsControllerTests
 
         await _controller.DownloadAsync("tiny");
 
-        Assert.Contains("corrupted", State("tiny").Error);
+        Assert.Equal(Strings.Models_DownloadCorrupted, State("tiny").Error);
     }
 
     [Fact]

@@ -38,7 +38,7 @@ public class SettingsControllerTests
         var state = await _controller.GetSettingsAsync();
 
         Assert.Equal([null, "en", "de"], state.Languages.Select(l => l.Code));
-        Assert.Equal(["Auto", "English", "German"], state.Languages.Select(l => l.Name));
+        Assert.Equal(["Auto", "English", "Deutsch"], state.Languages.Select(l => l.Name));
     }
 
     [Fact]
@@ -67,6 +67,24 @@ public class SettingsControllerTests
         await _controller.SetLanguageAsync("de");
 
         Assert.Equal("de", _settings.Saved.Language);
+    }
+
+    [Fact]
+    public async Task Lists_App_Languages()
+    {
+        var state = await _controller.GetSettingsAsync();
+
+        Assert.Equal([null, "en-US", "zh-Hans"], state.DisplayLanguages!.Take(3).Select(l => l.Code));
+        Assert.Equal("English (United States)", state.DisplayLanguages![1].Name);
+        Assert.Contains(state.DisplayLanguages!, l => l.Name == "Español");
+    }
+
+    [Fact]
+    public async Task Saves_App_Language()
+    {
+        await _controller.SetDisplayLanguageAsync("en-US");
+
+        Assert.Equal("en-US", _settings.Saved.DisplayLanguage);
     }
 
     [Fact]
@@ -128,6 +146,33 @@ public class SettingsControllerTests
     }
 
     [Fact]
+    public async Task Saves_Skip_Silence()
+    {
+        await _controller.SetSkipSilenceAsync(false);
+
+        Assert.False(_settings.Saved.SkipSilence);
+        Assert.False((await _controller.GetSettingsAsync()).SkipSilence);
+    }
+
+    [Fact]
+    public async Task Saves_Transcribe_While_Speaking()
+    {
+        await _controller.SetTranscribeWhileSpeakingAsync(false);
+
+        Assert.False(_settings.Saved.TranscribeWhileSpeaking);
+        Assert.False((await _controller.GetSettingsAsync()).TranscribeWhileSpeaking);
+    }
+
+    [Fact]
+    public async Task Saves_Show_Text_While_Speaking()
+    {
+        await _controller.SetShowTextWhileSpeakingAsync(false);
+
+        Assert.False(_settings.Saved.ShowTextWhileSpeaking);
+        Assert.False((await _controller.GetSettingsAsync()).ShowTextWhileSpeaking);
+    }
+
+    [Fact]
     public async Task Saves_Paste_Text()
     {
         await _controller.SetPasteTextAsync(false);
@@ -173,6 +218,16 @@ public class SettingsControllerTests
     }
 
     [Fact]
+    public async Task Turns_Off_Animations()
+    {
+        await _controller.SetAnimationsAsync(false);
+        _settings.RaiseChanged();
+
+        Assert.False(_settings.Saved.Animations);
+        Assert.False(_controller.Animations);
+    }
+
+    [Fact]
     public async Task Opens_Data_Folder()
     {
         await _controller.OpenDataFolderAsync();
@@ -185,5 +240,19 @@ public class SettingsControllerTests
     {
         Assert.Equal("Javanese", LanguageName.Of("jw"));
         Assert.Equal("xx", LanguageName.Of("xx"));
+    }
+
+    [Fact]
+    public void Names_In_Own_Language()
+    {
+        Assert.Equal("Deutsch", LanguageName.NativeOf("de"));
+        Assert.Equal("Français", LanguageName.NativeOf("fr"));
+        Assert.Equal("Basa Jawa", LanguageName.NativeOf("jw"));
+    }
+
+    [Fact]
+    public void Orders_By_English_Name()
+    {
+        Assert.Equal(["ja", "sv"], LanguageOrder.ByEnglishName(["sv", "ja"]));
     }
 }

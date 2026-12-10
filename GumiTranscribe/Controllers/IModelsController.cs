@@ -27,6 +27,9 @@ public sealed record ModelState(
     IReadOnlyList<string>? Languages = null,
     bool RanOnGpu = false);
 
+/// <summary>A model family's maker and license, for credits.</summary>
+public sealed record ModelCredit(string Family, string Author, string License, string Url);
+
 /// <summary>
 /// Every method that touches the disk or network is async and does that work off the
 /// caller's thread, so the UI can call them directly.
@@ -38,6 +41,9 @@ public interface IModelsController
 
     /// <summary>All catalog models, in catalog order.</summary>
     Task<IReadOnlyList<ModelState>> GetModelsAsync();
+
+    /// <summary>Each model family once, in catalog order.</summary>
+    IReadOnlyList<ModelCredit> GetCredits();
 
     /// <summary>
     /// Downloads a model and completes when the download ends, however it ends. A failure is

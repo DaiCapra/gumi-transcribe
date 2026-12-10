@@ -143,6 +143,60 @@ public class RecordingOverlayViewModelTests
     }
 
     [Fact]
+    public void Shows_Text_So_Far()
+    {
+        SetStatus(DictationStatus.Recording);
+
+        Hear("Hello there");
+
+        Assert.Equal("Hello there", _viewModel.PartialFinished);
+        Assert.True(_viewModel.HasPartial);
+    }
+
+    [Fact]
+    public void Separates_Unfinished_Text()
+    {
+        SetStatus(DictationStatus.Recording);
+
+        Hear("Hello there.", "How are");
+
+        Assert.Equal("Hello there.", _viewModel.PartialFinished);
+        Assert.Equal(" How are", _viewModel.PartialUnfinished);
+    }
+
+    [Fact]
+    public void Clears_Text_When_Done()
+    {
+        SetStatus(DictationStatus.Recording);
+        Hear("Hello there");
+
+        SetStatus(DictationStatus.Idle);
+
+        Assert.Null(_viewModel.Partial);
+    }
+
+    [Fact]
+    public void Ignores_Text_When_Idle()
+    {
+        Hear("Hello there");
+
+        Assert.Null(_viewModel.Partial);
+    }
+
+    [Fact]
+    public void Keeps_End_Of_Long_Text()
+    {
+        var text = new PartialText(string.Join(" ", Enumerable.Range(1, 200)), "more");
+
+        var tail = RecordingOverlayViewModel.Tail(text)!;
+
+        Assert.StartsWith("…", tail.Finished);
+        Assert.EndsWith(" 200", tail.Finished);
+        Assert.Equal("more", tail.Unfinished);
+        Assert.InRange(tail.Finished.Length + 1 + tail.Unfinished.Length, 1, RecordingOverlayViewModel.MaxPartialLength);
+    }
+
+    [Fact]
     public void Silence_Is_Empty()
     {
         Assert.Equal(0, RecordingOverlayViewModel.Scale(0.001f));
@@ -156,6 +210,9 @@ public class RecordingOverlayViewModelTests
             _viewModel.Tick();
         }
     }
+
+    private void Hear(string finished, string unfinished = "") =>
+        _dictation.PartialTranscribed += Raise.Event<Action<PartialText>>(new PartialText(finished, unfinished));
 
     private void SetStatus(DictationStatus status) => SetState(new DictationState(status));
 

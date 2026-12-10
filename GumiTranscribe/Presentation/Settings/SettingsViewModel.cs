@@ -35,6 +35,15 @@ public sealed partial class SettingsViewModel : LoadableViewModel
     public partial bool UseGpu { get; set; }
 
     [ObservableProperty]
+    public partial bool SkipSilence { get; set; }
+
+    [ObservableProperty]
+    public partial bool TranscribeWhileSpeaking { get; set; }
+
+    [ObservableProperty]
+    public partial bool ShowTextWhileSpeaking { get; set; }
+
+    [ObservableProperty]
     public partial bool PasteText { get; set; }
 
     [ObservableProperty]
@@ -43,15 +52,25 @@ public sealed partial class SettingsViewModel : LoadableViewModel
     [ObservableProperty]
     public partial bool StartWithWindows { get; set; }
 
-    public IReadOnlyList<Choice> MinimizeOptions { get; } = [new(false, "Taskbar"), new(true, "System tray")];
+    public IReadOnlyList<Choice> MinimizeOptions { get; } = [new(false, Strings.Settings_Taskbar), new(true, Strings.Settings_SystemTray)];
 
     [ObservableProperty]
     public partial bool MinimizeToTray { get; set; }
 
-    public IReadOnlyList<Choice> StartupOptions { get; } = [new(false, "Normal"), new(true, "Minimized")];
+    public IReadOnlyList<Choice> StartupOptions { get; } = [new(false, Strings.Settings_Normal), new(true, Strings.Settings_Minimized)];
 
     [ObservableProperty]
     public partial bool StartMinimized { get; set; }
+
+    [ObservableProperty]
+    public partial bool Animations { get; set; }
+
+    /// <summary>Following Windows first, then the languages the app is translated to.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<LanguageOption> DisplayLanguages { get; private set; } = [];
+
+    [ObservableProperty]
+    public partial LanguageOption? DisplayLanguage { get; set; }
 
     protected override async Task LoadContentAsync()
     {
@@ -74,6 +93,14 @@ public sealed partial class SettingsViewModel : LoadableViewModel
 
     async partial void OnUseGpuChanged(bool value) => await SaveUnlessShowingAsync(() => _controller.SetUseGpuAsync(value));
 
+    async partial void OnSkipSilenceChanged(bool value) => await SaveUnlessShowingAsync(() => _controller.SetSkipSilenceAsync(value));
+
+    async partial void OnTranscribeWhileSpeakingChanged(bool value) =>
+        await SaveUnlessShowingAsync(() => _controller.SetTranscribeWhileSpeakingAsync(value));
+
+    async partial void OnShowTextWhileSpeakingChanged(bool value) =>
+        await SaveUnlessShowingAsync(() => _controller.SetShowTextWhileSpeakingAsync(value));
+
     async partial void OnPasteWhereStartedChanged(bool value) => await SaveUnlessShowingAsync(() => _controller.SetPasteWhereStartedAsync(value));
 
     async partial void OnPasteTextChanged(bool value) => await SaveUnlessShowingAsync(() => _controller.SetPasteTextAsync(value));
@@ -83,6 +110,16 @@ public sealed partial class SettingsViewModel : LoadableViewModel
     async partial void OnMinimizeToTrayChanged(bool value) => await SaveUnlessShowingAsync(() => _controller.SetMinimizeToTrayAsync(value));
 
     async partial void OnStartMinimizedChanged(bool value) => await SaveUnlessShowingAsync(() => _controller.SetStartMinimizedAsync(value));
+
+    async partial void OnAnimationsChanged(bool value) => await SaveUnlessShowingAsync(() => _controller.SetAnimationsAsync(value));
+
+    async partial void OnDisplayLanguageChanged(LanguageOption? value)
+    {
+        if (value is not null)
+        {
+            await SaveUnlessShowingAsync(() => _controller.SetDisplayLanguageAsync(value.Code));
+        }
+    }
 
     /// <summary>Lists the microphones again, keeping the choice, so one plugged in since loading shows up.</summary>
     [RelayCommand]
@@ -104,15 +141,22 @@ public sealed partial class SettingsViewModel : LoadableViewModel
     {
         ShowSaved(() =>
         {
-            LanguagePicker.SetItems(state.Languages.Select(option => LanguagePickerItem.Language(option.Code, option.Name)).ToList());
+            LanguagePicker.SetItems(state.Languages.Select(option => LanguagePickerItem.Language(option.Code, option.Name, option.EnglishName ?? option.Name)).ToList());
             LanguagePicker.Select(state.Languages.Any(option => option.Code == state.Language) ? state.Language : null);
             ShowMicrophones(state.Microphones ?? [], state.Microphone);
             UseGpu = state.UseGpu;
+            SkipSilence = state.SkipSilence;
+            TranscribeWhileSpeaking = state.TranscribeWhileSpeaking;
+            ShowTextWhileSpeaking = state.ShowTextWhileSpeaking;
             PasteText = state.PasteText;
             PasteWhereStarted = state.PasteWhereStarted;
             StartWithWindows = state.StartWithWindows;
             MinimizeToTray = state.MinimizeToTray;
             StartMinimized = state.StartMinimized;
+            Animations = state.Animations;
+            DisplayLanguages = state.DisplayLanguages ?? [];
+            DisplayLanguage = DisplayLanguages.FirstOrDefault(option => option.Code == state.DisplayLanguage)
+                ?? DisplayLanguages.FirstOrDefault();
         });
     }
 

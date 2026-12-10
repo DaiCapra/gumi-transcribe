@@ -1,0 +1,381 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Window_Minimize" xml:space="preserve">
+    <value>Minimize</value>
+  </data>
+  <data name="Window_Maximize" xml:space="preserve">
+    <value>Maximize</value>
+  </data>
+  <data name="Window_Restore" xml:space="preserve">
+    <value>Restore</value>
+  </data>
+  <data name="Window_Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="ActiveModel_ToolTip" xml:space="preserve">
+    <value>Active model</value>
+  </data>
+  <data name="ActiveModel_None" xml:space="preserve">
+    <value>No model</value>
+  </data>
+  <data name="Tab_Models" xml:space="preserve">
+    <value>Models</value>
+    <comment>Tab and page title.</comment>
+  </data>
+  <data name="Settings_Hotkey" xml:space="preserve">
+    <value>Hotkey</value>
+    <comment>Tab and page title.</comment>
+  </data>
+  <data name="Tab_Settings" xml:space="preserve">
+    <value>Settings</value>
+    <comment>Tab and page title.</comment>
+  </data>
+  <data name="Tab_History" xml:space="preserve">
+    <value>History</value>
+    <comment>Tab and page title.</comment>
+  </data>
+  <data name="Tab_Log" xml:space="preserve">
+    <value>Log</value>
+    <comment>Tab and page title.</comment>
+  </data>
+  <data name="Tab_About" xml:space="preserve">
+    <value>About</value>
+    <comment>Tab and page title.</comment>
+  </data>
+  <data name="Tray_Open" xml:space="preserve">
+    <value>Open</value>
+    <comment>Tray icon menu.</comment>
+  </data>
+  <data name="Tray_Exit" xml:space="preserve">
+    <value>Exit</value>
+    <comment>Tray icon menu.</comment>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="Clear" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Overlay_Title" xml:space="preserve">
+    <value>Gumi Transcribe recording</value>
+    <comment>Window title of the recording overlay.</comment>
+  </data>
+  <data name="Status_Listening" xml:space="preserve">
+    <value>Listening…</value>
+  </data>
+  <data name="Status_Transcribing" xml:space="preserve">
+    <value>Transcribing…</value>
+  </data>
+  <data name="Dictation_NoModel" xml:space="preserve">
+    <value>Download a model first.</value>
+  </data>
+  <data name="Dictation_Cancelled" xml:space="preserve">
+    <value>Cancelled.</value>
+  </data>
+  <data name="Dictation_TooShort" xml:space="preserve">
+    <value>Too short.</value>
+  </data>
+  <data name="Dictation_NothingHeard" xml:space="preserve">
+    <value>Nothing heard.</value>
+  </data>
+  <data name="Dictation_NoWords" xml:space="preserve">
+    <value>No words recognized.</value>
+  </data>
+  <data name="Dictation_Failed" xml:space="preserve">
+    <value>Transcription failed: {0}</value>
+    <comment>{0} is the error message.</comment>
+  </data>
+  <data name="History_Search" xml:space="preserve">
+    <value>Search history</value>
+  </data>
+  <data name="History_Save" xml:space="preserve">
+    <value>Save history</value>
+  </data>
+  <data name="History_Save_ToolTip" xml:space="preserve">
+    <value>Saves your transcripts in the data folder, on this computer only.</value>
+  </data>
+  <data name="History_KeepLast" xml:space="preserve">
+    <value>Keep the last</value>
+    <comment>Followed by a number box, then History_LimitUnit.</comment>
+  </data>
+  <data name="History_Limit_ToolTip" xml:space="preserve">
+    <value>0 keeps every transcript. The oldest past the limit are dropped when the next one is saved.</value>
+  </data>
+  <data name="History_LimitUnit" xml:space="preserve">
+    <value>transcripts (0 for all)</value>
+    <comment>Follows the number box after History_KeepLast.</comment>
+  </data>
+  <data name="History_NoMatches" xml:space="preserve">
+    <value>No transcripts match your search.</value>
+  </data>
+  <data name="History_TranscribedIn" xml:space="preserve">
+    <value>transcribed in {0:F1} s</value>
+    <comment>{0} is a number of seconds.</comment>
+  </data>
+  <data name="HotKey_Placeholder" xml:space="preserve">
+    <value>Press a key combination…</value>
+  </data>
+  <data name="HotKey_Box_ToolTip" xml:space="preserve">
+    <value>Click and press a key or combination.</value>
+  </data>
+  <data name="HotKey_Consume" xml:space="preserve">
+    <value>Consume the key press</value>
+  </data>
+  <data name="HotKey_Consume_ToolTip" xml:space="preserve">
+    <value>Other apps don't get the key while you hold it.</value>
+  </data>
+  <data name="HotKey_Reset" xml:space="preserve">
+    <value>Reset to default</value>
+  </data>
+  <data name="HotKey_Problem" xml:space="preserve">
+    <value>Press a key.</value>
+  </data>
+  <data name="Languages_Search" xml:space="preserve">
+    <value>Search languages</value>
+  </data>
+  <data name="Languages_NoMatches" xml:space="preserve">
+    <value>No languages match.</value>
+  </data>
+  <data name="Log_CopyAll" xml:space="preserve">
+    <value>Copy all</value>
+  </data>
+  <data name="Log_Copied" xml:space="preserve">
+    <value>Copied</value>
+  </data>
+  <data name="Log_CopyFailed" xml:space="preserve">
+    <value>Copy failed</value>
+  </data>
+  <data name="Models_Search" xml:space="preserve">
+    <value>Search models</value>
+  </data>
+  <data name="Models_Hardware_ToolTip" xml:space="preserve">
+    <value>GPU shows the models that have run on your GPU.</value>
+  </data>
+  <data name="Models_AllHardware" xml:space="preserve">
+    <value>All hardware</value>
+  </data>
+  <data name="Models_CpuOnly" xml:space="preserve">
+    <value>CPU only</value>
+  </data>
+  <data name="Models_AllLanguages" xml:space="preserve">
+    <value>All languages</value>
+  </data>
+  <data name="Models_SortStatus_ToolTip" xml:space="preserve">
+    <value>Sort by downloaded</value>
+  </data>
+  <data name="Models_Header_Name" xml:space="preserve">
+    <value>NAME</value>
+    <comment>Column header.</comment>
+  </data>
+  <data name="Models_Header_Size" xml:space="preserve">
+    <value>SIZE</value>
+    <comment>Column header.</comment>
+  </data>
+  <data name="Models_Header_Speed" xml:space="preserve">
+    <value>SPEED</value>
+    <comment>Column header.</comment>
+  </data>
+  <data name="Models_Header_Accuracy" xml:space="preserve">
+    <value>EN</value>
+    <comment>Column header: accuracy on English.</comment>
+  </data>
+  <data name="Models_Accuracy_ToolTip" xml:space="preserve">
+    <value>English accuracy</value>
+  </data>
+  <data name="Models_NoMatches" xml:space="preserve">
+    <value>No models match your filters.</value>
+  </data>
+  <data name="Models_Loading" xml:space="preserve">
+    <value>Loading</value>
+  </data>
+  <data name="Models_RunsOnGpu" xml:space="preserve">
+    <value>Runs on your GPU</value>
+  </data>
+  <data name="Models_CancelDownload" xml:space="preserve">
+    <value>Cancel download</value>
+  </data>
+  <data name="Models_Multilingual" xml:space="preserve">
+    <value>Multilingual</value>
+  </data>
+  <data name="Models_OnlyLanguage" xml:space="preserve">
+    <value>{0} only</value>
+    <comment>{0} is a language name.</comment>
+  </data>
+  <data name="Models_Speed" xml:space="preserve">
+    <value>Speed {0} of 100</value>
+  </data>
+  <data name="Models_Accuracy" xml:space="preserve">
+    <value>Accuracy {0} of 100</value>
+  </data>
+  <data name="Models_Download" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="Models_Resume" xml:space="preserve">
+    <value>Resume</value>
+  </data>
+  <data name="Models_Retry" xml:space="preserve">
+    <value>Retry</value>
+  </data>
+  <data name="Models_DownloadCorrupted" xml:space="preserve">
+    <value>Download corrupted.</value>
+  </data>
+  <data name="Models_DownloadFailed" xml:space="preserve">
+    <value>Download failed.</value>
+  </data>
+  <data name="Models_FileInUse" xml:space="preserve">
+    <value>Can't delete: the file is in use.</value>
+  </data>
+  <data name="Settings_Language" xml:space="preserve">
+    <value>Language</value>
+    <comment>The language the user speaks.</comment>
+  </data>
+  <data name="Settings_Language_ToolTip" xml:space="preserve">
+    <value>The language you speak. Lists the active model's languages.</value>
+  </data>
+  <data name="Settings_LanguageAuto" xml:space="preserve">
+    <value>Auto</value>
+  </data>
+  <data name="Settings_LanguageAutoEnglish" xml:space="preserve">
+    <value>Auto (English)</value>
+  </data>
+  <data name="Settings_Microphone" xml:space="preserve">
+    <value>Microphone</value>
+  </data>
+  <data name="Settings_Microphone_ToolTip" xml:space="preserve">
+    <value>Windows default follows the microphone chosen in Windows sound settings.</value>
+  </data>
+  <data name="Settings_WindowsDefault" xml:space="preserve">
+    <value>Windows default</value>
+  </data>
+  <data name="Settings_WindowsDefaultNamed" xml:space="preserve">
+    <value>Windows default ({0})</value>
+    <comment>{0} is the device Windows uses now.</comment>
+  </data>
+  <data name="Settings_NotConnected" xml:space="preserve">
+    <value>Not connected</value>
+  </data>
+  <data name="Settings_UseGpu" xml:space="preserve">
+    <value>Use GPU</value>
+  </data>
+  <data name="Settings_UseGpu_ToolTip" xml:space="preserve">
+    <value>Falls back to the CPU when there is no GPU.</value>
+  </data>
+  <data name="Settings_SkipSilence" xml:space="preserve">
+    <value>Skip silence</value>
+  </data>
+  <data name="Settings_SkipSilence_ToolTip" xml:space="preserve">
+    <value>Leaves out the quiet before and after you speak, so the text is ready sooner. Clips without speech are skipped.</value>
+  </data>
+  <data name="Settings_TranscribeWhileSpeaking" xml:space="preserve">
+    <value>Transcribe while I speak</value>
+  </data>
+  <data name="Settings_TranscribeWhileSpeaking_ToolTip" xml:space="preserve">
+    <value>Long dictations are transcribed a sentence at a time while you speak, so less is left when you let go.</value>
+  </data>
+  <data name="Settings_ShowTextWhileSpeaking" xml:space="preserve">
+    <value>Show text while I speak</value>
+  </data>
+  <data name="Settings_ShowTextWhileSpeaking_ToolTip" xml:space="preserve">
+    <value>Shows what you've said so far above the recording bar. Keeps the model busy while you speak, which can slow down large models.</value>
+  </data>
+  <data name="Settings_PasteText" xml:space="preserve">
+    <value>Paste text automatically</value>
+  </data>
+  <data name="Settings_PasteText_ToolTip" xml:space="preserve">
+    <value>The text is pasted where you're typing. It's also kept on the clipboard.</value>
+  </data>
+  <data name="Settings_PasteWhereStarted" xml:space="preserve">
+    <value>Always paste where I started</value>
+  </data>
+  <data name="Settings_PasteWhereStarted_ToolTip" xml:space="preserve">
+    <value>Even if you click into another app while speaking.</value>
+  </data>
+  <data name="Settings_StartWithWindows" xml:space="preserve">
+    <value>Start with Windows</value>
+  </data>
+  <data name="Settings_Animations" xml:space="preserve">
+    <value>Animations</value>
+  </data>
+  <data name="Settings_Animations_ToolTip" xml:space="preserve">
+    <value>Fade and slide windows, pages and buttons.</value>
+  </data>
+  <data name="Settings_MinimizeTo" xml:space="preserve">
+    <value>Minimize to</value>
+  </data>
+  <data name="Settings_Taskbar" xml:space="preserve">
+    <value>Taskbar</value>
+  </data>
+  <data name="Settings_SystemTray" xml:space="preserve">
+    <value>System tray</value>
+  </data>
+  <data name="Settings_OnStartup" xml:space="preserve">
+    <value>On startup</value>
+  </data>
+  <data name="Settings_OnStartup_ToolTip" xml:space="preserve">
+    <value>Minimized goes to the tray or the taskbar, as chosen above.</value>
+  </data>
+  <data name="Settings_Normal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="Settings_Minimized" xml:space="preserve">
+    <value>Minimized</value>
+  </data>
+  <data name="Settings_DisplayLanguage" xml:space="preserve">
+    <value>App language</value>
+    <comment>The language of the app's own text.</comment>
+  </data>
+  <data name="Settings_DataFolder" xml:space="preserve">
+    <value>Data folder</value>
+  </data>
+  <data name="Settings_OpenFolder" xml:space="preserve">
+    <value>Open folder</value>
+  </data>
+  <data name="About_Tagline" xml:space="preserve">
+    <value>Local speech to text.</value>
+  </data>
+  <data name="About_BuiltWith" xml:space="preserve">
+    <value>BUILT WITH</value>
+    <comment>Section header.</comment>
+  </data>
+  <data name="About_Models" xml:space="preserve">
+    <value>MODELS</value>
+    <comment>Section header.</comment>
+  </data>
+  <data name="About_Notices" xml:space="preserve">
+    <value>Third-party notices</value>
+  </data>
+  <data name="About_Handy" xml:space="preserve">
+    <value>Model list, scores and the idea, by CJ Pais</value>
+  </data>
+  <data name="About_SpeechEngine" xml:space="preserve">
+    <value>Speech engine</value>
+  </data>
+  <data name="About_TensorLibrary" xml:space="preserve">
+    <value>Tensor library</value>
+  </data>
+  <data name="About_VoiceActivity" xml:space="preserve">
+    <value>Voice activity detection</value>
+  </data>
+  <data name="About_Recording" xml:space="preserve">
+    <value>Microphone recording</value>
+  </data>
+  <data name="About_AppIcon" xml:space="preserve">
+    <value>App icon, by Microsoft</value>
+  </data>
+  <data name="App_StartFailed" xml:space="preserve">
+    <value>Gumi Transcribe could not start: {0}
+
+Details: {1}</value>
+    <comment>{0} is the error, {1} the crash log's path.</comment>
+  </data>
+</root>

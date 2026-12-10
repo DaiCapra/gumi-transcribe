@@ -28,7 +28,7 @@ public sealed record Shortcut(ShortcutModifiers Modifiers, int VirtualKey)
         {
             if (VirtualKey is <= 0 or > 0xFE || IsModifierKey(VirtualKey))
             {
-                return "Press a key, alone or with modifiers, for example < or Ctrl+Alt+Space.";
+                return Strings.HotKey_Problem;
             }
 
             return null;

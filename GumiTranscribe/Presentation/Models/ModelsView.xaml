@@ -1,6 +1,7 @@
 <presentation:LoadingView x:Class="GumiTranscribe.Presentation.Models.ModelsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:GumiTranscribe.Presentation"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:presentation="clr-namespace:GumiTranscribe.Presentation"
@@ -58,7 +59,7 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <TextBlock Text="Models" Style="{StaticResource PageTitle}" Margin="0,0,0,12" />
+        <TextBlock Text="{loc:Text Tab_Models}" Style="{StaticResource PageTitle}" Margin="0,0,0,12" />
 
         <!-- Search, and the language and hardware filters -->
         <Grid Grid.Row="1" Margin="0,0,0,12">
@@ -69,7 +70,7 @@
             </Grid.ColumnDefinitions>
 
             <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                     controls:Placeholder.Text="Search models">
+                     controls:Placeholder.Text="{loc:Text Models_Search}">
                 <TextBox.InputBindings>
                     <KeyBinding Key="Escape" Command="{Binding ClearSearchCommand}" />
                 </TextBox.InputBindings>
@@ -87,7 +88,7 @@
                       DisplayMemberPath="Name"
                       SelectedValuePath="Filter"
                       SelectedValue="{Binding Hardware}"
-                      ToolTip="GPU shows the models that have run on your GPU." />
+                      ToolTip="{loc:Text Models_Hardware_ToolTip}" />
         </Grid>
 
         <Border Grid.Row="2" Style="{StaticResource InsetFrame}" Padding="8,8,4,8">
@@ -113,7 +114,7 @@
 
                     <Button x:Name="StatusHeaderButton"
                             Style="{StaticResource ColumnHeader}"
-                            ToolTip="Sort by downloaded"
+                            ToolTip="{loc:Text Models_SortStatus_ToolTip}"
                             Margin="3,0,0,0"
                             VerticalAlignment="Center"
                             Command="{Binding SortCommand}"
@@ -137,7 +138,7 @@
                             Style="{StaticResource ColumnHeader}"
                             HorizontalAlignment="Center"
                             Content="{Binding AccuracyHeader}"
-                            ToolTip="English accuracy"
+                            ToolTip="{loc:Text Models_Accuracy_ToolTip}"
                             Command="{Binding SortCommand}"
                             CommandParameter="{x:Static local:ModelSortColumn.Accuracy}" />
                     <Button Grid.Column="3"
@@ -164,7 +165,7 @@
                              Margin="0,0,4,8"
                              Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibility}}" />
 
-                    <TextBlock Text="No models match your filters."
+                    <TextBlock Text="{loc:Text Models_NoMatches}"
                                Style="{StaticResource EmptyStateText}"
                                Visibility="{Binding HasNoMatches, Converter={StaticResource BoolToVisibility}}" />
 
@@ -229,7 +230,7 @@
                                                 <Control Style="{StaticResource Spinner}"
                                                          Width="22"
                                                          Height="22"
-                                                         ToolTip="Loading"
+                                                         ToolTip="{loc:Text Models_Loading}"
                                                          Visibility="{Binding IsSwitching, Converter={StaticResource BoolToVisibility}}" />
                                                 <Grid Visibility="{Binding ShowCheck, Converter={StaticResource BoolToVisibility}}">
                                                     <Ellipse Fill="{DynamicResource AccentHoverBrush}" />
@@ -288,7 +289,7 @@
                                                     <Border Style="{StaticResource Badge}"
                                                             Margin="4,0,0,0"
                                                             VerticalAlignment="Center"
-                                                            ToolTip="Runs on your GPU"
+                                                            ToolTip="{loc:Text Models_RunsOnGpu}"
                                                             Visibility="{Binding RanOnGpu, Converter={StaticResource BoolToVisibility}}">
                                                         <StackPanel Orientation="Horizontal">
                                                             <Viewbox Style="{StaticResource BadgeIcon}">
@@ -385,7 +386,7 @@
                                                 <!-- Downloading: a cross. -->
                                                 <Button Style="{StaticResource IconButton}"
                                                         Content="{StaticResource CrossIcon}"
-                                                        ToolTip="Cancel download"
+                                                        ToolTip="{loc:Text Models_CancelDownload}"
                                                         Command="{Binding DataContext.CancelCommand, RelativeSource={RelativeSource AncestorType={x:Type local:ModelsView}}}"
                                                         CommandParameter="{Binding}"
                                                         Visibility="{Binding IsDownloading, Converter={StaticResource BoolToVisibility}}" />
@@ -414,7 +415,7 @@
                                                 <!-- Downloaded: a trash can. -->
                                                 <Button Style="{StaticResource DangerIconButton}"
                                                         Content="{StaticResource TrashIcon}"
-                                                        ToolTip="Delete"
+                                                        ToolTip="{loc:Text Delete}"
                                                         Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType={x:Type local:ModelsView}}}"
                                                         CommandParameter="{Binding}"
                                                         Visibility="{Binding CanDelete, Converter={StaticResource BoolToVisibility}}" />

@@ -8,7 +8,8 @@ namespace GumiTranscribe.Data;
 /// <summary>
 /// Owns the clipboard from a thread of its own and hands the text over only when an app asks for it
 /// ("delayed rendering"). That request tells us the paste has arrived, so the switch back to the user's
-/// window can happen at once instead of after a guessed delay.
+/// window can happen at once instead of after a guessed delay. Once pasted, what the user had copied
+/// before is put back.
 /// </summary>
 internal sealed class ClipboardOwner : IDisposable
 {
@@ -19,6 +20,12 @@ internal sealed class ClipboardOwner : IDisposable
     private const uint GmemMoveable = 0x0002;
     private const int OpenAttempts = 10;
     private static readonly IntPtr HwndMessage = new(-3);
+
+    // Formats whose data is a GDI object rather than memory, so it can't be copied. Windows makes CF_BITMAP
+    // from CF_DIB again, so images still come back.
+    private static readonly HashSet<uint> _handleFormats = [2, 3, 9, 14, 0x80, 0x82, 0x83, 0x8E];
+    private const uint GdiObjectFirst = 0x0300;
+    private const uint GdiObjectLast = 0x03FF;
 
     // Markers that keep the text out of clipboard history (Win+V), off other devices, and out of clipboard managers.
     private static readonly string[] _privateFormats =
@@ -31,6 +38,7 @@ internal sealed class ClipboardOwner : IDisposable
     private string? _text;
     private bool _rendered;
     private TaskCompletionSource? _read;
+    private List<(uint Format, byte[] Bytes)> _saved = [];
 
     private ClipboardOwner()
     {
@@ -84,10 +92,19 @@ internal sealed class ClipboardOwner : IDisposable
     /// <exception cref="Win32Exception">Another app kept the clipboard locked.</exception>
     public void Offer(string text) => _dispatcher.Invoke(() =>
     {
-        Open();
+        if (!TryOpen())
+        {
+            throw new Win32Exception(Marshal.GetLastWin32Error(), "Another app is holding the clipboard.");
+        }
 
         try
         {
+            // While an earlier transcript is still there, what was saved before it is still what to put back.
+            if (_text is null)
+            {
+                _saved = Save();
+            }
+
             EmptyClipboard();
             _text = text;
             _rendered = false;
@@ -99,6 +116,44 @@ internal sealed class ClipboardOwner : IDisposable
             foreach (var format in _privateFormats)
             {
                 SetGlobal(RegisterClipboardFormat(format), BitConverter.GetBytes(0));
+            }
+        }
+        finally
+        {
+            CloseClipboard();
+        }
+    });
+
+    /// <summary>
+    /// Puts back what was on the clipboard before <see cref="Offer"/>. Does nothing when another app has
+    /// replaced the text since, or when the clipboard was empty.
+    /// </summary>
+    public void Restore() => _dispatcher.Invoke(() =>
+    {
+        if (_text is null || _saved.Count == 0 || !TryOpen())
+        {
+            return;
+        }
+
+        try
+        {
+            EmptyClipboard();
+            _text = null;
+
+            foreach (var (format, bytes) in _saved)
+            {
+                SetGlobal(format, bytes);
+            }
+
+            // It is already in clipboard history from when the user copied it, so keep it from going in twice.
+            foreach (var format in _privateFormats)
+            {
+                var id = RegisterClipboardFormat(format);
+
+                if (!_saved.Exists(saved => saved.Format == id))
+                {
+                    SetGlobal(id, BitConverter.GetBytes(0));
+                }
             }
         }
         finally
@@ -179,22 +234,52 @@ internal sealed class ClipboardOwner : IDisposable
     }
 
     /// <summary>Another app may have the clipboard open for a moment, so this retries briefly.</summary>
-    private void Open()
+    private bool TryOpen()
     {
         for (var attempt = 1; ; attempt++)
         {
             if (OpenClipboard(_window.Handle))
             {
-                return;
+                return true;
             }
 
             if (attempt == OpenAttempts)
             {
-                throw new Win32Exception(Marshal.GetLastWin32Error(), "Another app is holding the clipboard.");
+                return false;
             }
 
             Thread.Sleep(20);
         }
+    }
+
+    /// <summary>Copies every format on the open clipboard that is held in memory.</summary>
+    private static List<(uint Format, byte[] Bytes)> Save()
+    {
+        var saved = new List<(uint Format, byte[] Bytes)>();
+
+        for (var format = EnumClipboardFormats(0); format != 0; format = EnumClipboardFormats(format))
+        {
+            if (_handleFormats.Contains(format) || format is >= GdiObjectFirst and <= GdiObjectLast)
+            {
+                continue;
+            }
+
+            var memory = GetClipboardData(format);
+            var size = memory == IntPtr.Zero ? 0 : (int)GlobalSize(memory);
+            var source = size == 0 ? IntPtr.Zero : GlobalLock(memory);
+
+            if (source == IntPtr.Zero)
+            {
+                continue;
+            }
+
+            var bytes = new byte[size];
+            Marshal.Copy(source, bytes, 0, size);
+            GlobalUnlock(memory);
+            saved.Add((format, bytes));
+        }
+
+        return saved;
     }
 
     // The clipboard takes ownership of the memory when this succeeds.
@@ -231,6 +316,12 @@ internal sealed class ClipboardOwner : IDisposable
     [DllImport("user32.dll")]
     private static extern IntPtr GetClipboardOwner();
 
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetClipboardData(uint format);
+
+    [DllImport("user32.dll")]
+    private static extern uint EnumClipboardFormats(uint format);
+
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern uint RegisterClipboardFormat(string name);
 
@@ -245,4 +336,7 @@ internal sealed class ClipboardOwner : IDisposable
 
     [DllImport("kernel32.dll")]
     private static extern IntPtr GlobalFree(IntPtr memory);
+
+    [DllImport("kernel32.dll")]
+    private static extern nuint GlobalSize(IntPtr memory);
 }

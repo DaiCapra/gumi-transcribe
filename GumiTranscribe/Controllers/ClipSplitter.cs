@@ -26,6 +26,7 @@ internal sealed class ClipSplitter
     public static readonly TimeSpan Padding = TimeSpan.FromSeconds(0.3);
 
     private readonly int _frameSamples;
+    private readonly bool _cut;
     private readonly int _pauseFrames;
     private readonly int _minFrames;
     private readonly int _maxFrames;
@@ -36,9 +37,11 @@ internal sealed class ClipSplitter
     private int _silentRun;
     private int _lastSilentFrame = -1;
 
-    public ClipSplitter(int frameSamples, int sampleRate)
+    /// <param name="cut">False keeps the clip as one piece, for finding its speech only.</param>
+    public ClipSplitter(int frameSamples, int sampleRate, bool cut = true)
     {
         _frameSamples = frameSamples;
+        _cut = cut;
         _pauseFrames = Frames(Pause, sampleRate);
         _minFrames = Frames(MinPiece, sampleRate);
         _maxFrames = Frames(MaxPiece, sampleRate);
@@ -64,6 +67,11 @@ internal sealed class ClipSplitter
             if (!_inSpeech)
             {
                 _lastSilentFrame = frame;
+            }
+
+            if (!_cut)
+            {
+                continue;
             }
 
             var length = frame + 1 - _pieceStart;

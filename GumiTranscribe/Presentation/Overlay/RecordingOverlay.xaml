@@ -1,10 +1,11 @@
 <Window x:Class="GumiTranscribe.Presentation.Overlay.RecordingOverlay"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:GumiTranscribe.Presentation"
         xmlns:local="clr-namespace:GumiTranscribe.Presentation.Overlay"
-        Title="Gumi Transcribe recording"
-        Height="60" MinWidth="200" MaxWidth="480"
-        SizeToContent="Width"
+        xmlns:presentation="clr-namespace:GumiTranscribe.Presentation"
+        Title="{loc:Text Overlay_Title}"
+        Width="480" Height="220"
         WindowStyle="None"
         ResizeMode="NoResize"
         AllowsTransparency="True"
@@ -14,23 +15,71 @@
         Topmost="True"
         Focusable="False">
 
-    <Border Background="{StaticResource WindowBrush}"
+    <!--
+        The window keeps one size, large enough for the longest text, so it never resizes or moves while shown;
+        the content sits at its bottom edge. Its empty, fully transparent part lets clicks through.
+    -->
+    <StackPanel x:Name="Body" VerticalAlignment="Bottom" HorizontalAlignment="Center">
+        <!-- The text so far, when transcribing while speaking. -->
+        <Border Background="{StaticResource WindowBrush}"
+                BorderBrush="{StaticResource BorderBrush}"
+                BorderThickness="1"
+                CornerRadius="14"
+                Padding="14,10"
+                HorizontalAlignment="Center"
+                Margin="0,0,0,8"
+                presentation:Motion.FadeIn="True"
+                Visibility="{Binding HasPartial, Converter={StaticResource BoolToVisibility}}">
+            <!--
+                At most three lines: a longer text is pinned to the bottom, so the latest words show, and its top
+                is clipped and faded.
+            -->
+            <Grid x:Name="PartialClip" MaxHeight="60" ClipToBounds="True">
+                <TextBlock x:Name="PartialLines"
+                           VerticalAlignment="Bottom"
+                           LineHeight="20"
+                           LineStackingStrategy="BlockLineHeight"
+                           TextAlignment="Center"
+                           TextWrapping="Wrap">
+                    <Run Text="{Binding PartialFinished, Mode=OneWay}" Foreground="{StaticResource TextBrush}" />
+                    <!-- Muted, as it may still change. -->
+                    <Run Text="{Binding PartialUnfinished, Mode=OneWay}" Foreground="{StaticResource MutedTextBrush}" />
+                </TextBlock>
+            </Grid>
+        </Border>
+
+    <Border
+            Background="{StaticResource WindowBrush}"
             BorderBrush="{StaticResource BorderBrush}"
             BorderThickness="1"
             CornerRadius="30"
+            Height="60"
+            HorizontalAlignment="Center"
             Padding="18,0,8,0">
+        <!-- Wide enough to spread the bars, and the same width while transcribing; an error fits its text. -->
+        <Border.Style>
+            <Style TargetType="Border">
+                <Setter Property="MinWidth" Value="200" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsFailed}" Value="True">
+                        <Setter Property="MinWidth" Value="0" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </Border.Style>
         <DockPanel>
             <Button DockPanel.Dock="Right"
                     Style="{StaticResource DangerIconButton}"
                     Content="{StaticResource CrossIcon}"
-                    ToolTip="Cancel"
+                    ToolTip="{loc:Text Cancel}"
                     Focusable="False"
                     Margin="8,0,0,0"
                     VerticalAlignment="Center"
                     Command="{Binding CancelCommand}" />
 
             <Grid>
-                <DockPanel Visibility="{Binding IsRecording, Converter={StaticResource BoolToVisibility}}">
+                <DockPanel presentation:Motion.FadeIn="True"
+                           Visibility="{Binding IsRecording, Converter={StaticResource BoolToVisibility}}">
                     <!-- Recording dot. -->
                     <Ellipse DockPanel.Dock="Left"
                              Width="10" Height="10"
@@ -64,14 +113,16 @@
 
                 <StackPanel Orientation="Horizontal"
                             HorizontalAlignment="Center"
+                            presentation:Motion.FadeIn="True"
                             Visibility="{Binding IsTranscribing, Converter={StaticResource BoolToVisibility}}">
                     <Control Style="{StaticResource Spinner}" Width="16" Height="16" Margin="0,0,10,0" />
-                    <TextBlock Text="Transcribing…"
+                    <TextBlock Text="{loc:Text Status_Transcribing}"
                                Foreground="{StaticResource TextBrush}"
                                VerticalAlignment="Center" />
                 </StackPanel>
 
-                <DockPanel Visibility="{Binding IsFailed, Converter={StaticResource BoolToVisibility}}">
+                <DockPanel presentation:Motion.FadeIn="True"
+                           Visibility="{Binding IsFailed, Converter={StaticResource BoolToVisibility}}">
                     <Viewbox DockPanel.Dock="Left" Width="16" Height="16" Margin="0,0,10,0" VerticalAlignment="Center">
                         <Path Style="{StaticResource Icon}"
                               Data="{StaticResource AlertIcon}"
@@ -88,4 +139,5 @@
             </Grid>
         </DockPanel>
     </Border>
+    </StackPanel>
 </Window>

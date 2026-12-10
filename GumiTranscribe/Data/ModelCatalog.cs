@@ -18,6 +18,14 @@ public sealed class ModelCatalog(IModelBenchmarks benchmarks) : IModelCatalog
             };
     }
 
+    // Who made each model family, for the About page's credits. Declared before _files: static fields are set in order.
+    private static readonly ModelOrigin _whisper = new("Whisper", "OpenAI", "MIT", new Uri("https://github.com/openai/whisper"));
+    private static readonly ModelOrigin _cohere = new("Cohere Transcribe", "Cohere Labs", "Apache 2.0", new Uri("https://huggingface.co/CohereLabs"));
+    private static readonly ModelOrigin _nvidia = new("Parakeet and Canary", "NVIDIA", "CC BY 4.0", new Uri("https://huggingface.co/nvidia"));
+    private static readonly ModelOrigin _parakeetEnglish = new("Parakeet Unified English", "NVIDIA", "NVIDIA Open Model License", new Uri("https://huggingface.co/nvidia/parakeet-unified-en-0.6b"));
+    private static readonly ModelOrigin _moondream = new("Parakeet Ultra", "Moondream", "CC BY 4.0", new Uri("https://huggingface.co/moondream/parakeet-ultra"));
+    private static readonly ModelOrigin _qwen = new("Qwen3-ASR", "Qwen team, Alibaba Cloud", "Apache 2.0", new Uri("https://huggingface.co/Qwen/Qwen3-ASR-1.7B"));
+
     // The multilingual Whisper models' languages, as transcribe.cpp names them. Large v3 added Cantonese.
     // Declared before _files: static fields are set in order.
     private static readonly string[] _whisperLanguages =
@@ -92,6 +100,7 @@ public sealed class ModelCatalog(IModelBenchmarks benchmarks) : IModelCatalog
             "cohere",
             "Cohere Transcribe",
             "Very accurate in 14 languages. Pick the language in Settings.",
+            _cohere,
             "handy-computer/cohere-transcribe-03-2026-gguf",
             "dfa4adebb64f3076b7b6b90b721275cc069cb421",
             "cohere-transcribe-03-2026-Q8_0.gguf",
@@ -103,6 +112,7 @@ public sealed class ModelCatalog(IModelBenchmarks benchmarks) : IModelCatalog
             "parakeet-en",
             "Parakeet English",
             "Fast and accurate English. Runs well on any hardware.",
+            _parakeetEnglish,
             "handy-computer/parakeet-unified-en-0.6b-gguf",
             "7e948f21b7bdbac698d3318db9d350f1096f3b6c",
             "parakeet-unified-en-0.6b-Q8_0.gguf",
@@ -114,6 +124,7 @@ public sealed class ModelCatalog(IModelBenchmarks benchmarks) : IModelCatalog
             "parakeet-v3",
             "Parakeet v3",
             "Fast and accurate in 25 European languages.",
+            _nvidia,
             "handy-computer/parakeet-tdt-0.6b-v3-gguf",
             "85ac09ea12fc4b1112fa76810059364bc6adc9de",
             "parakeet-tdt-0.6b-v3-Q8_0.gguf",
@@ -125,6 +136,7 @@ public sealed class ModelCatalog(IModelBenchmarks benchmarks) : IModelCatalog
             "parakeet-ultra",
             "Parakeet Ultra",
             "The most accurate Parakeet for 25 European languages.",
+            _moondream,
             "handy-computer/parakeet-ultra-gguf",
             "39eeb55181f0d354fd934f06e92fd8d5037fed8e",
             "parakeet-ultra-Q8_0.gguf",
@@ -136,6 +148,7 @@ public sealed class ModelCatalog(IModelBenchmarks benchmarks) : IModelCatalog
             "cohere-2-nano",
             "Cohere Transcribe 2 Nano",
             "Fast and accurate in 14 languages on any hardware.",
+            _cohere,
             "handy-computer/cohere-transcribe-2.0-nano-gguf",
             "e964315c3683c5c767418452ccce0819f455ac11",
             "cohere-transcribe-2.0-nano-Q8_0.gguf",
@@ -147,6 +160,7 @@ public sealed class ModelCatalog(IModelBenchmarks benchmarks) : IModelCatalog
             "canary-flash",
             "Canary Flash",
             "Tiny and fast, in English, German, Spanish and French.",
+            _nvidia,
             "handy-computer/canary-180m-flash-gguf",
             "46b86384d1db59108d6e060a0fc00924cb58499f",
             "canary-180m-flash-Q8_0.gguf",
@@ -158,6 +172,7 @@ public sealed class ModelCatalog(IModelBenchmarks benchmarks) : IModelCatalog
             "parakeet-110m",
             "Parakeet Tiny",
             "Tiny English model, nearly instant even on a CPU.",
+            _nvidia,
             "handy-computer/parakeet-tdt_ctc-110m-gguf",
             "9d66d34f9e1594075c5dd72c90c0f4c321b29f21",
             "parakeet-tdt_ctc-110m-Q8_0.gguf",
@@ -169,6 +184,7 @@ public sealed class ModelCatalog(IModelBenchmarks benchmarks) : IModelCatalog
             "qwen3-asr",
             "Qwen3-ASR 1.7B",
             "Top accuracy in 30 languages. Slow without a GPU.",
+            _qwen,
             "handy-computer/Qwen3-ASR-1.7B-gguf",
             "92282af1610a2db19d66f2bef1e260f5deca782d",
             "Qwen3-ASR-1.7B-Q8_0.gguf",
@@ -189,6 +205,7 @@ public sealed class ModelCatalog(IModelBenchmarks benchmarks) : IModelCatalog
         string id,
         string name,
         string description,
+        ModelOrigin origin,
         string repository,
         string revision,
         string fileName,
@@ -207,6 +224,7 @@ public sealed class ModelCatalog(IModelBenchmarks benchmarks) : IModelCatalog
         {
             Languages = languages,
             DetectsLanguage = detectsLanguage,
+            Origin = origin,
         };
 
     /// <summary>A Whisper model from whisper.cpp's repository. Whisper always detects the language.</summary>
@@ -222,6 +240,7 @@ public sealed class ModelCatalog(IModelBenchmarks benchmarks) : IModelCatalog
             id,
             name,
             description,
+            _whisper,
             "ggerganov/whisper.cpp",
             "5359861c739e955e79d9a303bcbc70fb988958b1",
             fileName,

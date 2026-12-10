@@ -22,7 +22,7 @@ public sealed partial class ModelsViewModel : LoadableViewModel
         // async lambda: a failed refresh reaches the app's UI-thread error handler.
         _controller.Changed += (_, _) => OnUiThread(async () => await RefreshAsync());
         _dictation.LoadingChanged += () => OnUiThread(ShowLoading);
-        LanguagePicker.Picked += (_, name) => SelectedLanguage = name;
+        LanguagePicker.Picked += (_, code) => SelectedLanguage = code;
     }
 
     public ObservableCollection<ModelRowViewModel> Rows { get; } = [];
@@ -43,7 +43,7 @@ public sealed partial class ModelsViewModel : LoadableViewModel
     /// <summary>Filters the rows by language: all languages, then English, then the rest A to Z.</summary>
     public LanguagePickerViewModel LanguagePicker { get; } = new();
 
-    /// <summary>Only models that transcribe this language are shown; null shows every model.</summary>
+    /// <summary>Only models that transcribe this language, by code, are shown; null shows every model.</summary>
     [ObservableProperty]
     public partial string? SelectedLanguage { get; private set; }
 
@@ -52,9 +52,9 @@ public sealed partial class ModelsViewModel : LoadableViewModel
     /// <summary>Filters the rows by whether they have run on the GPU.</summary>
     public IReadOnlyList<HardwareOption> HardwareOptions { get; } =
     [
-        new(HardwareFilter.All, "All hardware"),
+        new(HardwareFilter.All, Strings.Models_AllHardware),
         new(HardwareFilter.Gpu, "GPU"),
-        new(HardwareFilter.CpuOnly, "CPU only"),
+        new(HardwareFilter.CpuOnly, Strings.Models_CpuOnly),
     ];
 
     [ObservableProperty]
@@ -62,13 +62,13 @@ public sealed partial class ModelsViewModel : LoadableViewModel
 
     partial void OnHardwareChanged(HardwareFilter value) => ApplyFilter();
 
-    // Every language any model lists, keyed by name.
+    // Every language any model lists, keyed by code, each in its own name but ordered by English name.
     private void CollectLanguages()
     {
-        var names = Rows.SelectMany(row => row.LanguageNames).Distinct();
-        var items = LanguageOrder.EnglishFirst(names)
-            .Select(name => LanguagePickerItem.Language(name, name))
-            .Prepend(new LanguagePickerItem(null, "All languages"))
+        var codes = Rows.SelectMany(row => row.LanguageCodes).Distinct();
+        var items = LanguageOrder.EnglishFirst(codes, LanguageName.Of)
+            .Select(code => LanguagePickerItem.Language(code, LanguageName.NativeOf(code), LanguageName.Of(code)))
+            .Prepend(new LanguagePickerItem(null, Strings.Models_AllLanguages))
             .ToList();
 
         LanguagePicker.SetItems(items);
@@ -88,13 +88,13 @@ public sealed partial class ModelsViewModel : LoadableViewModel
     /// <summary>The status column's header is an icon; this is the sort arrow beside it, or empty.</summary>
     public string StatusSortArrow => Header("", ModelSortColumn.Status).Trim();
 
-    public string NameHeader => Header("NAME", ModelSortColumn.Name);
+    public string NameHeader => Header(Strings.Models_Header_Name, ModelSortColumn.Name);
 
-    public string SizeHeader => Header("SIZE", ModelSortColumn.Size);
+    public string SizeHeader => Header(Strings.Models_Header_Size, ModelSortColumn.Size);
 
-    public string SpeedHeader => Header("SPEED", ModelSortColumn.Speed);
+    public string SpeedHeader => Header(Strings.Models_Header_Speed, ModelSortColumn.Speed);
 
-    public string AccuracyHeader => Header("EN", ModelSortColumn.Accuracy);
+    public string AccuracyHeader => Header(Strings.Models_Header_Accuracy, ModelSortColumn.Accuracy);
 
     // A new column starts with the best models first: ready to use, A to Z, smallest, fastest, most accurate.
     // Clicking the same column again reverses it.
@@ -245,7 +245,7 @@ public sealed partial class ModelsViewModel : LoadableViewModel
         {
             var matchesText = FuzzyMatch.Matches(SearchText, row.Name)
                 || row.Description.Contains(SearchText.Trim(), StringComparison.OrdinalIgnoreCase);
-            var matchesLanguage = SelectedLanguage is null || row.LanguageNames.Contains(SelectedLanguage);
+            var matchesLanguage = SelectedLanguage is null || row.LanguageCodes.Contains(SelectedLanguage);
             var matchesHardware = Hardware switch
             {
                 HardwareFilter.Gpu => row.RanOnGpu,

@@ -17,6 +17,7 @@ public sealed partial class HistoryViewModel : LoadableViewModel
 
     // Every saved transcript, newest first; Items shows those matching the search.
     private IReadOnlyList<HistoryItemViewModel> _allItems = [];
+    private bool _loaded;
 
     public HistoryViewModel(IDictationController dictation, IHistoryController history)
     {
@@ -107,6 +108,9 @@ public sealed partial class HistoryViewModel : LoadableViewModel
             HistoryLimit = state.Limit;
         });
 
+        // Nothing is new on the first load: those were all saved before.
+        var known = _allItems.Select(item => item.Id).ToHashSet();
+
         _allItems = state.Items
             .Select(item => new HistoryItemViewModel(
                 item.Id,
@@ -114,8 +118,10 @@ public sealed partial class HistoryViewModel : LoadableViewModel
                 Details(
                     item.Transcript.RecordedAt.LocalDateTime.ToString("g"),
                     $"{item.Transcript.Duration.TotalSeconds:F1} s",
-                    item.Transcript.ModelName)))
+                    item.Transcript.ModelName),
+                IsNew: _loaded && !known.Contains(item.Id)))
             .ToList();
+        _loaded = true;
         ApplyFilter();
         OnPropertyChanged(nameof(HasItems));
     }
@@ -130,8 +136,8 @@ public sealed partial class HistoryViewModel : LoadableViewModel
         IsTranscribing = state.Status == DictationStatus.Transcribing;
         Status = state.Status switch
         {
-            DictationStatus.Recording => "Listening…",
-            DictationStatus.Transcribing => "Transcribing…",
+            DictationStatus.Recording => Strings.Status_Listening,
+            DictationStatus.Transcribing => Strings.Status_Transcribing,
             _ => state.Message ?? "",
         };
     }
@@ -143,7 +149,7 @@ public sealed partial class HistoryViewModel : LoadableViewModel
             $"{transcript.Duration.TotalSeconds:F1} s",
             transcript.ModelName,
             transcript.UsedGpu ? "GPU" : "CPU",
-            $"transcribed in {transcript.ProcessingTime.TotalSeconds:F1} s");
+            string.Format(Strings.History_TranscribedIn, transcript.ProcessingTime.TotalSeconds));
     }
 
     private static string Details(params string[] parts) => string.Join(" · ", parts);

@@ -39,6 +39,14 @@ public sealed class ModelsController : IModelsController
 
     public Task<IReadOnlyList<ModelState>> GetModelsAsync() => Task.Run(GetModels);
 
+    public IReadOnlyList<ModelCredit> GetCredits() =>
+        _catalog.Models
+            .Select(m => m.Origin)
+            .OfType<ModelOrigin>()
+            .Distinct()
+            .Select(o => new ModelCredit(o.Family, o.Author, o.License, o.Url.ToString()))
+            .ToList();
+
     public async Task DownloadAsync(string id)
     {
         var model = Find(id);
@@ -246,7 +254,7 @@ public sealed class ModelsController : IModelsController
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             _log.Write($"Could not delete {model.Name}: {ex.Message}");
-            SetError(model.Id, "The model could not be deleted because its file is in use.");
+            SetError(model.Id, Strings.Models_FileInUse);
             return;
         }
 
@@ -285,8 +293,8 @@ public sealed class ModelsController : IModelsController
 
     private static string Describe(Exception ex) => ex switch
     {
-        ModelChecksumException => "The downloaded file was corrupted. Please try again.",
-        HttpRequestException or IOException => "The download failed. Check your internet connection and try again.",
+        ModelChecksumException => Strings.Models_DownloadCorrupted,
+        HttpRequestException or IOException => Strings.Models_DownloadFailed,
         _ => ex.Message,
     };
 

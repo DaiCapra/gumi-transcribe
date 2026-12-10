@@ -37,4 +37,10 @@ public interface ITranscriber
     /// <param name="language">A code the model lists, such as "en", or null to let the model detect it.</param>
     /// <exception cref="InvalidOperationException">No model is loaded, or the model failed.</exception>
     Task<string> TranscribeAsync(float[] samples, string? language = null, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Like <see cref="TranscribeAsync"/>, but any other call waiting for the model goes first, such as a clip's
+    /// own pieces ahead of a preview. One already running still finishes.
+    /// </summary>
+    Task<string> TranscribeInBackgroundAsync(float[] samples, string? language = null, CancellationToken cancellationToken = default);
 }

@@ -5,6 +5,7 @@
 
     <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
 
+
     <!-- Text -->
     <!-- A tab's heading. -->
     <Style x:Key="PageTitle" TargetType="TextBlock">
@@ -69,37 +70,36 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Box"
-                            Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="3"
-                            Padding="{TemplateBinding Padding}">
-                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Border>
+                    <Grid x:Name="Root">
+                        <Border x:Name="Box"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="3" />
+                        <Border x:Name="Hover" presentation:Motion.HoverFade="True"
+                                Background="{DynamicResource ControlHoverBrush}"
+                                BorderBrush="{DynamicResource BorderHoverBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="3"
+                                Opacity="0" />
+                        <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsDefault" Value="True">
                             <Setter TargetName="Box" Property="Background" Value="{DynamicResource AccentBrush}" />
                             <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                            <Setter TargetName="Hover" Property="Background" Value="{DynamicResource AccentHoverBrush}" />
+                            <Setter TargetName="Hover" Property="BorderBrush" Value="{DynamicResource AccentHoverBrush}" />
                         </Trigger>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Box" Property="Background" Value="{DynamicResource ControlHoverBrush}" />
-                            <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource BorderHoverBrush}" />
-                        </Trigger>
-                        <MultiTrigger>
-                            <MultiTrigger.Conditions>
-                                <Condition Property="IsDefault" Value="True" />
-                                <Condition Property="IsMouseOver" Value="True" />
-                            </MultiTrigger.Conditions>
-                            <Setter TargetName="Box" Property="Background" Value="{DynamicResource AccentHoverBrush}" />
-                            <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource AccentHoverBrush}" />
-                        </MultiTrigger>
+                        <!-- Pressing shows at once, under the pointer or from the keyboard. -->
                         <Trigger Property="IsPressed" Value="True">
                             <Setter TargetName="Box" Property="Background" Value="{DynamicResource AccentPressedBrush}" />
                             <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource AccentPressedBrush}" />
+                            <Setter TargetName="Hover" Property="Background" Value="{DynamicResource AccentPressedBrush}" />
+                            <Setter TargetName="Hover" Property="BorderBrush" Value="{DynamicResource AccentPressedBrush}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Box" Property="Opacity" Value="0.5" />
+                            <Setter TargetName="Root" Property="Opacity" Value="0.5" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -115,14 +115,10 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Box" Background="Transparent" CornerRadius="3" Padding="{TemplateBinding Padding}">
-                        <ContentPresenter VerticalAlignment="Center" />
-                    </Border>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Box" Property="Background" Value="{DynamicResource ControlHoverBrush}" />
-                        </Trigger>
-                    </ControlTemplate.Triggers>
+                    <Grid Background="Transparent">
+                        <Border x:Name="Hover" presentation:Motion.HoverFade="True" Background="{DynamicResource ControlHoverBrush}" CornerRadius="3" Opacity="0" />
+                        <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center" />
+                    </Grid>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
@@ -461,6 +457,8 @@
         <Setter Property="Focusable" Value="False" />
         <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
         <Setter Property="Background" Value="Transparent" />
+        <!-- The hover fill: the template has no border, so BorderBrush carries it. -->
+        <Setter Property="BorderBrush" Value="{DynamicResource ControlHoverBrush}" />
         <Setter Property="Width" Value="46" />
         <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets" />
         <Setter Property="FontSize" Value="10" />
@@ -468,15 +466,15 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border Background="{TemplateBinding Background}">
+                    <Grid Background="{TemplateBinding Background}">
+                        <Border x:Name="Hover" presentation:Motion.HoverFade="True" Background="{TemplateBinding BorderBrush}" Opacity="0" />
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Border>
+                    </Grid>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="{DynamicResource ControlHoverBrush}" />
                 <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
             </Trigger>
         </Style.Triggers>
@@ -484,9 +482,9 @@
 
     <!-- The close button turns red on hover. -->
     <Style x:Key="CloseCaptionButton" TargetType="Button" BasedOn="{StaticResource CaptionButton}">
+        <Setter Property="BorderBrush" Value="{DynamicResource CloseHoverBrush}" />
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="{DynamicResource CloseHoverBrush}" />
                 <Setter Property="Foreground" Value="{DynamicResource ContrastTextBrush}" />
             </Trigger>
         </Style.Triggers>
@@ -494,6 +492,7 @@
 
     <!-- Side navigation: tabs in a column on the left, selected content on the right. -->
     <Style x:Key="SideTabControl" TargetType="TabControl">
+        <Setter Property="presentation:Motion.PageTransition" Value="True" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Padding" Value="24" />
@@ -513,7 +512,9 @@
                             <DockPanel>
                                 <ContentPresenter DockPanel.Dock="Bottom"
                                                   Content="{Binding (presentation:SideTabs.Footer), RelativeSource={RelativeSource TemplatedParent}}" />
-                                <StackPanel IsItemsHost="True" KeyboardNavigation.TabNavigation="Once" />
+                                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                                    <StackPanel IsItemsHost="True" KeyboardNavigation.TabNavigation="Once" />
+                                </ScrollViewer>
                             </DockPanel>
                         </Border>
 
@@ -535,15 +536,14 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="TabItem">
-                    <Border x:Name="Row"
-                            Background="Transparent"
-                            CornerRadius="3"
-                            Padding="{TemplateBinding Padding}">
-                        <ContentPresenter ContentSource="Header" />
-                    </Border>
+                    <Grid Background="Transparent">
+                        <Border x:Name="Hover" presentation:Motion.HoverFade="True" Background="{DynamicResource RowHoverBrush}" CornerRadius="3" Opacity="0" />
+                        <Border x:Name="Row" Background="Transparent" CornerRadius="3" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter ContentSource="Header" />
+                        </Border>
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Row" Property="Background" Value="{DynamicResource RowHoverBrush}" />
                             <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">

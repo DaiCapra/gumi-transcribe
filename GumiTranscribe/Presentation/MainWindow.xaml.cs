@@ -27,11 +27,13 @@ public partial class MainWindow : Window
         HotKeyViewModel hotKey,
         SettingsViewModel settings,
         LogViewModel log,
-        ISettingsController settingsController)
+        ISettingsController settingsController,
+        IModelsController modelsController)
     {
         InitializeComponent();
 
         _settings = settingsController;
+        Motion.IsEnabled = () => _settings.Animations;
         _tray = new TrayIcon(RestoreFromTray, Close);
         Closed += (_, _) => _tray.Dispose();
 
@@ -40,9 +42,10 @@ public partial class MainWindow : Window
         ActiveModelFooter.DataContext = activeModel;
         // async void: an event handler. A failure reaches the app's UI-thread error handler.
         Loaded += async (_, _) => await activeModel.LoadAsync();
-        HotKeyPanel.DataContext = hotKey;
+        SettingsPanel.HotKeyPanel.DataContext = hotKey;
         SettingsPanel.DataContext = settings;
         LogPanel.DataContext = log;
+        AboutPanel.ShowModels(modelsController.GetCredits());
 
         StateChanged += (_, _) => OnStateChanged();
     }
@@ -152,6 +155,6 @@ public partial class MainWindow : Window
         var maximized = WindowState == WindowState.Maximized;
 
         MaximizeButton.Content = maximized ? RestoreGlyph : MaximizeGlyph;
-        MaximizeButton.ToolTip = maximized ? "Restore" : "Maximize";
+        MaximizeButton.ToolTip = maximized ? Strings.Window_Restore : Strings.Window_Maximize;
     }
 }

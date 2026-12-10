@@ -11,6 +11,11 @@ public sealed record AppSettings
     /// </summary>
     public string? Language { get; init; }
 
+    /// <summary>
+    /// Culture name of the language the app's own text is shown in, such as "en-US", or null to follow Windows.
+    /// </summary>
+    public string? DisplayLanguage { get; init; }
+
     /// <summary>The combination held to record.</summary>
     public HotKey HotKey { get; init; } = HotKey.Default;
 
@@ -22,6 +27,24 @@ public sealed record AppSettings
 
     /// <summary>Ids of the models that have loaded on the GPU on this machine, which the Models tab marks.</summary>
     public IReadOnlyList<string> GpuModelIds { get; init; } = [];
+
+    /// <summary>
+    /// Leave out the quiet before and after speech, found by the speech detector, and skip clips without any,
+    /// so the model has less audio to work through. On by default.
+    /// </summary>
+    public bool SkipSilence { get; init; } = true;
+
+    /// <summary>
+    /// Transcribe a long clip in pieces, cut at pauses, while it is still recorded, so less is left when the
+    /// hotkey is released. On by default.
+    /// </summary>
+    public bool TranscribeWhileSpeaking { get; init; } = true;
+
+    /// <summary>
+    /// While transcribing while speaking, also transcribe the unfinished piece about every second, only to show
+    /// the text so far above the recording bar. On by default.
+    /// </summary>
+    public bool ShowTextWhileSpeaking { get; init; } = true;
 
     /// <summary>Paste each transcript into the focused app. On by default.</summary>
     public bool PasteText { get; init; } = true;
@@ -43,6 +66,9 @@ public sealed record AppSettings
 
     /// <summary>Start minimized, to the tray or the taskbar as <see cref="MinimizeToTray"/> says. On by default.</summary>
     public bool StartMinimized { get; init; } = true;
+
+    /// <summary>Fade and slide the overlay, pages, list rows and hover colors. On by default.</summary>
+    public bool Animations { get; init; } = true;
 }
 
 public interface ISettingsStore

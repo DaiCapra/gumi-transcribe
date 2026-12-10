@@ -1,5 +1,6 @@
 using System.Windows;
 using Forms = System.Windows.Forms;
+using GumiTranscribe.Controllers;
 
 namespace GumiTranscribe.Presentation;
 
@@ -11,8 +12,8 @@ public sealed class TrayIcon : IDisposable
     public TrayIcon(Action open, Action exit)
     {
         var menu = new Forms.ContextMenuStrip();
-        menu.Items.Add("Open", null, (_, _) => open());
-        menu.Items.Add("Exit", null, (_, _) => exit());
+        menu.Items.Add(Strings.Tray_Open, null, (_, _) => open());
+        menu.Items.Add(Strings.Tray_Exit, null, (_, _) => exit());
 
         _icon = new Forms.NotifyIcon
         {

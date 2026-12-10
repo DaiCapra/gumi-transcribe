@@ -201,7 +201,7 @@ public class ModelsViewModelTests
         var row = new ModelRowViewModel(State("base") with { Languages = ["sv", "en", "jw"] });
 
         Assert.Equal("Multilingual", row.LanguagesText);
-        Assert.Equal(["English", "Javanese", "Swedish"], row.LanguageNames);
+        Assert.Equal(["English", "Basa Jawa", "Svenska"], row.LanguageNames);
     }
 
     [Fact]
@@ -275,7 +275,7 @@ public class ModelsViewModelTests
     {
         var viewModel = Load(State("a") with { Languages = ["sv", "en", "af"] });
 
-        Assert.Equal([null, "English", "Afrikaans", "Swedish"], viewModel.LanguagePicker.Options.Select(o => o.Key));
+        Assert.Equal([null, "en", "af", "sv"], viewModel.LanguagePicker.Options.Select(o => o.Key));
     }
 
     [Fact]
@@ -297,7 +297,17 @@ public class ModelsViewModelTests
 
         viewModel.LanguagePicker.Search = "swe";
 
-        Assert.Equal(["Swedish"], viewModel.LanguagePicker.Options.Select(o => o.Key));
+        Assert.Equal(["Svenska"], viewModel.LanguagePicker.Options.Select(o => o.Name));
+    }
+
+    [Fact]
+    public void Searches_Native_Names()
+    {
+        var viewModel = Load(State("a") with { Languages = ["sv", "en", "af"] });
+
+        viewModel.LanguagePicker.Search = "svenska";
+
+        Assert.Equal(["sv"], viewModel.LanguagePicker.Options.Select(o => o.Key));
     }
 
     [Fact]
@@ -305,7 +315,7 @@ public class ModelsViewModelTests
     {
         var viewModel = Load(State("a") with { Languages = ["sv", "en"] }, State("b"));
 
-        viewModel.LanguagePicker.PickCommand.Execute(viewModel.LanguagePicker.Options.Single(o => o.Key == "Swedish"));
+        viewModel.LanguagePicker.PickCommand.Execute(viewModel.LanguagePicker.Options.Single(o => o.Key == "sv"));
 
         Assert.Equal([true, false], viewModel.Rows.Select(row => row.IsVisible));
         Assert.False(viewModel.LanguagePicker.IsOpen);

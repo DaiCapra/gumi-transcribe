@@ -11,12 +11,15 @@
     <ApplicationIcon>Assets\icon.ico</ApplicationIcon>
     <!-- LibraryImport in Data/TranscribeNative.cs. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- Controllers/Strings.resx is US English; other languages go in Strings.<culture>.resx beside it. -->
+    <NeutralLanguage>en-US</NeutralLanguage>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />
     <PackageReference Include="NAudio.Wasapi" Version="3.3.0" />
+    <PackageReference Include="Velopack" Version="1.2.161" />
   </ItemGroup>
 
   <ItemGroup>
@@ -33,6 +36,21 @@
   <ItemGroup>
     <Resource Include="Assets\icon.ico" />
     <Resource Include="Assets\parrot.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The app's text, read through the generated GumiTranscribe.Controllers.Strings class. -->
+    <EmbeddedResource Update="Controllers\Strings.resx" StronglyTypedLanguage="CSharp" StronglyTypedClassName="Strings" StronglyTypedNamespace="GumiTranscribe.Controllers" StronglyTypedFileName="$(IntermediateOutputPath)Strings.Designer.cs" PublicClass="true" />
+  </ItemGroup>
+
+  <!--
+    Generates Strings before the XAML is compiled, and adds it to the temporary assembly WPF builds for the
+    XAML, so views can use {x:Static loc:Strings.Key}.
+  -->
+  <Target Name="GenerateStringsBeforeXaml" BeforeTargets="MarkupCompilePass1" DependsOnTargets="PrepareResourceNames;ResGen" />
+
+  <ItemGroup Condition="$(MSBuildProjectName.EndsWith('_wpftmp'))">
+    <Compile Include="$(IntermediateOutputPath)Strings.Designer.cs" />
   </ItemGroup>
 
   <ItemGroup>

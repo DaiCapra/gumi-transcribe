@@ -62,6 +62,17 @@ public class DictationControllerTests
     }
 
     [Fact]
+    public async Task Reports_Partial_Text()
+    {
+        var partials = new List<PartialText>();
+        _controller.PartialTranscribed += partials.Add;
+
+        await RecordAsync();
+
+        Assert.Equal(new PartialText("hello world", ""), Assert.Single(partials));
+    }
+
+    [Fact]
     public async Task Pastes_Text()
     {
         await RecordAsync();
@@ -88,6 +99,24 @@ public class DictationControllerTests
         await RecordAsync();
 
         _paster.Received(1).Paste("hello world", null);
+    }
+
+    [Fact]
+    public async Task Detects_Speech_When_On()
+    {
+        await RecordAsync();
+
+        _speech.Received(1).Open();
+    }
+
+    [Fact]
+    public async Task Skips_Detector_When_Off()
+    {
+        _settings.Saved = _settings.Saved with { SkipSilence = false, TranscribeWhileSpeaking = false };
+
+        await RecordAsync();
+
+        _speech.DidNotReceive().Open();
     }
 
     [Fact]
@@ -148,7 +177,7 @@ public class DictationControllerTests
         await _controller.PressAsync();
 
         Assert.Equal(DictationStatus.Idle, _controller.State.Status);
-        Assert.Contains("Download a model", _controller.State.Message);
+        Assert.Equal(Strings.Dictation_NoModel, _controller.State.Message);
         _recorder.DidNotReceive().Start(Arg.Any<string?>());
     }
 
@@ -160,7 +189,7 @@ public class DictationControllerTests
         await RecordAsync();
 
         Assert.Empty(_transcripts);
-        Assert.Contains("Too short", _controller.State.Message);
+        Assert.Equal(Strings.Dictation_TooShort, _controller.State.Message);
     }
 
     [Fact]
@@ -169,7 +198,7 @@ public class DictationControllerTests
         await RecordAsync(level: 0);
 
         Assert.Empty(_transcripts);
-        Assert.Contains("Nothing was heard", _controller.State.Message);
+        Assert.Equal(Strings.Dictation_NothingHeard, _controller.State.Message);
     }
 
     [Fact]
@@ -180,7 +209,7 @@ public class DictationControllerTests
         await RecordAsync();
 
         Assert.Empty(_transcripts);
-        Assert.Contains("No words", _controller.State.Message);
+        Assert.Equal(Strings.Dictation_NoWords, _controller.State.Message);
     }
 
     [Fact]

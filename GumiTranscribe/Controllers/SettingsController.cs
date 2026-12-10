@@ -38,14 +38,19 @@ public sealed class SettingsController : ISettingsController
         _activeModelId = current.ActiveModelId;
         MinimizeToTray = current.MinimizeToTray;
         StartMinimized = current.StartMinimized;
+        Animations = current.Animations;
         _settings.Changed += OnSettingsChanged;
     }
 
     public event EventHandler? LanguagesChanged;
 
+    public event EventHandler? DisplayLanguageChanged;
+
     public bool MinimizeToTray { get; private set; }
 
     public bool StartMinimized { get; private set; }
+
+    public bool Animations { get; private set; }
 
     public Task<SettingsState> GetSettingsAsync() => Task.Run(() =>
     {
@@ -62,8 +67,26 @@ public sealed class SettingsController : ISettingsController
             current.PasteText,
             current.PasteWhereStarted,
             current.MicrophoneId,
-            Microphones(current.MicrophoneId));
+            Microphones(current.MicrophoneId),
+            current.SkipSilence,
+            current.TranscribeWhileSpeaking,
+            current.ShowTextWhileSpeaking,
+            current.DisplayLanguage,
+            DisplayLanguages(),
+            current.Animations);
     });
+
+    public void ApplyDisplayLanguage() => UseDisplayLanguage(_settings.Load().DisplayLanguage);
+
+    public Task SetDisplayLanguageAsync(string? culture)
+    {
+        UseDisplayLanguage(culture);
+        DisplayLanguageChanged?.Invoke(this, EventArgs.Empty);
+
+        return SaveAsync(
+            current => current with { DisplayLanguage = culture },
+            $"App language set to {culture ?? "the Windows language"}");
+    }
 
     public Task<IReadOnlyList<MicrophoneOption>> GetMicrophonesAsync() =>
         Task.Run(() => Microphones(_settings.Load().MicrophoneId));
@@ -82,6 +105,18 @@ public sealed class SettingsController : ISettingsController
     public Task SetUseGpuAsync(bool useGpu) => SaveAsync(
         current => current with { UseGpu = useGpu },
         useGpu ? "Using the GPU when there is one" : "Using the CPU");
+
+    public Task SetSkipSilenceAsync(bool skip) => SaveAsync(
+        current => current with { SkipSilence = skip },
+        skip ? "Skipping silence" : "Not skipping silence");
+
+    public Task SetTranscribeWhileSpeakingAsync(bool whileSpeaking) => SaveAsync(
+        current => current with { TranscribeWhileSpeaking = whileSpeaking },
+        whileSpeaking ? "Transcribing while speaking" : "Transcribing after recording");
+
+    public Task SetShowTextWhileSpeakingAsync(bool show) => SaveAsync(
+        current => current with { ShowTextWhileSpeaking = show },
+        show ? "Showing text while speaking" : "Not showing text while speaking");
 
     public Task SetPasteWhereStartedAsync(bool whereStarted) => SaveAsync(
         current => current with { PasteWhereStarted = whereStarted },
@@ -112,6 +147,10 @@ public sealed class SettingsController : ISettingsController
         current => current with { StartMinimized = minimized },
         minimized ? "Starting minimized" : "Starting with the window open");
 
+    public Task SetAnimationsAsync(bool enabled) => SaveAsync(
+        current => current with { Animations = enabled },
+        enabled ? "Animations on" : "Animations off");
+
     public Task OpenDataFolderAsync() => Task.Run(() =>
     {
         try
@@ -125,19 +164,28 @@ public sealed class SettingsController : ISettingsController
     });
 
     /// <summary>
-    /// Auto first, then English, then the active model's other languages by name. With no active model, every language in
+    /// Auto first, then English, then the active model's other languages, each in its own name but ordered by English name. With no active model, every language in
     /// the catalog, so the choice is ready before the first download.
     /// </summary>
     private IReadOnlyList<LanguageOption> Languages(string? activeModelId)
     {
         var active = _catalog.Find(activeModelId);
         var codes = active?.Languages ?? _catalog.Models.SelectMany(model => model.Languages).Distinct().ToList();
-        var automatic = active is { DetectsLanguage: false } ? "Auto (English)" : "Auto";
+        var automatic = active is { DetectsLanguage: false } ? Strings.Settings_LanguageAutoEnglish : Strings.Settings_LanguageAuto;
 
-        return LanguageOrder.EnglishFirst(codes.Select(code => new LanguageOption(code, LanguageName.Of(code))), option => option.Name)
+        return LanguageOrder.EnglishFirst(
+                codes.Select(code => new LanguageOption(code, LanguageName.NativeOf(code), LanguageName.Of(code))),
+                option => option.EnglishName!)
             .Prepend(new LanguageOption(null, automatic))
             .ToList();
     }
+
+    /// <summary>Following Windows first, then each translation by its own name, such as "Deutsch".</summary>
+    private static IReadOnlyList<LanguageOption> DisplayLanguages() =>
+        Translations.Cultures
+            .Select(culture => new LanguageOption(culture, LanguageName.NativeOf(culture)))
+            .Prepend(new LanguageOption(null, Strings.Settings_WindowsDefault))
+            .ToList();
 
     /// <summary>
     /// The Windows default first, named after the device it is now, then the connected microphones by name. A saved
@@ -148,7 +196,7 @@ public sealed class SettingsController : ISettingsController
         var current = _microphones.Default();
         var options = new List<MicrophoneOption>
         {
-            new(null, current is null ? "Windows default" : $"Windows default ({current.Name})"),
+            new(null, current is null ? Strings.Settings_WindowsDefault : string.Format(Strings.Settings_WindowsDefaultNamed, current.Name)),
         };
         var devices = _microphones.List();
 
@@ -158,11 +206,18 @@ public sealed class SettingsController : ISettingsController
 
         if (savedId is not null && devices.All(device => device.Id != savedId))
         {
-            options.Add(new MicrophoneOption(savedId, "Not connected"));
+            options.Add(new MicrophoneOption(savedId, Strings.Settings_NotConnected));
         }
 
         return options;
     }
+
+    // Sets the process-wide default rather than CultureInfo.CurrentUICulture: that one flows with async calls, so a
+    // change made inside one would be undone when it returns. Null falls back to the Windows display language.
+    private static void UseDisplayLanguage(string? culture) =>
+        CultureInfo.DefaultThreadCurrentUICulture = culture is not null && Translations.Cultures.Contains(culture)
+            ? CultureInfo.GetCultureInfo(culture)
+            : null;
 
     private Task SaveAsync(Func<AppSettings, AppSettings> change, string message) => Task.Run(() =>
     {
@@ -174,6 +229,7 @@ public sealed class SettingsController : ISettingsController
     {
         MinimizeToTray = settings.MinimizeToTray;
         StartMinimized = settings.StartMinimized;
+        Animations = settings.Animations;
 
         lock (_lock)
         {

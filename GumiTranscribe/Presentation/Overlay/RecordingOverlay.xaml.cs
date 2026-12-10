@@ -4,6 +4,7 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Data;
 using System.Windows.Interop;
+using System.Windows.Media;
 using System.Windows.Threading;
 
 namespace GumiTranscribe.Presentation.Overlay;
@@ -44,8 +45,7 @@ public partial class RecordingOverlay : Window
         _errorTimer = new DispatcherTimer(ErrorDuration, DispatcherPriority.Normal, (_, _) => _viewModel.Dismiss(), Dispatcher);
         _errorTimer.Stop();
 
-        // The width follows the content, such as a long error, so it is centered again whenever that changes.
-        SizeChanged += (_, _) => PlaceOnPrimaryScreen();
+        PartialLines.SizeChanged += (_, _) => FadeOverflow();
 
         SourceInitialized += (_, _) => MakeNonActivating();
         _viewModel.PropertyChanged += OnViewModelChanged;
@@ -59,10 +59,11 @@ public partial class RecordingOverlay : Window
                 PlaceOnPrimaryScreen();
                 Show();
                 BringToTop();
+                Motion.PopIn(Body);
                 break;
 
             case nameof(RecordingOverlayViewModel.IsVisible):
-                Hide();
+                Motion.PopOut(Body, Hide);
                 break;
 
             // The bars only move while recording.
@@ -78,15 +79,31 @@ public partial class RecordingOverlay : Window
         }
     }
 
+    /// <summary>Fades the top of the text so far when it is taller than its lines, so the cut doesn't look sharp.</summary>
+    private void FadeOverflow()
+    {
+        PartialClip.OpacityMask = PartialLines.ActualHeight > PartialClip.MaxHeight ? OverflowFade : null;
+    }
+
+    private static readonly Brush OverflowFade = CreateOverflowFade();
+
+    private static Brush CreateOverflowFade()
+    {
+        var brush = new LinearGradientBrush(
+            new GradientStopCollection { new(Colors.Transparent, 0), new(Colors.Black, 0.35), new(Colors.Black, 1) },
+            new Point(0, 0),
+            new Point(0, 1));
+        brush.Freeze();
+
+        return brush;
+    }
+
     private void PlaceOnPrimaryScreen()
     {
         // The primary screen's area without the taskbar.
         var area = SystemParameters.WorkArea;
 
-        // Not measured yet before the first show.
-        var width = ActualWidth > 0 ? ActualWidth : MinWidth;
-
-        Left = area.Left + (area.Width - width) / 2;
+        Left = area.Left + (area.Width - Width) / 2;
         Top = area.Bottom - Height - BottomMargin;
     }
 

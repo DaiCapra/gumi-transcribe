@@ -13,7 +13,7 @@ public sealed class TranscribeCppTranscriber : ITranscriber, IDisposable
 
     private readonly IAppLog? _log;
     private readonly int _threads;
-    private readonly SemaphoreSlim _gate = new(1, 1);
+    private readonly PriorityGate _gate = new();
     private nint _session;
     private Accelerator _accelerator;
 
@@ -69,9 +69,15 @@ public sealed class TranscribeCppTranscriber : ITranscriber, IDisposable
         }
     }
 
-    public async Task<string> TranscribeAsync(float[] samples, string? language = null, CancellationToken cancellationToken = default)
+    public Task<string> TranscribeAsync(float[] samples, string? language = null, CancellationToken cancellationToken = default) =>
+        TranscribeAsync(samples, language, background: false, cancellationToken);
+
+    public Task<string> TranscribeInBackgroundAsync(float[] samples, string? language = null, CancellationToken cancellationToken = default) =>
+        TranscribeAsync(samples, language, background: true, cancellationToken);
+
+    private async Task<string> TranscribeAsync(float[] samples, string? language, bool background, CancellationToken cancellationToken)
     {
-        await _gate.WaitAsync(cancellationToken);
+        await _gate.WaitAsync(background, cancellationToken);
 
         try
         {

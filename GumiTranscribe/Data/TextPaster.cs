@@ -7,7 +7,8 @@ namespace GumiTranscribe.Data;
 /// <summary>
 /// Pastes through the clipboard and an injected Ctrl+V, which every kind of text box accepts. Typing each
 /// character instead is slow for long text and garbled by some apps, such as terminals and remote desktops.
-/// The text is kept out of clipboard history; see <see cref="ClipboardOwner"/>.
+/// The text is kept out of clipboard history, and what was copied before is put back once it is pasted;
+/// see <see cref="ClipboardOwner"/>.
 /// </summary>
 public sealed class TextPaster : ITextPaster, IDisposable
 {
@@ -43,26 +44,43 @@ public sealed class TextPaster : ITextPaster, IDisposable
         WaitForModifiersReleased();
 
         var previous = target is { } t ? BringToFront(t.Window) : 0;
-        var read = previous == 0 ? null : clipboard.NextRead();
+        var read = clipboard.NextRead();
 
         Press(VkControl, VkV);
 
-        if (previous == 0)
+        // Switch back and restore the clipboard the moment the target has the text, not before.
+        var pasted = WaitForPaste(read);
+
+        if (previous != 0)
         {
-            return;
+            BringToFront(previous);
         }
 
-        // Switch back the moment the target has the text.
+        // If the target never read it, it may still do so: leave the text for it.
+        if (pasted)
+        {
+            clipboard.Restore();
+        }
+    }
+
+    /// <summary>False when the target didn't read the text in time.</summary>
+    private static bool WaitForPaste(Task? read)
+    {
         if (read is null)
         {
             Thread.Sleep(_pasteDelay);
-        }
-        else if (read.Wait(_readTimeout))
-        {
-            Thread.Sleep(_insertDelay);
+
+            return true;
         }
 
-        BringToFront(previous);
+        if (!read.Wait(_readTimeout))
+        {
+            return false;
+        }
+
+        Thread.Sleep(_insertDelay);
+
+        return true;
     }
 
     public void Dispose()
