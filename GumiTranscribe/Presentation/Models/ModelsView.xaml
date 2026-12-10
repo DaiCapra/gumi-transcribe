@@ -253,7 +253,7 @@
                     <!-- The vertical scroll bar's width and margin. -->
                     <Border Grid.Column="7"
                             Width="12"
-                            Visibility="{Binding ComputedVerticalScrollBarVisibility, ElementName=Scroller}" />
+                            x:Name="ScrollBarGap" />
                 </Grid>
 
                 <Grid Grid.Row="1">
@@ -266,200 +266,219 @@
                                Style="{StaticResource EmptyStateText}"
                                Visibility="{Binding HasNoMatches, Converter={StaticResource BoolToVisibility}}" />
 
-                    <!-- Not focusable, so clicks on empty space fall through to the window's drag-anywhere. -->
-                    <ScrollViewer x:Name="Scroller"
+                    <!-- Virtualized: only the rows in view are built. Scrolls by pixel, not by row, and doesn't recycle
+                         rows, so a row's animations stay with it. The scroll viewer isn't focusable, so clicks on empty
+                         space fall through to the window's drag-anywhere. -->
+                    <ItemsControl x:Name="ModelList"
+                                  ItemsSource="{Binding Rows}"
                                   Focusable="False"
-                                  VerticalScrollBarVisibility="Auto"
-                                  HorizontalScrollBarVisibility="Disabled">
-                        <ItemsControl ItemsSource="{Binding Rows}" Focusable="False" Margin="0,0,4,0">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate DataType="{x:Type local:ModelRowViewModel}">
-                                    <!-- Clicking a downloaded model's row makes it the active model. Buttons on the row
-                                         handle their own clicks, and other rows let the click through to window drag. -->
-                                    <Border Style="{StaticResource ModelRow}"
-                                            Visibility="{Binding IsVisible, Converter={StaticResource BoolToVisibility}}">
-                                        <Border.InputBindings>
-                                            <MouseBinding Gesture="LeftClick"
-                                                          Command="{Binding DataContext.SetActiveCommand, RelativeSource={RelativeSource AncestorType={x:Type local:ModelsView}}}"
-                                                          CommandParameter="{Binding}" />
-                                        </Border.InputBindings>
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="{StaticResource CheckColumnWidth}" />
-                                                <ColumnDefinition Width="{StaticResource FavoriteColumnWidth}" />
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="{StaticResource GradeColumnWidth}" />
-                                                <ColumnDefinition Width="{StaticResource SpeedColumnWidth}" />
-                                                <ColumnDefinition Width="{StaticResource SizeColumnWidth}" />
-                                                <ColumnDefinition Width="Auto" SharedSizeGroup="Actions" />
-                                            </Grid.ColumnDefinitions>
+                                  VirtualizingPanel.IsVirtualizing="True"
+                                  VirtualizingPanel.VirtualizationMode="Standard"
+                                  VirtualizingPanel.ScrollUnit="Pixel"
+                                  ScrollViewer.CanContentScroll="True">
+                        <ItemsControl.Template>
+                            <ControlTemplate TargetType="ItemsControl">
+                                <ScrollViewer x:Name="Scroller"
+                                              Focusable="False"
+                                              CanContentScroll="True"
+                                              VerticalScrollBarVisibility="Auto"
+                                              HorizontalScrollBarVisibility="Disabled">
+                                    <ItemsPresenter Margin="0,0,4,0" />
+                                </ScrollViewer>
+                            </ControlTemplate>
+                        </ItemsControl.Template>
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <VirtualizingStackPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type local:ModelRowViewModel}">
+                                <!-- Clicking a downloaded model's row makes it the active model. Buttons on the row
+                                     handle their own clicks, and other rows let the click through to window drag. -->
+                                <Border Style="{StaticResource ModelRow}"
+                                        Visibility="{Binding IsVisible, Converter={StaticResource BoolToVisibility}}">
+                                    <Border.InputBindings>
+                                        <MouseBinding Gesture="LeftClick"
+                                                      Command="{Binding DataContext.SetActiveCommand, RelativeSource={RelativeSource AncestorType={x:Type local:ModelsView}}}"
+                                                      CommandParameter="{Binding}" />
+                                    </Border.InputBindings>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="{StaticResource CheckColumnWidth}" />
+                                            <ColumnDefinition Width="{StaticResource FavoriteColumnWidth}" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="{StaticResource GradeColumnWidth}" />
+                                            <ColumnDefinition Width="{StaticResource SpeedColumnWidth}" />
+                                            <ColumnDefinition Width="{StaticResource SizeColumnWidth}" />
+                                            <ColumnDefinition Width="Auto" SharedSizeGroup="Actions" />
+                                        </Grid.ColumnDefinitions>
 
-                                            <!-- Radio circle: an empty ring for downloaded models, a solid check circle for the active one,
-                                                 and a spinner while the active one loads. -->
-                                            <Grid Width="22" Height="22" HorizontalAlignment="Left" VerticalAlignment="Center">
-                                                <controls:Icon Glyph="{StaticResource CircleRingIcon}"
-                                                               Foreground="{DynamicResource MutedTextBrush}"
-                                                               Visibility="{Binding CanSetActive, Converter={StaticResource BoolToVisibility}}" />
-                                                <Control Style="{StaticResource Spinner}"
-                                                         Width="22"
-                                                         Height="22"
-                                                         ToolTip="{loc:Text Models_Loading}"
-                                                         Visibility="{Binding IsSwitching, Converter={StaticResource BoolToVisibility}}" />
-                                                <controls:Icon Glyph="{StaticResource CheckCircleSolidIcon}"
-                                                               Foreground="{DynamicResource AccentHoverBrush}"
-                                                               Visibility="{Binding ShowCheck, Converter={StaticResource BoolToVisibility}}" />
-                                            </Grid>
-
-                                            <Button Grid.Column="1"
-                                                    Style="{StaticResource FavoriteButton}"
-                                                    HorizontalAlignment="Left"
-                                                    VerticalAlignment="Center"
-                                                    ToolTip="{Binding FavoriteToolTip}"
-                                                    Command="{Binding DataContext.ToggleFavoriteCommand, RelativeSource={RelativeSource AncestorType={x:Type local:ModelsView}}}"
-                                                    CommandParameter="{Binding}" />
-
-                                            <StackPanel Grid.Column="2" Margin="0,0,12,0" VerticalAlignment="Center">
-                                                <WrapPanel>
-                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Margin="0,0,8,0" />
-                                                    <!-- Hovering "Multilingual" opens a scrollable list of the languages.
-                                                         The badges sit at the bottom of the row so their text shares the name's baseline. -->
-                                                    <presentation:HoverPopup IsPopupEnabled="{Binding IsMultilingual}"
-                                                                             Margin="-4,0,0,0"
-                                                                             VerticalAlignment="Bottom">
-                                                        <Border>
-                                                            <StackPanel Orientation="Horizontal">
-                                                                <controls:Icon Style="{StaticResource BadgeIcon}" Glyph="{StaticResource GlobeIcon}" />
-                                                                <TextBlock Text="{Binding LanguagesText}" Style="{StaticResource BadgeText}" />
-                                                            </StackPanel>
-                                                            <Border.Style>
-                                                                <Style TargetType="Border" BasedOn="{StaticResource Badge}">
-                                                                    <Style.Triggers>
-                                                                        <MultiDataTrigger>
-                                                                            <MultiDataTrigger.Conditions>
-                                                                                <Condition Binding="{Binding IsMultilingual}" Value="True" />
-                                                                                <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True" />
-                                                                            </MultiDataTrigger.Conditions>
-                                                                            <Setter Property="Background" Value="{DynamicResource ControlHoverBrush}" />
-                                                                        </MultiDataTrigger>
-                                                                    </Style.Triggers>
-                                                                </Style>
-                                                            </Border.Style>
-                                                        </Border>
-                                                        <presentation:HoverPopup.PopupContent>
-                                                            <ScrollViewer MaxHeight="240" Width="180" VerticalScrollBarVisibility="Auto">
-                                                                <ItemsControl ItemsSource="{Binding LanguageNames}" Margin="6,2,8,2">
-                                                                    <ItemsControl.ItemTemplate>
-                                                                        <DataTemplate>
-                                                                            <TextBlock Text="{Binding}" FontSize="12" Margin="0,2" />
-                                                                        </DataTemplate>
-                                                                    </ItemsControl.ItemTemplate>
-                                                                </ItemsControl>
-                                                            </ScrollViewer>
-                                                        </presentation:HoverPopup.PopupContent>
-                                                    </presentation:HoverPopup>
-                                                    <!-- Shown once the model has loaded on the GPU here. -->
-                                                    <Border Style="{StaticResource Badge}"
-                                                            Margin="4,0,0,0"
-                                                            VerticalAlignment="Bottom"
-                                                            ToolTip="{loc:Text Models_RunsOnGpu}"
-                                                            Visibility="{Binding RanOnGpu, Converter={StaticResource BoolToVisibility}}">
-                                                        <StackPanel Orientation="Horizontal">
-                                                            <controls:Icon Style="{StaticResource BadgeIcon}" Glyph="{StaticResource ChipIcon}" />
-                                                            <TextBlock Text="GPU" Style="{StaticResource BadgeText}" />
-                                                        </StackPanel>
-                                                    </Border>
-                                                </WrapPanel>
-                                                <TextBlock Text="{Binding Description}"
-                                                           Style="{StaticResource SecondaryText}"
-                                                           TextWrapping="Wrap"
-                                                           Margin="0,2,0,0" />
-                                                <!-- Downloading, or cancelled part-way and waiting to resume -->
-                                                <Grid Margin="0,6,0,0"
-                                                      MaxWidth="320"
-                                                      HorizontalAlignment="Left"
-                                                      Visibility="{Binding ShowProgress, Converter={StaticResource BoolToVisibility}}">
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="*" />
-                                                        <ColumnDefinition Width="Auto" />
-                                                    </Grid.ColumnDefinitions>
-                                                    <ProgressBar Minimum="0"
-                                                                 Maximum="100"
-                                                                 MinWidth="120"
-                                                                 presentation:Motion.SmoothValue="{Binding Progress, Mode=OneWay}"
-                                                                 VerticalAlignment="Center" />
-                                                    <TextBlock Grid.Column="1"
-                                                               Text="{Binding ProgressText}"
-                                                               Style="{StaticResource SecondaryText}"
-                                                               MinWidth="36"
-                                                               TextAlignment="Right"
-                                                               VerticalAlignment="Center"
-                                                               Margin="8,0,0,0" />
-                                                </Grid>
-                                                <TextBlock Text="{Binding Error}"
-                                                           Style="{StaticResource ErrorText}"
-                                                           Margin="0,4,0,0"
-                                                           Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}" />
-                                            </StackPanel>
-
-                                            <!-- English accuracy grade. -->
-                                            <Border Grid.Column="3"
-                                                    Style="{StaticResource GradeBadge}"
-                                                    ToolTip="{Binding AccuracyText}">
-                                                <TextBlock Text="{Binding AccuracyGrade}" FontWeight="Bold" TextAlignment="Center" />
-                                            </Border>
-
-                                            <!-- Four signal bars for speed. -->
-                                            <StackPanel Grid.Column="4"
-                                                        Orientation="Horizontal"
-                                                        HorizontalAlignment="Center"
-                                                        VerticalAlignment="Center"
-                                                        Background="Transparent"
-                                                        ToolTip="{Binding SpeedText}">
-                                                <Rectangle Height="7" Style="{StaticResource SpeedBar}" Tag="{Binding HasSpeedBar1}" />
-                                                <Rectangle Height="11" Style="{StaticResource SpeedBar}" Tag="{Binding HasSpeedBar2}" />
-                                                <Rectangle Height="15" Style="{StaticResource SpeedBar}" Tag="{Binding HasSpeedBar3}" />
-                                                <Rectangle Height="19" Margin="0" Style="{StaticResource SpeedBar}" Tag="{Binding HasSpeedBar4}" />
-                                            </StackPanel>
-
-                                            <TextBlock Grid.Column="5"
-                                                       Text="{Binding SizeText}"
-                                                       Foreground="{DynamicResource MutedTextBrush}"
-                                                       HorizontalAlignment="Right"
-                                                       VerticalAlignment="Center" />
-
-                                            <StackPanel Grid.Column="6"
-                                                        Orientation="Horizontal"
-                                                        VerticalAlignment="Center"
-                                                        Margin="8,0,0,0">
-                                                <!-- Downloading: a cross. -->
-                                                <Button Style="{StaticResource IconButton}"
-                                                        Content="{StaticResource CrossIcon}"
-                                                        ToolTip="{loc:Text Models_CancelDownload}"
-                                                        Command="{Binding DataContext.CancelCommand, RelativeSource={RelativeSource AncestorType={x:Type local:ModelsView}}}"
-                                                        CommandParameter="{Binding}"
-                                                        Visibility="{Binding IsDownloading, Converter={StaticResource BoolToVisibility}}" />
-
-                                                <!-- Not downloaded. -->
-                                                <Button Style="{StaticResource DownloadButton}"
-                                                        ToolTip="{Binding DownloadText}"
-                                                        Command="{Binding DataContext.DownloadCommand, RelativeSource={RelativeSource AncestorType={x:Type local:ModelsView}}}"
-                                                        CommandParameter="{Binding}"
-                                                        Visibility="{Binding CanDownload, Converter={StaticResource BoolToVisibility}}" />
-
-                                                <!-- Downloaded: a trash can. -->
-                                                <Button Style="{StaticResource DangerIconButton}"
-                                                        Content="{StaticResource TrashIcon}"
-                                                        ToolTip="{loc:Text Delete}"
-                                                        Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType={x:Type local:ModelsView}}}"
-                                                        CommandParameter="{Binding}"
-                                                        Visibility="{Binding CanDelete, Converter={StaticResource BoolToVisibility}}" />
-                                            </StackPanel>
+                                        <!-- Radio circle: an empty ring for downloaded models, a solid check circle for the active one,
+                                             and a spinner while the active one loads. -->
+                                        <Grid Width="22" Height="22" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                            <controls:Icon Glyph="{StaticResource CircleRingIcon}"
+                                                           Foreground="{DynamicResource MutedTextBrush}"
+                                                           Visibility="{Binding CanSetActive, Converter={StaticResource BoolToVisibility}}" />
+                                            <Control Style="{StaticResource Spinner}"
+                                                     Width="22"
+                                                     Height="22"
+                                                     ToolTip="{loc:Text Models_Loading}"
+                                                     Visibility="{Binding IsSwitching, Converter={StaticResource BoolToVisibility}}" />
+                                            <controls:Icon Glyph="{StaticResource CheckCircleSolidIcon}"
+                                                           Foreground="{DynamicResource AccentHoverBrush}"
+                                                           Visibility="{Binding ShowCheck, Converter={StaticResource BoolToVisibility}}" />
                                         </Grid>
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </ScrollViewer>
+
+                                        <Button Grid.Column="1"
+                                                Style="{StaticResource FavoriteButton}"
+                                                HorizontalAlignment="Left"
+                                                VerticalAlignment="Center"
+                                                ToolTip="{Binding FavoriteToolTip}"
+                                                Command="{Binding DataContext.ToggleFavoriteCommand, RelativeSource={RelativeSource AncestorType={x:Type local:ModelsView}}}"
+                                                CommandParameter="{Binding}" />
+
+                                        <StackPanel Grid.Column="2" Margin="0,0,12,0" VerticalAlignment="Center">
+                                            <WrapPanel>
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Margin="0,0,8,0" />
+                                                <!-- Hovering "Multilingual" opens a scrollable list of the languages.
+                                                     The badges sit at the bottom of the row so their text shares the name's baseline. -->
+                                                <presentation:HoverPopup IsPopupEnabled="{Binding IsMultilingual}"
+                                                                         Margin="-4,0,0,0"
+                                                                         VerticalAlignment="Bottom">
+                                                    <Border>
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <controls:Icon Style="{StaticResource BadgeIcon}" Glyph="{StaticResource GlobeIcon}" />
+                                                            <TextBlock Text="{Binding LanguagesText}" Style="{StaticResource BadgeText}" />
+                                                        </StackPanel>
+                                                        <Border.Style>
+                                                            <Style TargetType="Border" BasedOn="{StaticResource Badge}">
+                                                                <Style.Triggers>
+                                                                    <MultiDataTrigger>
+                                                                        <MultiDataTrigger.Conditions>
+                                                                            <Condition Binding="{Binding IsMultilingual}" Value="True" />
+                                                                            <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True" />
+                                                                        </MultiDataTrigger.Conditions>
+                                                                        <Setter Property="Background" Value="{DynamicResource ControlHoverBrush}" />
+                                                                    </MultiDataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Border.Style>
+                                                    </Border>
+                                                    <presentation:HoverPopup.PopupContent>
+                                                        <ScrollViewer MaxHeight="240" Width="180" VerticalScrollBarVisibility="Auto">
+                                                            <ItemsControl ItemsSource="{Binding LanguageNames}" Margin="6,2,8,2">
+                                                                <ItemsControl.ItemTemplate>
+                                                                    <DataTemplate>
+                                                                        <TextBlock Text="{Binding}" FontSize="12" Margin="0,2" />
+                                                                    </DataTemplate>
+                                                                </ItemsControl.ItemTemplate>
+                                                            </ItemsControl>
+                                                        </ScrollViewer>
+                                                    </presentation:HoverPopup.PopupContent>
+                                                </presentation:HoverPopup>
+                                                <!-- Shown once the model has loaded on the GPU here. -->
+                                                <Border Style="{StaticResource Badge}"
+                                                        Margin="4,0,0,0"
+                                                        VerticalAlignment="Bottom"
+                                                        ToolTip="{loc:Text Models_RunsOnGpu}"
+                                                        Visibility="{Binding RanOnGpu, Converter={StaticResource BoolToVisibility}}">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <controls:Icon Style="{StaticResource BadgeIcon}" Glyph="{StaticResource ChipIcon}" />
+                                                        <TextBlock Text="GPU" Style="{StaticResource BadgeText}" />
+                                                    </StackPanel>
+                                                </Border>
+                                            </WrapPanel>
+                                            <TextBlock Text="{Binding Description}"
+                                                       Style="{StaticResource SecondaryText}"
+                                                       TextWrapping="Wrap"
+                                                       Margin="0,2,0,0" />
+                                            <!-- Downloading, or cancelled part-way and waiting to resume -->
+                                            <Grid Margin="0,6,0,0"
+                                                  MaxWidth="320"
+                                                  HorizontalAlignment="Left"
+                                                  Visibility="{Binding ShowProgress, Converter={StaticResource BoolToVisibility}}">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <ProgressBar Minimum="0"
+                                                             Maximum="100"
+                                                             MinWidth="120"
+                                                             presentation:Motion.SmoothValue="{Binding Progress, Mode=OneWay}"
+                                                             VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="1"
+                                                           Text="{Binding ProgressText}"
+                                                           Style="{StaticResource SecondaryText}"
+                                                           MinWidth="36"
+                                                           TextAlignment="Right"
+                                                           VerticalAlignment="Center"
+                                                           Margin="8,0,0,0" />
+                                            </Grid>
+                                            <TextBlock Text="{Binding Error}"
+                                                       Style="{StaticResource ErrorText}"
+                                                       Margin="0,4,0,0"
+                                                       Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}" />
+                                        </StackPanel>
+
+                                        <!-- English accuracy grade. -->
+                                        <Border Grid.Column="3"
+                                                Style="{StaticResource GradeBadge}"
+                                                ToolTip="{Binding AccuracyText}">
+                                            <TextBlock Text="{Binding AccuracyGrade}" FontWeight="Bold" TextAlignment="Center" />
+                                        </Border>
+
+                                        <!-- Four signal bars for speed. -->
+                                        <StackPanel Grid.Column="4"
+                                                    Orientation="Horizontal"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center"
+                                                    Background="Transparent"
+                                                    ToolTip="{Binding SpeedText}">
+                                            <Rectangle Height="7" Style="{StaticResource SpeedBar}" Tag="{Binding HasSpeedBar1}" />
+                                            <Rectangle Height="11" Style="{StaticResource SpeedBar}" Tag="{Binding HasSpeedBar2}" />
+                                            <Rectangle Height="15" Style="{StaticResource SpeedBar}" Tag="{Binding HasSpeedBar3}" />
+                                            <Rectangle Height="19" Margin="0" Style="{StaticResource SpeedBar}" Tag="{Binding HasSpeedBar4}" />
+                                        </StackPanel>
+
+                                        <TextBlock Grid.Column="5"
+                                                   Text="{Binding SizeText}"
+                                                   Foreground="{DynamicResource MutedTextBrush}"
+                                                   HorizontalAlignment="Right"
+                                                   VerticalAlignment="Center" />
+
+                                        <StackPanel Grid.Column="6"
+                                                    Orientation="Horizontal"
+                                                    VerticalAlignment="Center"
+                                                    Margin="8,0,0,0">
+                                            <!-- Downloading: a cross. -->
+                                            <Button Style="{StaticResource IconButton}"
+                                                    Content="{StaticResource CrossIcon}"
+                                                    ToolTip="{loc:Text Models_CancelDownload}"
+                                                    Command="{Binding DataContext.CancelCommand, RelativeSource={RelativeSource AncestorType={x:Type local:ModelsView}}}"
+                                                    CommandParameter="{Binding}"
+                                                    Visibility="{Binding IsDownloading, Converter={StaticResource BoolToVisibility}}" />
+
+                                            <!-- Not downloaded. -->
+                                            <Button Style="{StaticResource DownloadButton}"
+                                                    ToolTip="{Binding DownloadText}"
+                                                    Command="{Binding DataContext.DownloadCommand, RelativeSource={RelativeSource AncestorType={x:Type local:ModelsView}}}"
+                                                    CommandParameter="{Binding}"
+                                                    Visibility="{Binding CanDownload, Converter={StaticResource BoolToVisibility}}" />
+
+                                            <!-- Downloaded: a trash can. -->
+                                            <Button Style="{StaticResource DangerIconButton}"
+                                                    Content="{StaticResource TrashIcon}"
+                                                    ToolTip="{loc:Text Delete}"
+                                                    Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType={x:Type local:ModelsView}}}"
+                                                    CommandParameter="{Binding}"
+                                                    Visibility="{Binding CanDelete, Converter={StaticResource BoolToVisibility}}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                 </Grid>
             </Grid>
         </Border>
