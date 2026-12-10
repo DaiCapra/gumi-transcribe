@@ -1,4 +1,5 @@
 using System.Windows;
+using GumiTranscribe.Controllers;
 using GumiTranscribe.Presentation.Controls;
 
 namespace GumiTranscribe.Presentation;
@@ -8,6 +9,9 @@ public interface IDialogs
 {
     /// <summary>Returns true when the user chose <paramref name="confirm"/>, false when they cancelled.</summary>
     bool Confirm(string message, string confirm);
+
+    /// <summary>Asks for a WAV file. Returns its path, or null when the user cancelled.</summary>
+    string? PickSoundFile();
 }
 
 public sealed class Dialogs : IDialogs
@@ -27,5 +31,16 @@ public sealed class Dialogs : IDialogs
         }
 
         return dialog.ShowDialog() == true;
+    }
+
+    public string? PickSoundFile()
+    {
+        var dialog = new Microsoft.Win32.OpenFileDialog
+        {
+            Filter = $"{Strings.Sounds_FileType}|*.wav",
+            Title = Strings.Sounds_ChooseTitle,
+        };
+
+        return dialog.ShowDialog(Application.Current?.MainWindow) == true ? dialog.FileName : null;
     }
 }

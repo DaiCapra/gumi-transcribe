@@ -9,10 +9,12 @@ namespace GumiTranscribe.Presentation.Settings;
 public sealed partial class SettingsViewModel : LoadableViewModel
 {
     private readonly ISettingsController _controller;
+    private readonly IDialogs _dialogs;
 
-    public SettingsViewModel(ISettingsController controller)
+    public SettingsViewModel(ISettingsController controller, IDialogs dialogs)
     {
         _controller = controller;
+        _dialogs = dialogs;
 
         _controller.LanguagesChanged += OnLanguagesChanged;
         LanguagePicker.Picked += OnLanguagePicked;
@@ -83,10 +85,6 @@ public sealed partial class SettingsViewModel : LoadableViewModel
     [ObservableProperty]
     public partial LanguageOption? DisplayLanguage { get; set; }
 
-    /// <summary>True while asking whether to reset every setting.</summary>
-    [ObservableProperty]
-    public partial bool IsConfirmingReset { get; private set; }
-
     protected override async Task LoadContentAsync()
     {
         var state = await _controller.GetSettingsAsync();
@@ -148,16 +146,15 @@ public sealed partial class SettingsViewModel : LoadableViewModel
     [RelayCommand]
     private Task OpenDataFolder() => _controller.OpenDataFolderAsync();
 
-    [RelayCommand]
-    private void AskReset() => IsConfirmingReset = true;
-
-    [RelayCommand]
-    private void CancelReset() => IsConfirmingReset = false;
-
+    /// <summary>Asks first, then puts every setting back to its default.</summary>
     [RelayCommand]
     private async Task Reset()
     {
-        IsConfirmingReset = false;
+        if (!_dialogs.Confirm(Strings.Settings_Reset_Confirm, Strings.Settings_Reset_Yes))
+        {
+            return;
+        }
+
         await _controller.ResetAsync();
         await RefreshAsync();
     }

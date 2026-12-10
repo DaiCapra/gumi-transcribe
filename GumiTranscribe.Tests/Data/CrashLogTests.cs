@@ -42,6 +42,29 @@ public class CrashLogTests : IDisposable
     }
 
     [Fact]
+    public void Keeps_Previous_Run()
+    {
+        _log.Write("Old", new Exception("one"));
+        new CrashLog(_paths).Write("New", new Exception("two"));
+
+        Assert.Contains("one", File.ReadAllText(CrashLog.PreviousFile(_paths, 1)));
+        Assert.DoesNotContain("one", File.ReadAllText(_paths.CrashLogFile));
+    }
+
+    [Fact]
+    public void Keeps_Five_Files()
+    {
+        for (var run = 0; run < 7; run++)
+        {
+            new CrashLog(_paths).Write("Run", new Exception($"run {run}"));
+        }
+
+        var files = Directory.GetFiles(Path.GetDirectoryName(_paths.CrashLogFile)!);
+        Assert.Equal(CrashLog.FilesKept, files.Length);
+        Assert.Contains("run 2", File.ReadAllText(CrashLog.PreviousFile(_paths, 4)));
+    }
+
+    [Fact]
     public void Never_Throws()
     {
         // A file where the logs folder should be makes the write impossible.

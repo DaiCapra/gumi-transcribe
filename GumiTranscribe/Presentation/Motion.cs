@@ -81,7 +81,7 @@ public static partial class Motion
     {
         if (animate && IsOn)
         {
-            target.BeginAnimation(property, new DoubleAnimation(to, duration) { EasingFunction = easing });
+            Start(target, property, new DoubleAnimation(to, duration) { EasingFunction = easing });
         }
         else
         {
@@ -117,7 +117,7 @@ public static partial class Motion
     {
         if (sender is UIElement target && (bool)e.NewValue && IsOn)
         {
-            target.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, EnterDuration) { EasingFunction = EaseOut });
+            Start(target, UIElement.OpacityProperty, new DoubleAnimation(0, 1, EnterDuration) { EasingFunction = EaseOut });
         }
     }
 
@@ -171,8 +171,8 @@ public static partial class Motion
         }
 
         // Drops into place from a little above.
-        target.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, SlideDuration) { EasingFunction = EaseOut });
-        TranslateOf(target).BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(-SlideDistance, 0, SlideDuration) { EasingFunction = EaseOut });
+        Start(target, UIElement.OpacityProperty, new DoubleAnimation(0, 1, SlideDuration) { EasingFunction = EaseOut });
+        Start(TranslateOf(target), TranslateTransform.YProperty, new DoubleAnimation(-SlideDistance, 0, SlideDuration) { EasingFunction = EaseOut });
     }
 
     /// <summary>
@@ -280,9 +280,9 @@ public static partial class Motion
             return;
         }
 
-        target.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, EnterDuration) { EasingFunction = EaseOut });
-        scale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(PopScale, 1, EnterDuration) { EasingFunction = EaseOut });
-        scale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(PopScale, 1, EnterDuration) { EasingFunction = EaseOut });
+        Start(target, UIElement.OpacityProperty, new DoubleAnimation(0, 1, EnterDuration) { EasingFunction = EaseOut });
+        Start(scale, ScaleTransform.ScaleXProperty, new DoubleAnimation(PopScale, 1, EnterDuration) { EasingFunction = EaseOut });
+        Start(scale, ScaleTransform.ScaleYProperty, new DoubleAnimation(PopScale, 1, EnterDuration) { EasingFunction = EaseOut });
     }
 
     /// <summary>
@@ -312,9 +312,9 @@ public static partial class Motion
             }
         };
 
-        target.BeginAnimation(UIElement.OpacityProperty, fade);
-        scale.BeginAnimation(ScaleTransform.ScaleXProperty, shrink);
-        scale.BeginAnimation(ScaleTransform.ScaleYProperty, shrink);
+        Start(target, UIElement.OpacityProperty, fade);
+        Start(scale, ScaleTransform.ScaleXProperty, shrink);
+        Start(scale, ScaleTransform.ScaleYProperty, shrink.Clone());
     }
 
     /// <summary>Counts each pop in or out, so a pop out that was overtaken can tell.</summary>
@@ -354,6 +354,34 @@ public static partial class Motion
         }
 
         return move;
+    }
+
+    /// <summary>The animation last started on each property, so one that was replaced can tell.</summary>
+    private static readonly ConditionalWeakTable<IAnimatable, Dictionary<DependencyProperty, AnimationTimeline>> _latest = [];
+
+    /// <summary>
+    /// Starts <paramref name="animation"/> on <paramref name="property"/>. When it ends, the property keeps its end
+    /// value without it: WPF draws text under an animation, even one held at its end, softer and blurrier, so a
+    /// held fade or scale would blur the text for good.
+    /// </summary>
+    internal static void Start(IAnimatable target, DependencyProperty property, AnimationTimeline animation)
+    {
+        var latest = _latest.GetOrCreateValue(target);
+        latest[property] = animation;
+
+        animation.Completed += (_, _) =>
+        {
+            if (latest.TryGetValue(property, out var current) && current == animation)
+            {
+                var element = (DependencyObject)target;
+                var end = element.GetValue(property);
+                latest.Remove(property);
+                target.BeginAnimation(property, null);
+                element.SetValue(property, end);
+            }
+        };
+
+        target.BeginAnimation(property, animation);
     }
 
     private static T Freeze<T>(T freezable) where T : Freezable

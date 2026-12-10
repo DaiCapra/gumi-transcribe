@@ -65,4 +65,27 @@ public class ModelPreloaderTests
 
         Assert.Empty(_settings.Saved.GpuModelIds);
     }
+
+    [Fact]
+    public async Task Clip_Load_Shows_Loading()
+    {
+        var seen = new List<string?>();
+        _preloader.LoadingChanged += () => seen.Add(_preloader.LoadingModelId);
+
+        await _preloader.EnsureLoadedAsync(_tiny, "tiny.bin", Accelerator.Gpu, default);
+
+        Assert.Equal(["tiny", null], seen);
+    }
+
+    [Fact]
+    public async Task Loaded_Model_Shows_Nothing()
+    {
+        _transcriber.LoadedModelPath.Returns("tiny.bin");
+        var changes = 0;
+        _preloader.LoadingChanged += () => changes++;
+
+        await _preloader.EnsureLoadedAsync(_tiny, "tiny.bin", Accelerator.Gpu, default);
+
+        Assert.Equal(0, changes);
+    }
 }

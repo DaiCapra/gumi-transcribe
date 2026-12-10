@@ -6,6 +6,7 @@
         xmlns:presentation="clr-namespace:GumiTranscribe.Presentation"
         xmlns:controls="clr-namespace:GumiTranscribe.Presentation.Controls"
         Title="{loc:Text Overlay_Title}"
+        UseLayoutRounding="True"
         Width="480" Height="220"
         WindowStyle="None"
         ResizeMode="NoResize"
@@ -21,6 +22,24 @@
         the content sits at its bottom edge. Its empty, fully transparent part lets clicks through.
     -->
     <StackPanel x:Name="Body" VerticalAlignment="Bottom" HorizontalAlignment="Center">
+        <!-- Recording while the model is still loading. -->
+        <Border Background="{StaticResource WindowBrush}"
+                BorderBrush="{StaticResource BorderBrush}"
+                BorderThickness="1"
+                CornerRadius="14"
+                Padding="14,8"
+                HorizontalAlignment="Center"
+                Margin="0,0,0,8"
+                presentation:Motion.FadeIn="True"
+                Visibility="{Binding ShowsLoadingNote, Converter={StaticResource BoolToVisibility}}">
+            <StackPanel Orientation="Horizontal">
+                <Control Style="{StaticResource Spinner}" Width="14" Height="14" Margin="0,0,8,0" />
+                <TextBlock Text="{loc:Text Overlay_LoadingModel}"
+                           Foreground="{StaticResource TextBrush}"
+                           VerticalAlignment="Center" />
+            </StackPanel>
+        </Border>
+
         <!-- The text so far, when transcribing while speaking. -->
         <Border x:Name="PartialBox"
                 Background="{StaticResource WindowBrush}"
@@ -119,7 +138,7 @@
                       Visibility="{Binding IsTranscribing, Converter={StaticResource BoolToVisibility}}">
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                         <Control Style="{StaticResource Spinner}" Width="16" Height="16" Margin="0,0,10,0" />
-                        <TextBlock Text="{loc:Text Status_Transcribing}"
+                        <TextBlock Text="{Binding TranscribingText}"
                                    Foreground="{StaticResource TextBrush}"
                                    VerticalAlignment="Center" />
                     </StackPanel>

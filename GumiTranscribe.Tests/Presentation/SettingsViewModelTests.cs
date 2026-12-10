@@ -1,5 +1,6 @@
 using NSubstitute;
 using GumiTranscribe.Controllers;
+using GumiTranscribe.Presentation;
 using GumiTranscribe.Presentation.Settings;
 
 namespace GumiTranscribe.Tests.Presentation;
@@ -16,6 +17,7 @@ public class SettingsViewModelTests
         [new(null, "Windows default"), new("en-US", "English (United States)")];
 
     private readonly ISettingsController _controller = Substitute.For<ISettingsController>();
+    private readonly IDialogs _dialogs = Substitute.For<IDialogs>();
     private readonly SettingsViewModel _viewModel;
 
     public SettingsViewModelTests()
@@ -23,7 +25,7 @@ public class SettingsViewModelTests
         _controller.GetSettingsAsync().Returns(
             new SettingsState("de", _languages, "C:\\data", UseGpu: true, Microphone: "usb", Microphones: _microphones,
                 DisplayLanguage: "en-US", DisplayLanguages: _displayLanguages));
-        _viewModel = new SettingsViewModel(_controller);
+        _viewModel = new SettingsViewModel(_controller, _dialogs);
         _viewModel.LoadAsync().GetAwaiter().GetResult();
     }
 
@@ -211,22 +213,20 @@ public class SettingsViewModelTests
     }
 
     [Fact]
-    public async Task Asks_Before_Reset()
+    public async Task Resets_When_Confirmed()
     {
-        _viewModel.AskResetCommand.Execute(null);
-
-        Assert.True(_viewModel.IsConfirmingReset);
-        await _controller.DidNotReceive().ResetAsync();
-    }
-
-    [Fact]
-    public async Task Resets_Settings()
-    {
-        _viewModel.AskResetCommand.Execute(null);
+        _dialogs.Confirm(Arg.Any<string>(), Arg.Any<string>()).Returns(true);
 
         await _viewModel.ResetCommand.ExecuteAsync(null);
 
-        Assert.False(_viewModel.IsConfirmingReset);
         await _controller.Received(1).ResetAsync();
+    }
+
+    [Fact]
+    public async Task Keeps_Settings_When_Cancelled()
+    {
+        await _viewModel.ResetCommand.ExecuteAsync(null);
+
+        await _controller.DidNotReceive().ResetAsync();
     }
 }

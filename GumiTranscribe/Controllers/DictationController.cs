@@ -117,6 +117,7 @@ public sealed class DictationController : IDictationController, IDisposable
     {
         _hook.Pressed += OnHookPressed;
         _hook.Released += OnHookReleased;
+        _hook.EscapePressed += Cancel;
         _hook.SetCombo(_settings.Load().HotKey);
 
         try
@@ -439,7 +440,7 @@ public sealed class DictationController : IDictationController, IDisposable
     /// <summary>Transcribes a piece of a clip with its model.</summary>
     private async Task<string> TranscribePieceAsync(Recording recording, float[] piece)
     {
-        await _transcriber.LoadAsync(_store.GetPath(recording.Model), CurrentAccelerator(), recording.Cancelled);
+        await _preloader.EnsureLoadedAsync(recording.Model, _store.GetPath(recording.Model), CurrentAccelerator(), recording.Cancelled);
 
         return await _transcriber.TranscribeAsync(piece, recording.Language, recording.Cancelled);
     }
@@ -447,7 +448,7 @@ public sealed class DictationController : IDictationController, IDisposable
     /// <summary>Transcribes the unfinished piece of a clip for the overlay, letting its pieces use the model first.</summary>
     private async Task<string> PreviewPieceAsync(Recording recording, float[] piece, CancellationToken stop)
     {
-        await _transcriber.LoadAsync(_store.GetPath(recording.Model), CurrentAccelerator(), stop);
+        await _preloader.EnsureLoadedAsync(recording.Model, _store.GetPath(recording.Model), CurrentAccelerator(), stop);
 
         return await _transcriber.TranscribeInBackgroundAsync(piece, recording.Language, stop);
     }
@@ -521,6 +522,9 @@ public sealed class DictationController : IDictationController, IDisposable
     private void SetState(DictationState state)
     {
         _state = state;
+
+        // Esc cancels a clip, and is left alone for other apps the rest of the time.
+        _hook.CatchEscape(state.Status != DictationStatus.Idle);
         StateChanged?.Invoke(state);
     }
 

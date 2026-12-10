@@ -55,6 +55,7 @@ public partial class App : Application
 
             // After the window, on the UI thread: the keyboard hook needs this thread's message loop.
             _services.GetRequiredService<IDictationController>().Start();
+            _services.GetRequiredService<ISoundsController>().Start();
 
             // In the background, off the UI thread, so the network never slows startup; the window shows an
             // update button if a new version is found.
@@ -72,6 +73,9 @@ public partial class App : Application
             Shutdown(1);
         }
     }
+
+    /// <summary>Shows the main window in front, for when the app is started again while it runs.</summary>
+    public void BringToFront() => _services?.GetService<MainWindow>()?.BringToFront();
 
     protected override void OnExit(ExitEventArgs e)
     {

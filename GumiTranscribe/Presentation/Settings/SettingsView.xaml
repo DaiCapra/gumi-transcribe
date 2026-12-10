@@ -13,7 +13,9 @@
     <ContentControl Style="{StaticResource LoadingContent}">
         <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
             <StackPanel MaxWidth="520" HorizontalAlignment="Left">
-                <TextBlock Text="{loc:Text Tab_Settings}" Style="{StaticResource PageTitle}" />
+                <ContentControl Content="{loc:Text Tab_Settings}"
+                                Style="{StaticResource PageTitle}"
+                                presentation:ControlIcon.Data="{StaticResource SlidersIcon}" />
 
                 <hotkey:HotKeyView x:Name="HotKeyPanel" />
 
@@ -36,6 +38,8 @@
                           SelectedItem="{Binding Microphone}"
                           DropDownOpened="OnMicrophonesOpened"
                           ToolTip="{loc:Text Settings_Microphone_ToolTip}" />
+
+                <local:SoundsView x:Name="SoundsPanel" Margin="0,24,0,0" />
 
                 <CheckBox IsChecked="{Binding UseGpu}"
                           ToolTip="{loc:Text Settings_UseGpu_ToolTip}"
@@ -120,27 +124,8 @@
                 <Button Content="{loc:Text Settings_Reset}"
                         HorizontalAlignment="Left"
                         Margin="0,32,0,0"
-                        Command="{Binding AskResetCommand}"
-                        ToolTip="{loc:Text Settings_Reset_ToolTip}">
-                    <Button.Style>
-                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding IsConfirmingReset}" Value="True">
-                                    <Setter Property="Visibility" Value="Collapsed" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Button.Style>
-                </Button>
-
-                <StackPanel Margin="0,32,0,0"
-                            Visibility="{Binding IsConfirmingReset, Converter={StaticResource BoolToVisibility}}">
-                    <TextBlock Text="{loc:Text Settings_Reset_Confirm}" TextWrapping="Wrap" Margin="0,0,0,8" />
-                    <StackPanel Orientation="Horizontal">
-                        <Button Content="{loc:Text Settings_Reset_Yes}" Command="{Binding ResetCommand}" />
-                        <Button Content="{loc:Text Cancel}" Margin="8,0,0,0" Command="{Binding CancelResetCommand}" />
-                    </StackPanel>
-                </StackPanel>
+                        Command="{Binding ResetCommand}"
+                        ToolTip="{loc:Text Settings_Reset_ToolTip}" />
             </StackPanel>
         </ScrollViewer>
     </ContentControl>

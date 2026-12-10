@@ -70,6 +70,9 @@
   <data name="Status_Transcribing" xml:space="preserve">
     <value>Transcribiendo…</value>
   </data>
+  <data name="Overlay_LoadingModel" xml:space="preserve">
+    <value>Cargando modelo…</value>
+  </data>
   <data name="Dictation_NoModel" xml:space="preserve">
     <value>Descarga un modelo primero.</value>
   </data>
@@ -97,14 +100,17 @@
   <data name="History_Save_ToolTip" xml:space="preserve">
     <value>Guarda tus transcripciones en la carpeta de datos, solo en este equipo.</value>
   </data>
-  <data name="History_KeepLast" xml:space="preserve">
-    <value>Conservar las últimas</value>
+  <data name="History_Keep" xml:space="preserve">
+    <value>Conservar</value>
+  </data>
+  <data name="History_KeepLastN" xml:space="preserve">
+    <value>Últimas {0} transcripciones</value>
+  </data>
+  <data name="History_KeepAll" xml:space="preserve">
+    <value>Todas las transcripciones</value>
   </data>
   <data name="History_Limit_ToolTip" xml:space="preserve">
-    <value>0 conserva todas las transcripciones. Las más antiguas que superen el límite se eliminan al guardar la siguiente.</value>
-  </data>
-  <data name="History_LimitUnit" xml:space="preserve">
-    <value>transcripciones</value>
+    <value>Las transcripciones antiguas se eliminan al guardar las nuevas.</value>
   </data>
   <data name="History_NoMatches" xml:space="preserve">
     <value>Ninguna transcripción coincide con tu búsqueda.</value>
@@ -323,13 +329,13 @@
     <value>Abrir carpeta</value>
   </data>
   <data name="Settings_Reset" xml:space="preserve">
-    <value>Restablecer valores predeterminados</value>
+    <value>Restablecer todos los ajustes</value>
   </data>
   <data name="Settings_Reset_ToolTip" xml:space="preserve">
-    <value>Devuelve cada ajuste a su valor predeterminado. Tus modelos y tu historial se conservan.</value>
+    <value>Deja todos los ajustes como estaban al principio. Tus modelos y tu historial se quedan.</value>
   </data>
   <data name="Settings_Reset_Confirm" xml:space="preserve">
-    <value>¿Restablecer todos los ajustes a sus valores predeterminados? Tus modelos y tu historial se conservan.</value>
+    <value>¿Restablecer todos los ajustes? Tus modelos y tu historial se quedan.</value>
   </data>
   <data name="Settings_Reset_Yes" xml:space="preserve">
     <value>Restablecer</value>
@@ -383,5 +389,41 @@
     <value>Gumi Transcribe no se pudo iniciar: {0}
 
 Detalles: {1}</value>
+  </data>
+  <data name="Sounds_Enabled" xml:space="preserve">
+    <value>Reproducir sonidos</value>
+  </data>
+  <data name="Sounds_Enabled_ToolTip" xml:space="preserve">
+    <value>Un sonido corto te avisa cuando la app empieza y deja de escuchar.</value>
+  </data>
+  <data name="Sounds_Start" xml:space="preserve">
+    <value>Sonido de inicio</value>
+  </data>
+  <data name="Sounds_Stop" xml:space="preserve">
+    <value>Sonido de fin</value>
+  </data>
+  <data name="Sounds_Default" xml:space="preserve">
+    <value>Sonido predeterminado</value>
+  </data>
+  <data name="Sounds_Play" xml:space="preserve">
+    <value>Reproducir</value>
+  </data>
+  <data name="Sounds_Choose" xml:space="preserve">
+    <value>Elegir</value>
+  </data>
+  <data name="Sounds_ChooseTitle" xml:space="preserve">
+    <value>Elige un archivo de sonido</value>
+  </data>
+  <data name="Sounds_UseDefault" xml:space="preserve">
+    <value>Usar predeterminado</value>
+  </data>
+  <data name="Sounds_Invalid" xml:space="preserve">
+    <value>Este archivo no se puede reproducir. Elige un archivo WAV.</value>
+  </data>
+  <data name="Sounds_FileType" xml:space="preserve">
+    <value>Archivos WAV</value>
+  </data>
+  <data name="Sounds_Volume" xml:space="preserve">
+    <value>Volumen</value>
   </data>
 </root>

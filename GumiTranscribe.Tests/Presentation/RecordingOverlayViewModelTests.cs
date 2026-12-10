@@ -41,6 +41,36 @@ public class RecordingOverlayViewModelTests
     }
 
     [Fact]
+    public void Says_Model_Is_Loading()
+    {
+        _dictation.LoadingModelId.Returns("tiny");
+        _dictation.LoadingChanged += Raise.Event<Action>();
+
+        Assert.Equal(Strings.Overlay_LoadingModel, _viewModel.TranscribingText);
+    }
+
+    [Fact]
+    public void Notes_Loading_While_Recording()
+    {
+        SetStatus(DictationStatus.Recording);
+        _dictation.LoadingModelId.Returns("tiny");
+        _dictation.LoadingChanged += Raise.Event<Action>();
+
+        Assert.True(_viewModel.ShowsLoadingNote);
+    }
+
+    [Fact]
+    public void Says_Transcribing_Once_Loaded()
+    {
+        _dictation.LoadingModelId.Returns("tiny");
+        _dictation.LoadingChanged += Raise.Event<Action>();
+        _dictation.LoadingModelId.Returns((string?)null);
+        _dictation.LoadingChanged += Raise.Event<Action>();
+
+        Assert.Equal(Strings.Status_Transcribing, _viewModel.TranscribingText);
+    }
+
+    [Fact]
     public void Shows_Check_When_Done()
     {
         SetStatus(DictationStatus.Transcribing);

@@ -24,6 +24,10 @@ public sealed class KeyboardHook : IKeyboardHook, IDisposable
     private HotKey _combo = HotKey.Default;
     private bool _paused;
     private bool _held;
+    private bool _catchEscape;
+
+    // Esc went down while caught, so its release is kept from other apps too.
+    private bool _escapeHeld;
 
     public KeyboardHook()
     {
@@ -34,6 +38,8 @@ public sealed class KeyboardHook : IKeyboardHook, IDisposable
     public event Action? Pressed;
 
     public event Action? Released;
+
+    public event Action? EscapePressed;
 
     public void Install()
     {
@@ -52,6 +58,14 @@ public sealed class KeyboardHook : IKeyboardHook, IDisposable
     }
 
     public void SetCombo(HotKey combo) => LetGo(() => _combo = combo);
+
+    public void CatchEscape(bool on)
+    {
+        lock (_lock)
+        {
+            _catchEscape = on;
+        }
+    }
 
     public void Pause() => LetGo(() => _paused = true);
 
@@ -107,16 +121,26 @@ public sealed class KeyboardHook : IKeyboardHook, IDisposable
         var swallow = false;
         var mask = false;
 
+        var down = message is WmKeyDown or WmSysKeyDown;
+        var up = message is WmKeyUp or WmSysKeyUp;
+
         lock (_lock)
         {
             // Injected keys include our own mask key and, later, the paste we send.
-            if (_paused || (key.Flags & LlkhfInjected) != 0 || key.VkCode != _combo.VirtualKey)
+            if (_paused || (key.Flags & LlkhfInjected) != 0)
             {
                 return false;
             }
 
-            var down = message is WmKeyDown or WmSysKeyDown;
-            var up = message is WmKeyUp or WmSysKeyUp;
+            if (key.VkCode == VkEscape && key.VkCode != _combo.VirtualKey)
+            {
+                return HandleEscape(down, up);
+            }
+
+            if (key.VkCode != _combo.VirtualKey)
+            {
+                return false;
+            }
 
             if (down && _held)
             {
@@ -149,6 +173,31 @@ public sealed class KeyboardHook : IKeyboardHook, IDisposable
         Raise(raise);
 
         return swallow;
+    }
+
+    /// <summary>Called under the lock. True to keep the key from other apps.</summary>
+    private bool HandleEscape(bool down, bool up)
+    {
+        if (down && _catchEscape)
+        {
+            // Raised once per press, not for each auto-repeat.
+            if (!_escapeHeld)
+            {
+                _escapeHeld = true;
+                Raise(EscapePressed);
+            }
+
+            return true;
+        }
+
+        if (up && _escapeHeld)
+        {
+            _escapeHeld = false;
+
+            return true;
+        }
+
+        return false;
     }
 
     private void Raise(Action? handler)

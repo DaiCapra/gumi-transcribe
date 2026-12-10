@@ -27,6 +27,7 @@ public partial class MainWindow : Window
         ActiveModelViewModel activeModel,
         HotKeyViewModel hotKey,
         SettingsViewModel settings,
+        SoundsViewModel sounds,
         LogViewModel log,
         UpdateViewModel update,
         ISettingsController settingsController,
@@ -36,7 +37,7 @@ public partial class MainWindow : Window
 
         _settings = settingsController;
         Motion.IsEnabled = () => _settings.Animations;
-        _tray = new TrayIcon(RestoreFromTray, Close);
+        _tray = new TrayIcon(BringToFront, Close);
         Closed += (_, _) => _tray.Dispose();
 
         HistoryPanel.DataContext = history;
@@ -46,6 +47,7 @@ public partial class MainWindow : Window
         Loaded += async (_, _) => await activeModel.LoadAsync();
         SettingsPanel.HotKeyPanel.DataContext = hotKey;
         SettingsPanel.DataContext = settings;
+        SettingsPanel.SoundsPanel.DataContext = sounds;
         LogPanel.DataContext = log;
         AboutPanel.ShowModels(modelsController.GetCredits());
         AboutPanel.ShowVersion(update.CurrentVersion);
@@ -126,7 +128,8 @@ public partial class MainWindow : Window
         }
     }
 
-    private void RestoreFromTray()
+    /// <summary>Shows the window in front, from the tray, the taskbar or behind other windows.</summary>
+    public void BringToFront()
     {
         Show();
         WindowState = _stateBeforeMinimize;

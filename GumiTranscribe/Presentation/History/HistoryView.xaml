@@ -16,7 +16,9 @@
         </Grid.RowDefinitions>
 
         <StackPanel>
-            <TextBlock Text="{loc:Text Tab_History}" Style="{StaticResource PageTitle}" />
+            <ContentControl Content="{loc:Text Tab_History}"
+                            Style="{StaticResource PageTitle}"
+                            presentation:ControlIcon.Data="{StaticResource ClockIcon}" />
 
             <!-- Search -->
             <TextBox MinWidth="400"
@@ -91,18 +93,16 @@
                         <TextBlock Text="{loc:Text History_Save}" />
                     </CheckBox>
 
-                    <TextBlock Text="{loc:Text History_KeepLast}"
+                    <TextBlock Text="{loc:Text History_Keep}"
                                Margin="24,0,8,0"
                                VerticalAlignment="Center" />
-                    <TextBox Text="{Binding HistoryLimit}"
-                             Width="64"
-                             Padding="4,4"
-                             TextAlignment="Center"
-                             VerticalAlignment="Center"
-                             ToolTip="{loc:Text History_Limit_ToolTip}" />
-                    <TextBlock Text="{loc:Text History_LimitUnit}"
-                               Margin="8,0,0,0"
-                               VerticalAlignment="Center" />
+                    <ComboBox ItemsSource="{Binding LimitOptions}"
+                              DisplayMemberPath="Name"
+                              SelectedValuePath="Value"
+                              SelectedValue="{Binding HistoryLimit}"
+                              MinWidth="180"
+                              VerticalAlignment="Center"
+                              ToolTip="{loc:Text History_Limit_ToolTip}" />
                 </StackPanel>
 
                 <Button Grid.Column="2"

@@ -37,4 +37,16 @@ public class JsonFileTests : IDisposable
 
         Assert.False(File.Exists(File1 + ".tmp"));
     }
+
+    [Fact]
+    public void Waits_For_Locked_File()
+    {
+        JsonFile.Write(File1, new List<string> { "a" });
+        var file = File.Open(File1, FileMode.Open, FileAccess.Read, FileShare.None);
+        _ = Task.Delay(100).ContinueWith(_ => file.Dispose());
+
+        JsonFile.Write(File1, new List<string> { "b" });
+
+        Assert.Equal(["b"], JsonFile.Read<List<string>>(File1));
+    }
 }

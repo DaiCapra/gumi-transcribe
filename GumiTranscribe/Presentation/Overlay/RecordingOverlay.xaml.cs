@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Data;
 using System.Windows.Interop;
@@ -136,22 +137,48 @@ public partial class RecordingOverlay : Window
             var brush = isNew || (accented && !added) ? _arriving ?? color
                 : accented ? (isFinished ? settlingText : settlingMuted)
                 : color;
-            var word = i == 0 ? words[i] : i == start ? Ellipsis + words[i] : " " + words[i];
+            var before = i == 0 ? "" : i == start ? Ellipsis : " ";
 
-            // Words that look alike share a run, so a long text stays a handful of runs.
-            if (last?.Foreground == brush)
+            // The newest words are also a little bolder, while they are in the accent.
+            var weight = brush == _arriving ? FontWeights.SemiBold : FontWeights.Normal;
+
+            if (isNew && _arriving is not null)
             {
-                last.Text += word;
+                // Its own element, so it can pop from a little bigger without moving the text around it.
+                var popping = new TextBlock { Text = words[i], Foreground = brush, FontWeight = weight };
+                Motion.PopDown(popping);
+
+                AddText(ref last, before, brush, weight);
+                PartialLines.Inlines.Add(new InlineUIContainer(popping) { BaselineAlignment = BaselineAlignment.Baseline });
+                last = null;
             }
             else
             {
-                last = new Run(word) { Foreground = brush };
-                PartialLines.Inlines.Add(last);
+                AddText(ref last, before + words[i], brush, weight);
             }
         }
 
         _shownWords = words;
         _accentFrom = added ? match.Count : Math.Min(accentFrom, words.Length);
+    }
+
+    /// <summary>Adds text to the last run when it looks the same, so a long text stays a handful of runs.</summary>
+    private void AddText(ref Run? last, string text, Brush brush, FontWeight weight)
+    {
+        if (text.Length == 0)
+        {
+            return;
+        }
+
+        if (last?.Foreground == brush && last.FontWeight == weight)
+        {
+            last.Text += text;
+        }
+        else
+        {
+            last = new Run(text) { Foreground = brush, FontWeight = weight };
+            PartialLines.Inlines.Add(last);
+        }
     }
 
     private static string[] Words(string text) => text.Split(' ', StringSplitOptions.RemoveEmptyEntries);

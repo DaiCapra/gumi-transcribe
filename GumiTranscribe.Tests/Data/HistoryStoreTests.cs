@@ -145,6 +145,21 @@ public class HistoryStoreTests : IDisposable
         Assert.True(File.Exists(_paths.HistoryFile + ".unreadable"));
     }
 
+    [Fact]
+    public void Locked_File_Keeps_History()
+    {
+        _store.Add(Entry("a"), 0);
+        _store.Flush();
+        using var store = new HistoryStore(_paths, _log);
+
+        using (File.Open(_paths.HistoryFile, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            Assert.Throws<IOException>(() => store.Add(Entry("b"), 0));
+        }
+
+        Assert.Single(Reloaded());
+    }
+
     private IReadOnlyList<HistoryEntry> Reloaded()
     {
         using var store = new HistoryStore(_paths, _log);

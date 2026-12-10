@@ -145,4 +145,29 @@ public class SettingsStoreTests : IDisposable
 
         Assert.Null(_store.Load().ActiveModelId);
     }
+
+    [Fact]
+    public void Keeps_Corrupt_File_Aside()
+    {
+        Directory.CreateDirectory(_paths.Root);
+        File.WriteAllText(_paths.SettingsFile, "{ not json");
+
+        _store.Load();
+
+        Assert.Equal("{ not json", File.ReadAllText(_paths.SettingsFile + ".unreadable"));
+    }
+
+    [Fact]
+    public void Locked_File_Not_Overwritten()
+    {
+        _store.Save(new AppSettings { ActiveModelId = "tiny" });
+        var store = new SettingsStore(_paths);
+
+        using (File.Open(_paths.SettingsFile, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            Assert.Throws<IOException>(() => store.Update(current => current with { Language = "de" }));
+        }
+
+        Assert.Equal("tiny", store.Load().ActiveModelId);
+    }
 }

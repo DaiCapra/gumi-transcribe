@@ -29,7 +29,15 @@ public sealed partial class HistoryViewModel : LoadableViewModel
         _dictation.StateChanged += state => OnUiThread(() => Show(state));
         _dictation.Transcribed += transcript => OnUiThread(() => Show(transcript));
         _history.Changed += () => OnUiThread(() => _ = RefreshHistoryAsync());
-        Translator.Instance.LanguageChanged += (_, _) => ShowText();
+        Translator.Instance.LanguageChanged += (_, _) =>
+        {
+            ShowText();
+            ShowSaved(() =>
+            {
+                LimitOptions = LimitChoices(HistoryLimit);
+                OnPropertyChanged(nameof(HistoryLimit));
+            });
+        };
     }
 
     [ObservableProperty]
@@ -58,6 +66,10 @@ public sealed partial class HistoryViewModel : LoadableViewModel
     /// <summary>How many transcripts to keep; 0 keeps them all. Saved as soon as it changes.</summary>
     [ObservableProperty]
     public partial int HistoryLimit { get; set; }
+
+    /// <summary>The sizes to pick from, plus the saved one if it is not among them.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<HistoryLimitOption> LimitOptions { get; private set; } = LimitChoices(0);
 
     /// <summary>The saved transcripts that match the search, newest first.</summary>
     [ObservableProperty]
@@ -107,6 +119,11 @@ public sealed partial class HistoryViewModel : LoadableViewModel
         ShowSaved(() =>
         {
             SaveHistory = state.Enabled;
+            if (LimitOptions.All(option => option.Value != state.Limit))
+            {
+                LimitOptions = LimitChoices(state.Limit);
+            }
+
             HistoryLimit = state.Limit;
         });
 
@@ -165,6 +182,17 @@ public sealed partial class HistoryViewModel : LoadableViewModel
             transcript.UsedGpu ? "GPU" : "CPU",
             string.Format(Strings.History_TranscribedIn, transcript.ProcessingTime.TotalSeconds));
     }
+
+    private static readonly int[] Limits = [100, 500, 1000, 10000];
+
+    private static IReadOnlyList<HistoryLimitOption> LimitChoices(int saved) =>
+        Limits.Append(saved)
+            .Where(limit => limit > 0)
+            .Distinct()
+            .Order()
+            .Select(limit => new HistoryLimitOption(limit, string.Format(Strings.History_KeepLastN, limit.ToString("N0"))))
+            .Append(new HistoryLimitOption(0, Strings.History_KeepAll))
+            .ToList();
 
     private static string Details(params string[] parts) => string.Join(" · ", parts);
 }

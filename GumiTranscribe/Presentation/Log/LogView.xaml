@@ -16,7 +16,10 @@
             </Grid.RowDefinitions>
 
             <Grid Margin="0,0,0,12">
-                <TextBlock Text="{loc:Text Tab_Log}" Style="{StaticResource PageTitle}" Margin="0" />
+                <ContentControl Content="{loc:Text Tab_Log}"
+                                Style="{StaticResource PageTitle}"
+                                presentation:ControlIcon.Data="{StaticResource ListIcon}"
+                                Margin="0" />
 
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom">
                     <Button x:Name="CopyButton" Content="{loc:Text Log_CopyAll}" presentation:ControlIcon.Data="{StaticResource CopyIcon}" MinWidth="80" Click="OnCopyAllClick" />

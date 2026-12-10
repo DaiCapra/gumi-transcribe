@@ -5,6 +5,7 @@ namespace GumiTranscribe.Data;
 /// <summary>Reads and injects key presses, for <see cref="KeyboardHook"/> and <see cref="TextPaster"/>.</summary>
 internal static class KeyboardInput
 {
+    public const ushort VkEscape = 0x1B;
     public const ushort VkShift = 0x10;
     public const ushort VkControl = 0x11;
     public const ushort VkMenu = 0x12;

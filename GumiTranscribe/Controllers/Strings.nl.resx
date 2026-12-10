@@ -70,6 +70,9 @@
   <data name="Status_Transcribing" xml:space="preserve">
     <value>Transcriberen…</value>
   </data>
+  <data name="Overlay_LoadingModel" xml:space="preserve">
+    <value>Model laden…</value>
+  </data>
   <data name="Dictation_NoModel" xml:space="preserve">
     <value>Download eerst een model.</value>
   </data>
@@ -97,14 +100,17 @@
   <data name="History_Save_ToolTip" xml:space="preserve">
     <value>Slaat uw transcripties op in de gegevensmap, alleen op deze computer.</value>
   </data>
-  <data name="History_KeepLast" xml:space="preserve">
-    <value>Bewaar de laatste</value>
+  <data name="History_Keep" xml:space="preserve">
+    <value>Bewaren</value>
+  </data>
+  <data name="History_KeepLastN" xml:space="preserve">
+    <value>Laatste {0} transcripties</value>
+  </data>
+  <data name="History_KeepAll" xml:space="preserve">
+    <value>Alle transcripties</value>
   </data>
   <data name="History_Limit_ToolTip" xml:space="preserve">
-    <value>0 bewaart elke transcriptie. De oudste boven de limiet worden verwijderd wanneer de volgende wordt opgeslagen.</value>
-  </data>
-  <data name="History_LimitUnit" xml:space="preserve">
-    <value>transcripties</value>
+    <value>Oudere transcripties worden verwijderd als er nieuwe worden opgeslagen.</value>
   </data>
   <data name="History_NoMatches" xml:space="preserve">
     <value>Geen transcripties komen overeen met uw zoekopdracht.</value>
@@ -323,13 +329,13 @@
     <value>Map openen</value>
   </data>
   <data name="Settings_Reset" xml:space="preserve">
-    <value>Standaardinstellingen herstellen</value>
+    <value>Alle instellingen herstellen</value>
   </data>
   <data name="Settings_Reset_ToolTip" xml:space="preserve">
-    <value>Zet elke instelling terug naar de standaard. Je modellen en geschiedenis blijven bewaard.</value>
+    <value>Zet alle instellingen terug zoals ze in het begin waren. Uw modellen en geschiedenis blijven.</value>
   </data>
   <data name="Settings_Reset_Confirm" xml:space="preserve">
-    <value>Alle instellingen terugzetten naar de standaard? Je modellen en geschiedenis blijven bewaard.</value>
+    <value>Alle instellingen herstellen? Uw modellen en geschiedenis blijven.</value>
   </data>
   <data name="Settings_Reset_Yes" xml:space="preserve">
     <value>Herstellen</value>
@@ -383,5 +389,41 @@
     <value>Gumi Transcribe kan niet starten: {0}
 
 Details: {1}</value>
+  </data>
+  <data name="Sounds_Enabled" xml:space="preserve">
+    <value>Geluiden afspelen</value>
+  </data>
+  <data name="Sounds_Enabled_ToolTip" xml:space="preserve">
+    <value>Een kort geluid laat u weten wanneer de app begint en stopt met luisteren.</value>
+  </data>
+  <data name="Sounds_Start" xml:space="preserve">
+    <value>Startgeluid</value>
+  </data>
+  <data name="Sounds_Stop" xml:space="preserve">
+    <value>Stopgeluid</value>
+  </data>
+  <data name="Sounds_Default" xml:space="preserve">
+    <value>Standaardgeluid</value>
+  </data>
+  <data name="Sounds_Play" xml:space="preserve">
+    <value>Afspelen</value>
+  </data>
+  <data name="Sounds_Choose" xml:space="preserve">
+    <value>Kiezen</value>
+  </data>
+  <data name="Sounds_ChooseTitle" xml:space="preserve">
+    <value>Kies een geluidsbestand</value>
+  </data>
+  <data name="Sounds_UseDefault" xml:space="preserve">
+    <value>Standaard gebruiken</value>
+  </data>
+  <data name="Sounds_Invalid" xml:space="preserve">
+    <value>Dit bestand kan niet worden afgespeeld. Kies een WAV-bestand.</value>
+  </data>
+  <data name="Sounds_FileType" xml:space="preserve">
+    <value>WAV-bestanden</value>
+  </data>
+  <data name="Sounds_Volume" xml:space="preserve">
+    <value>Volume</value>
   </data>
 </root>

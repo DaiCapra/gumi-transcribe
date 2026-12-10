@@ -67,6 +67,18 @@ public sealed record AppSettings
     /// <summary>Start minimized, to the tray or the taskbar as <see cref="MinimizeToTray"/> says. On by default.</summary>
     public bool StartMinimized { get; init; } = true;
 
+    /// <summary>Play a short sound when recording starts and stops. On by default.</summary>
+    public bool PlaySounds { get; init; } = true;
+
+    /// <summary>How loud the sounds play, from 0 (silent) to 100. 50 by default.</summary>
+    public int SoundVolume { get; init; } = 50;
+
+    /// <summary>WAV file played when recording starts, or null for the app's own sound.</summary>
+    public string? StartSoundFile { get; init; }
+
+    /// <summary>WAV file played when recording stops, or null for the app's own sound.</summary>
+    public string? StopSoundFile { get; init; }
+
     /// <summary>Fade and slide the overlay, pages, list rows and hover colors. On by default.</summary>
     public bool Animations { get; init; } = true;
 }
@@ -85,5 +97,6 @@ public interface ISettingsStore
     /// Changes the settings in one step and saves them. Use this instead of Load then Save,
     /// so two changes made at the same time cannot overwrite each other.
     /// </summary>
+    /// <exception cref="System.IO.IOException">The file stayed locked; nothing was saved.</exception>
     AppSettings Update(Func<AppSettings, AppSettings> change);
 }

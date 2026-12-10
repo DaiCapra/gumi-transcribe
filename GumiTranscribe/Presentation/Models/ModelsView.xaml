@@ -60,7 +60,10 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <TextBlock Text="{loc:Text Tab_Models}" Style="{StaticResource PageTitle}" Margin="0,0,0,12" />
+        <ContentControl Content="{loc:Text Tab_Models}"
+                        Style="{StaticResource PageTitle}"
+                        presentation:ControlIcon.Data="{StaticResource BoxIcon}"
+                        Margin="0,0,0,12" />
 
         <!-- Search, and the language and hardware filters -->
         <Grid Grid.Row="1" Margin="0,0,0,12">
@@ -235,14 +238,18 @@
                                                          Height="22"
                                                          ToolTip="{loc:Text Models_Loading}"
                                                          Visibility="{Binding IsSwitching, Converter={StaticResource BoolToVisibility}}" />
+                                                <!-- Active: an accent ring, a small gap, then a filled circle with the check. -->
                                                 <Grid Visibility="{Binding ShowCheck, Converter={StaticResource BoolToVisibility}}">
-                                                    <Ellipse Fill="{DynamicResource AccentHoverBrush}" />
-                                                    <Path Data="M6.5,11.5 L9.8,14.8 L15.5,8"
-                                                          Stroke="{DynamicResource ContrastTextBrush}"
-                                                          StrokeThickness="2"
-                                                          StrokeStartLineCap="Round"
-                                                          StrokeEndLineCap="Round"
-                                                          StrokeLineJoin="Round" />
+                                                    <Ellipse Stroke="{DynamicResource AccentHoverBrush}" StrokeThickness="1.5" />
+                                                    <Grid Margin="3.5">
+                                                        <Ellipse Fill="{DynamicResource AccentHoverBrush}" />
+                                                        <Path Data="M4.4,7.8 L6.6,10 L10.6,5.4"
+                                                              Stroke="{DynamicResource ContrastTextBrush}"
+                                                              StrokeThickness="1.75"
+                                                              StrokeStartLineCap="Round"
+                                                              StrokeEndLineCap="Round"
+                                                              StrokeLineJoin="Round" />
+                                                    </Grid>
                                                 </Grid>
                                             </Grid>
 

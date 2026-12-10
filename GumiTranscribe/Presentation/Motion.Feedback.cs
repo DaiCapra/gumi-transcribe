@@ -123,6 +123,26 @@ public static partial class Motion
         }
     }
 
+    /// <summary>How much bigger a word starts when it <see cref="PopDown"/>s into place.</summary>
+    private const double PopDownScale = 1.15;
+
+    /// <summary>
+    /// Shrinks the element from a little bigger to its size, anchored at its bottom, e.g. a word that just arrived.
+    /// Only drawn bigger, so the layout around it never moves.
+    /// </summary>
+    public static void PopDown(FrameworkElement target)
+    {
+        if (!IsOn)
+        {
+            return;
+        }
+
+        var scale = ScaleOf(target, BottomCenter);
+        var shrink = new DoubleAnimation(PopDownScale, 1, QuickDuration) { EasingFunction = EaseOut };
+        Start(scale, ScaleTransform.ScaleXProperty, shrink);
+        Start(scale, ScaleTransform.ScaleYProperty, shrink.Clone());
+    }
+
     private static void PopCentered(FrameworkElement target)
     {
         if (!IsOn)
@@ -132,9 +152,9 @@ public static partial class Motion
 
         var scale = ScaleOf(target, Center);
         var grow = new DoubleAnimation(0.6, 1, QuickDuration) { EasingFunction = PopEase };
-        scale.BeginAnimation(ScaleTransform.ScaleXProperty, grow);
-        scale.BeginAnimation(ScaleTransform.ScaleYProperty, grow);
-        target.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, QuickDuration) { EasingFunction = EaseOut });
+        Start(scale, ScaleTransform.ScaleXProperty, grow);
+        Start(scale, ScaleTransform.ScaleYProperty, grow.Clone());
+        Start(target, UIElement.OpacityProperty, new DoubleAnimation(0, 1, QuickDuration) { EasingFunction = EaseOut });
     }
 
     private static readonly Duration WordFadeDuration = TimeSpan.FromMilliseconds(350);
@@ -152,7 +172,7 @@ public static partial class Motion
         }
 
         var brush = new SolidColorBrush(highlight);
-        brush.BeginAnimation(Brush.OpacityProperty, new DoubleAnimation(0, 1, WordFadeDuration) { EasingFunction = EaseOut });
+        Start(brush, Brush.OpacityProperty, new DoubleAnimation(0, 1, WordFadeDuration) { EasingFunction = EaseOut });
 
         return brush;
     }
@@ -169,7 +189,7 @@ public static partial class Motion
         }
 
         var brush = new SolidColorBrush(highlight);
-        brush.BeginAnimation(SolidColorBrush.ColorProperty, new ColorAnimation(solid.Color, WordSettleDuration) { EasingFunction = EaseOut });
+        Start(brush, SolidColorBrush.ColorProperty, new ColorAnimation(solid.Color, WordSettleDuration) { EasingFunction = EaseOut });
 
         return brush;
     }

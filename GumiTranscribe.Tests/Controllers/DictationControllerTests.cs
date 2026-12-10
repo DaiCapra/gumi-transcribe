@@ -367,6 +367,33 @@ public class DictationControllerTests
     }
 
     [Fact]
+    public async Task Escape_Cancels_Recording()
+    {
+        _controller.Start();
+        await _controller.PressAsync();
+
+        _hook.EscapePressed += Raise.Event<Action>();
+
+        Assert.Equal(DictationStatus.Idle, _controller.State.Status);
+    }
+
+    [Fact]
+    public async Task Catches_Escape_While_Busy()
+    {
+        await _controller.PressAsync();
+
+        _hook.Received(1).CatchEscape(true);
+    }
+
+    [Fact]
+    public async Task Frees_Escape_When_Idle()
+    {
+        await RecordAsync();
+
+        _hook.Received().CatchEscape(false);
+    }
+
+    [Fact]
     public async Task Reports_Loading_Model()
     {
         var load = new TaskCompletionSource();

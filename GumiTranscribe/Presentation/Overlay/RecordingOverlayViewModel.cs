@@ -63,7 +63,10 @@ public sealed partial class RecordingOverlayViewModel : ObservableObject
     {
         _dictation = dictation;
         Show(dictation.State);
+        IsLoadingModel = dictation.LoadingModelId is not null;
 
+        Translator.Instance.LanguageChanged += (_, _) => OnPropertyChanged(nameof(TranscribingText));
+        dictation.LoadingChanged += () => _ui.Run(() => IsLoadingModel = _dictation.LoadingModelId is not null);
         dictation.StateChanged += state => _ui.Run(() => Show(state));
         dictation.LevelChanged += AddLevel;
         dictation.PartialTranscribed += text => _ui.Run(() => ShowPartial(text));
@@ -73,6 +76,7 @@ public sealed partial class RecordingOverlayViewModel : ObservableObject
     public partial bool IsVisible { get; private set; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsLoadingNote))]
     public partial bool IsRecording { get; private set; }
 
     [ObservableProperty]
@@ -80,6 +84,17 @@ public sealed partial class RecordingOverlayViewModel : ObservableObject
 
     [ObservableProperty]
     public partial bool IsFailed { get; private set; }
+
+    /// <summary>The model is still loading, so transcribing waits for it.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TranscribingText), nameof(ShowsLoadingNote))]
+    public partial bool IsLoadingModel { get; private set; }
+
+    /// <summary>Recording while the model loads: a note above the bars says the text will take longer.</summary>
+    public bool ShowsLoadingNote => IsRecording && IsLoadingModel;
+
+    /// <summary>What shows beside the spinner after the clip is recorded.</summary>
+    public string TranscribingText => IsLoadingModel ? Strings.Overlay_LoadingModel : Strings.Status_Transcribing;
 
     /// <summary>A clip was just transcribed: a check shows for a moment, until <see cref="Dismiss"/>.</summary>
     [ObservableProperty]

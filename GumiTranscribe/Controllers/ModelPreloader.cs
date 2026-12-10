@@ -82,6 +82,36 @@ internal sealed class ModelPreloader(ITranscriber transcriber, ISettingsStore se
         }
     }
 
+    /// <summary>
+    /// Loads the model a clip needs, if it isn't loaded yet, such as when the load ahead of time failed,
+    /// showing it as loading meanwhile.
+    /// </summary>
+    public async Task EnsureLoadedAsync(ModelInfo model, string path, Accelerator accelerator, CancellationToken cancellationToken)
+    {
+        if (transcriber.LoadedModelPath == path)
+        {
+            await transcriber.LoadAsync(path, accelerator, cancellationToken);
+            return;
+        }
+
+        int generation;
+        lock (_lock)
+        {
+            generation = ++_generation;
+        }
+
+        SetLoading(generation, model.Id);
+
+        try
+        {
+            await transcriber.LoadAsync(path, accelerator, cancellationToken);
+        }
+        finally
+        {
+            SetLoading(generation, null);
+        }
+    }
+
     // Only the latest load sets the loading model, so an older one finishing late does not clear it.
     private void SetLoading(int generation, string? modelId)
     {

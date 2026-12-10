@@ -35,6 +35,30 @@ public class HistoryViewModelTests
     }
 
     [Fact]
+    public void Offers_All_Option()
+    {
+        Assert.Equal([100, 500, 1000, 10000, 0], _viewModel.LimitOptions.Select(o => o.Value));
+    }
+
+    [Fact]
+    public void Keeps_Custom_Limit()
+    {
+        _history.GetAsync().Returns(new HistoryState(true, 250, []));
+
+        _history.Changed += Raise.Event<Action>();
+
+        Assert.Contains(250, _viewModel.LimitOptions.Select(o => o.Value));
+    }
+
+    [Fact]
+    public void Saves_Limit()
+    {
+        _viewModel.HistoryLimit = 0;
+
+        _history.Received(1).SetLimitAsync(0);
+    }
+
+    [Fact]
     public void Clears_History()
     {
         _viewModel.ClearCommand.Execute(null);

@@ -9,6 +9,7 @@
         xmlns:presentation="clr-namespace:GumiTranscribe.Presentation"
         xmlns:settings="clr-namespace:GumiTranscribe.Presentation.Settings"
         Title="Gumi Transcribe"
+        UseLayoutRounding="True"
         Icon="/Assets/icon.ico"
         Width="1040"
         Height="680"

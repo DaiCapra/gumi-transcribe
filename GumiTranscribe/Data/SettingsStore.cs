@@ -15,7 +15,15 @@ public sealed class SettingsStore(AppPaths paths) : ISettingsStore
     {
         lock (_lock)
         {
-            return _cached ??= Read();
+            try
+            {
+                return _cached ??= Read();
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // Not cached, so the real settings are read once the file is free again.
+                return new AppSettings();
+            }
         }
     }
 
@@ -27,6 +35,7 @@ public sealed class SettingsStore(AppPaths paths) : ISettingsStore
 
         lock (_lock)
         {
+            // A file that can't be read throws here, so defaults never get saved over the real settings.
             settings = change(_cached ??= Read());
             JsonFile.Write(paths.SettingsFile, settings);
             _cached = settings;
@@ -38,14 +47,17 @@ public sealed class SettingsStore(AppPaths paths) : ISettingsStore
         return settings;
     }
 
+    /// <exception cref="IOException">The file stayed locked.</exception>
     private AppSettings Read()
     {
         try
         {
             return JsonFile.Read<AppSettings>(paths.SettingsFile) ?? new AppSettings();
         }
-        catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
+        catch (JsonException)
         {
+            // Kept aside rather than overwritten by the next save, so it can still be fixed by hand.
+            JsonFile.SetAside(paths.SettingsFile);
             return new AppSettings();
         }
     }

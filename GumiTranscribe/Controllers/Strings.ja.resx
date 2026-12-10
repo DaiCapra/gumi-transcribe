@@ -70,6 +70,9 @@
   <data name="Status_Transcribing" xml:space="preserve">
     <value>文字起こし中…</value>
   </data>
+  <data name="Overlay_LoadingModel" xml:space="preserve">
+    <value>モデルを読み込み中…</value>
+  </data>
   <data name="Dictation_NoModel" xml:space="preserve">
     <value>先にモデルをダウンロードしてください。</value>
   </data>
@@ -97,14 +100,17 @@
   <data name="History_Save_ToolTip" xml:space="preserve">
     <value>文字起こしをデータ フォルダーに保存します。このコンピューター内にのみ保存されます。</value>
   </data>
-  <data name="History_KeepLast" xml:space="preserve">
-    <value>保持する件数：</value>
+  <data name="History_Keep" xml:space="preserve">
+    <value>保持</value>
+  </data>
+  <data name="History_KeepLastN" xml:space="preserve">
+    <value>最新 {0} 件</value>
+  </data>
+  <data name="History_KeepAll" xml:space="preserve">
+    <value>すべて</value>
   </data>
   <data name="History_Limit_ToolTip" xml:space="preserve">
-    <value>0 にすると、すべての文字起こしを保持します。上限を超えた古いものは、次の保存時に削除されます。</value>
-  </data>
-  <data name="History_LimitUnit" xml:space="preserve">
-    <value>件</value>
+    <value>新しいものを保存すると、古い文字起こしから削除されます。</value>
   </data>
   <data name="History_NoMatches" xml:space="preserve">
     <value>検索に一致する文字起こしはありません。</value>
@@ -323,13 +329,13 @@
     <value>フォルダーを開く</value>
   </data>
   <data name="Settings_Reset" xml:space="preserve">
-    <value>すべて既定に戻す</value>
+    <value>すべての設定をリセット</value>
   </data>
   <data name="Settings_Reset_ToolTip" xml:space="preserve">
-    <value>すべての設定を既定に戻します。モデルと履歴はそのまま残ります。</value>
+    <value>すべての設定を最初の状態に戻します。モデルと履歴は残ります。</value>
   </data>
   <data name="Settings_Reset_Confirm" xml:space="preserve">
-    <value>すべての設定を既定に戻しますか？モデルと履歴はそのまま残ります。</value>
+    <value>すべての設定をリセットしますか？モデルと履歴は残ります。</value>
   </data>
   <data name="Settings_Reset_Yes" xml:space="preserve">
     <value>戻す</value>
@@ -383,5 +389,41 @@
     <value>Gumi Transcribe を起動できませんでした：{0}
 
 詳細：{1}</value>
+  </data>
+  <data name="Sounds_Enabled" xml:space="preserve">
+    <value>サウンドを再生</value>
+  </data>
+  <data name="Sounds_Enabled_ToolTip" xml:space="preserve">
+    <value>短い音で、アプリが聞き取りを開始・終了したことを知らせます。</value>
+  </data>
+  <data name="Sounds_Start" xml:space="preserve">
+    <value>開始音</value>
+  </data>
+  <data name="Sounds_Stop" xml:space="preserve">
+    <value>終了音</value>
+  </data>
+  <data name="Sounds_Default" xml:space="preserve">
+    <value>既定の音</value>
+  </data>
+  <data name="Sounds_Play" xml:space="preserve">
+    <value>再生</value>
+  </data>
+  <data name="Sounds_Choose" xml:space="preserve">
+    <value>選択</value>
+  </data>
+  <data name="Sounds_ChooseTitle" xml:space="preserve">
+    <value>サウンド ファイルを選択</value>
+  </data>
+  <data name="Sounds_UseDefault" xml:space="preserve">
+    <value>既定に戻す</value>
+  </data>
+  <data name="Sounds_Invalid" xml:space="preserve">
+    <value>このファイルは再生できません。WAV ファイルを選択してください。</value>
+  </data>
+  <data name="Sounds_FileType" xml:space="preserve">
+    <value>WAV ファイル</value>
+  </data>
+  <data name="Sounds_Volume" xml:space="preserve">
+    <value>音量</value>
   </data>
 </root>

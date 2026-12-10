@@ -5,13 +5,8 @@
 
     <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
 
-
     <!-- Text -->
     <!-- A tab's heading. -->
-    <Style x:Key="PageTitle" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="20" />
-        <Setter Property="Margin" Value="0,0,0,20" />
-    </Style>
 
     <!-- Small muted text: details, descriptions, empty states. -->
     <Style x:Key="SecondaryText" TargetType="TextBlock">
@@ -57,6 +52,35 @@
         <Setter Property="StrokeStartLineCap" Value="Round" />
         <Setter Property="StrokeEndLineCap" Value="Round" />
         <Setter Property="StrokeLineJoin" Value="Round" />
+    </Style>
+
+    <!--
+        A page's title, with its tab's icon from presentation:ControlIcon.Data before it, in the blue that marks
+        the selected tab. Content is the title text.
+    -->
+    <Style x:Key="PageTitle" TargetType="ContentControl">
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="Margin" Value="0,0,0,20" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <StackPanel Orientation="Horizontal">
+                        <Viewbox x:Name="IconBox" Width="20" Height="20" Margin="0,0,12,0" VerticalAlignment="Center">
+                            <Path Style="{StaticResource Icon}"
+                                  Data="{Binding (presentation:ControlIcon.Data), RelativeSource={RelativeSource TemplatedParent}}"
+                                  Stroke="{DynamicResource SelectionBrush}" />
+                        </Viewbox>
+                        <ContentPresenter VerticalAlignment="Center" />
+                    </StackPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="presentation:ControlIcon.Data" Value="{x:Null}">
+                            <Setter TargetName="IconBox" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 
     <!-- Buttons -->

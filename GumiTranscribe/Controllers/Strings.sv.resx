@@ -70,6 +70,9 @@
   <data name="Status_Transcribing" xml:space="preserve">
     <value>Transkriberar…</value>
   </data>
+  <data name="Overlay_LoadingModel" xml:space="preserve">
+    <value>Läser in modellen…</value>
+  </data>
   <data name="Dictation_NoModel" xml:space="preserve">
     <value>Ladda ner en modell först.</value>
   </data>
@@ -97,14 +100,17 @@
   <data name="History_Save_ToolTip" xml:space="preserve">
     <value>Sparar dina transkriptioner i datamappen, bara på den här datorn.</value>
   </data>
-  <data name="History_KeepLast" xml:space="preserve">
-    <value>Behåll de senaste</value>
+  <data name="History_Keep" xml:space="preserve">
+    <value>Behåll</value>
+  </data>
+  <data name="History_KeepLastN" xml:space="preserve">
+    <value>Senaste {0} transkriptionerna</value>
+  </data>
+  <data name="History_KeepAll" xml:space="preserve">
+    <value>Alla transkriptioner</value>
   </data>
   <data name="History_Limit_ToolTip" xml:space="preserve">
-    <value>0 behåller alla transkriptioner. De äldsta över gränsen tas bort när nästa sparas.</value>
-  </data>
-  <data name="History_LimitUnit" xml:space="preserve">
-    <value>transkriptioner</value>
+    <value>Äldre transkriptioner tas bort när nya sparas.</value>
   </data>
   <data name="History_NoMatches" xml:space="preserve">
     <value>Inga transkriptioner matchar din sökning.</value>
@@ -323,13 +329,13 @@
     <value>Öppna mappen</value>
   </data>
   <data name="Settings_Reset" xml:space="preserve">
-    <value>Återställ standardinställningar</value>
+    <value>Återställ alla inställningar</value>
   </data>
   <data name="Settings_Reset_ToolTip" xml:space="preserve">
-    <value>Återställer varje inställning till sitt standardvärde. Dina modeller och din historik finns kvar.</value>
+    <value>Ställer tillbaka alla inställningar som de var från början. Dina modeller och din historik finns kvar.</value>
   </data>
   <data name="Settings_Reset_Confirm" xml:space="preserve">
-    <value>Återställa alla inställningar till sina standardvärden? Dina modeller och din historik finns kvar.</value>
+    <value>Återställa alla inställningar? Dina modeller och din historik finns kvar.</value>
   </data>
   <data name="Settings_Reset_Yes" xml:space="preserve">
     <value>Återställ</value>
@@ -383,5 +389,41 @@
     <value>Gumi Transcribe kunde inte starta: {0}
 
 Detaljer: {1}</value>
+  </data>
+  <data name="Sounds_Enabled" xml:space="preserve">
+    <value>Spela upp ljud</value>
+  </data>
+  <data name="Sounds_Enabled_ToolTip" xml:space="preserve">
+    <value>Ett kort ljud säger till när appen börjar och slutar lyssna.</value>
+  </data>
+  <data name="Sounds_Start" xml:space="preserve">
+    <value>Startljud</value>
+  </data>
+  <data name="Sounds_Stop" xml:space="preserve">
+    <value>Stoppljud</value>
+  </data>
+  <data name="Sounds_Default" xml:space="preserve">
+    <value>Standardljud</value>
+  </data>
+  <data name="Sounds_Play" xml:space="preserve">
+    <value>Spela upp</value>
+  </data>
+  <data name="Sounds_Choose" xml:space="preserve">
+    <value>Välj</value>
+  </data>
+  <data name="Sounds_ChooseTitle" xml:space="preserve">
+    <value>Välj en ljudfil</value>
+  </data>
+  <data name="Sounds_UseDefault" xml:space="preserve">
+    <value>Använd standard</value>
+  </data>
+  <data name="Sounds_Invalid" xml:space="preserve">
+    <value>Den här filen kan inte spelas upp. Välj en WAV-fil.</value>
+  </data>
+  <data name="Sounds_FileType" xml:space="preserve">
+    <value>WAV-filer</value>
+  </data>
+  <data name="Sounds_Volume" xml:space="preserve">
+    <value>Volym</value>
   </data>
 </root>

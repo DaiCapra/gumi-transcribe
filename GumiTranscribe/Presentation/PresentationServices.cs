@@ -15,11 +15,13 @@ public static class PresentationServices
     public static IServiceCollection AddPresentation(this IServiceCollection services)
     {
         services.AddSingleton<MainWindow>();
+        services.AddSingleton<IDialogs, Dialogs>();
         services.AddSingleton<HistoryViewModel>();
         services.AddSingleton<ModelsViewModel>();
         services.AddSingleton<ActiveModelViewModel>();
         services.AddSingleton<HotKeyViewModel>();
         services.AddSingleton<SettingsViewModel>();
+        services.AddSingleton<SoundsViewModel>();
         services.AddSingleton<LogViewModel>();
         services.AddSingleton<RecordingOverlay>();
         services.AddSingleton<RecordingOverlayViewModel>();

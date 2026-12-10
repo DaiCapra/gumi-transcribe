@@ -1,7 +1,7 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!-- Stroked line icons, drawn on a 24 x 24 grid. Show them with the Icon path style,
+    <!-- Stroked line icons, drawn on a 24 x 24 grid and centered on it, so they line up with the text beside them. Show them with the Icon path style,
          or as an IconButton's Content. -->
 
     <!-- A globe. -->
@@ -23,7 +23,7 @@
     <Geometry x:Key="InfoIcon">M12,2 A10,10 0 1 1 11.99,2 Z M12,16 V12 M12,8 H12.01</Geometry>
 
     <!-- A magnifying glass, for search boxes. -->
-    <Geometry x:Key="SearchIcon">M18,11 A7,7 0 1 1 4,11 A7,7 0 1 1 18,11 Z M21,21 L16,16</Geometry>
+    <Geometry x:Key="SearchIcon">M18,10.5 A7,7 0 1 1 4,10.5 A7,7 0 1 1 18,10.5 Z M20.5,20.5 L15.5,15.5</Geometry>
 
     <!-- A keyboard, for the hotkey. -->
     <Geometry x:Key="KeyboardIcon">M4,6 H20 C21,6 22,7 22,8 V16 C22,17 21,18 20,18 H4 C3,18 2,17 2,16 V8 C2,7 3,6 4,6 Z M6,10 H6.01 M10,10 H10.01 M14,10 H14.01 M18,10 H18.01 M8,14 H16</Geometry>

@@ -71,10 +71,15 @@ public sealed class HistoryStore : IHistoryStore, IDisposable
     {
         lock (_lock)
         {
-            if (Directory.Exists(_paths.HistoryFolder))
+            JsonFile.Retry(() =>
             {
-                Directory.Delete(_paths.HistoryFolder, recursive: true);
-            }
+                if (Directory.Exists(_paths.HistoryFolder))
+                {
+                    Directory.Delete(_paths.HistoryFolder, recursive: true);
+                }
+
+                return true;
+            });
 
             // A pending save would bring the folder back.
             _dirty = false;
@@ -137,6 +142,8 @@ public sealed class HistoryStore : IHistoryStore, IDisposable
 
     private List<HistoryEntry> Entries() => _cached ??= Read();
 
+    // A file that stays locked throws and nothing is cached, so the next call tries again and no save can
+    // replace the real history with an empty one.
     private List<HistoryEntry> Read()
     {
         try
@@ -146,7 +153,7 @@ public sealed class HistoryStore : IHistoryStore, IDisposable
         catch (JsonException)
         {
             // Kept aside rather than overwritten by the next save, so nothing is lost.
-            File.Move(_paths.HistoryFile, _paths.HistoryFile + ".unreadable", overwrite: true);
+            JsonFile.SetAside(_paths.HistoryFile);
             return [];
         }
     }
