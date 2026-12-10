@@ -275,7 +275,7 @@
     <value>Ejecuta el modelo de voz en la tarjeta gráfica. Es mucho más rápido. Si no hay tarjeta gráfica se usa el procesador.</value>
   </data>
   <data name="Settings_SkipSilence" xml:space="preserve">
-    <value>Omitir silencios</value>
+    <value>Recortar silencios</value>
   </data>
   <data name="Settings_SkipSilence_ToolTip" xml:space="preserve">
     <value>Recorta el silencio antes y después de hablar. Así el texto está listo antes. Las grabaciones sin voz se ignoran.</value>

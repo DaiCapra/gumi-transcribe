@@ -275,7 +275,7 @@
     <value>Executa o modelo de voz na placa de vídeo. É muito mais rápido. Sem placa de vídeo o processador é usado.</value>
   </data>
   <data name="Settings_SkipSilence" xml:space="preserve">
-    <value>Ignorar silêncio</value>
+    <value>Cortar silêncio</value>
   </data>
   <data name="Settings_SkipSilence_ToolTip" xml:space="preserve">
     <value>Corta o silêncio antes e depois da sua fala. Assim o texto fica pronto mais rápido. Gravações sem fala são ignoradas.</value>

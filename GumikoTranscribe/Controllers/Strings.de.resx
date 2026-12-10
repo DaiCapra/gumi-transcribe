@@ -275,7 +275,7 @@
     <value>Führt das Sprachmodell auf der Grafikkarte aus. Das ist deutlich schneller. Ohne Grafikkarte wird der Prozessor verwendet.</value>
   </data>
   <data name="Settings_SkipSilence" xml:space="preserve">
-    <value>Stille überspringen</value>
+    <value>Stille abschneiden</value>
   </data>
   <data name="Settings_SkipSilence_ToolTip" xml:space="preserve">
     <value>Schneidet die Stille vor und nach dem Sprechen ab. So ist der Text schneller fertig. Aufnahmen ohne Sprache werden ignoriert.</value>

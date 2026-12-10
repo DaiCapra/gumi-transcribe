@@ -275,7 +275,7 @@
     <value>Uruchamia model mowy na karcie graficznej. To znacznie szybsze. Bez karty graficznej używany jest procesor.</value>
   </data>
   <data name="Settings_SkipSilence" xml:space="preserve">
-    <value>Pomijaj ciszę</value>
+    <value>Przycinaj ciszę</value>
   </data>
   <data name="Settings_SkipSilence_ToolTip" xml:space="preserve">
     <value>Wycina ciszę przed mówieniem i po nim. Dzięki temu tekst jest gotowy szybciej. Nagrania bez mowy są pomijane.</value>

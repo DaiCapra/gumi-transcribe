@@ -275,7 +275,7 @@
     <value>음성 모델을 그래픽 카드에서 실행합니다. 훨씬 빠릅니다. 그래픽 카드가 없으면 프로세서를 사용합니다.</value>
   </data>
   <data name="Settings_SkipSilence" xml:space="preserve">
-    <value>무음 건너뛰기</value>
+    <value>무음 잘라내기</value>
   </data>
   <data name="Settings_SkipSilence_ToolTip" xml:space="preserve">
     <value>말하기 전후의 무음을 잘라냅니다. 텍스트가 더 빨리 준비됩니다. 음성이 없는 녹음은 무시됩니다.</value>

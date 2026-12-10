@@ -275,7 +275,7 @@
     <value>在显卡上运行语音模型。速度快得多。没有显卡时使用处理器。</value>
   </data>
   <data name="Settings_SkipSilence" xml:space="preserve">
-    <value>跳过静音</value>
+    <value>裁剪静音</value>
   </data>
   <data name="Settings_SkipSilence_ToolTip" xml:space="preserve">
     <value>去掉说话前后的静音。文字会更快出来。没有语音的录音会被忽略。</value>

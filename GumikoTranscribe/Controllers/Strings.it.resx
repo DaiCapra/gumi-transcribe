@@ -275,7 +275,7 @@
     <value>Esegue il modello vocale sulla scheda grafica. È molto più veloce. Se non c'è una scheda grafica usa il processore.</value>
   </data>
   <data name="Settings_SkipSilence" xml:space="preserve">
-    <value>Salta il silenzio</value>
+    <value>Taglia il silenzio</value>
   </data>
   <data name="Settings_SkipSilence_ToolTip" xml:space="preserve">
     <value>Taglia il silenzio prima e dopo che parli. Così il testo è pronto prima. Le registrazioni senza parlato vengono ignorate.</value>

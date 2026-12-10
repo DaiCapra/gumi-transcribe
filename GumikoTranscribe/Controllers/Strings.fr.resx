@@ -275,7 +275,7 @@
     <value>Exécute le modèle vocal sur la carte graphique. C'est beaucoup plus rapide. Le processeur est utilisé s'il n'y a pas de carte graphique.</value>
   </data>
   <data name="Settings_SkipSilence" xml:space="preserve">
-    <value>Ignorer les silences</value>
+    <value>Couper les silences</value>
   </data>
   <data name="Settings_SkipSilence_ToolTip" xml:space="preserve">
     <value>Coupe le silence avant et après votre voix. Le texte est prêt plus vite. Les enregistrements sans parole sont ignorés.</value>

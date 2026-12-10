@@ -275,7 +275,7 @@
     <value>Kör talmodellen på grafikkortet. Det är mycket snabbare. Utan grafikkort används processorn.</value>
   </data>
   <data name="Settings_SkipSilence" xml:space="preserve">
-    <value>Hoppa över tystnad</value>
+    <value>Klipp bort tystnad</value>
   </data>
   <data name="Settings_SkipSilence_ToolTip" xml:space="preserve">
     <value>Klipper bort tystnaden före och efter att du pratar. Då blir texten klar snabbare. Inspelningar utan tal ignoreras.</value>

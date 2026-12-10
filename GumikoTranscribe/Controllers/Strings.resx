@@ -297,7 +297,7 @@
     <value>Runs the speech model on your graphics card. This is much faster. The processor is used if there is no graphics card.</value>
   </data>
   <data name="Settings_SkipSilence" xml:space="preserve">
-    <value>Skip silence</value>
+    <value>Trim silence</value>
   </data>
   <data name="Settings_SkipSilence_ToolTip" xml:space="preserve">
     <value>Cuts the silence before and after you speak. Your text is ready sooner. Recordings without speech are ignored.</value>

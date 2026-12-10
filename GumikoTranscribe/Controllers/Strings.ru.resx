@@ -275,7 +275,7 @@
     <value>Запускает речевую модель на видеокарте. Так намного быстрее. Без видеокарты используется процессор.</value>
   </data>
   <data name="Settings_SkipSilence" xml:space="preserve">
-    <value>Пропускать тишину</value>
+    <value>Обрезать тишину</value>
   </data>
   <data name="Settings_SkipSilence_ToolTip" xml:space="preserve">
     <value>Обрезает тишину до и после речи. Так текст готов быстрее. Записи без речи пропускаются.</value>

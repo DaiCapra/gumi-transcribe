@@ -275,7 +275,7 @@
     <value>音声モデルをグラフィックス カードで実行します。処理が大幅に速くなります。グラフィックス カードがない場合はプロセッサを使います。</value>
   </data>
   <data name="Settings_SkipSilence" xml:space="preserve">
-    <value>無音をスキップ</value>
+    <value>無音をカット</value>
   </data>
   <data name="Settings_SkipSilence_ToolTip" xml:space="preserve">
     <value>話す前後の無音を取り除きます。テキストが早く仕上がります。音声のない録音は無視されます。</value>
