@@ -6,17 +6,13 @@ namespace GumiTranscribe.Tests.Controllers;
 
 public class HotKeyControllerTests
 {
-    private readonly ISettingsStore _settings = Substitute.For<ISettingsStore>();
+    private readonly FakeSettings _settings = new();
     private readonly IKeyboardHook _hook = Substitute.For<IKeyboardHook>();
     private readonly HotKeyController _controller;
-    private AppSettings _saved = new();
 
     public HotKeyControllerTests()
     {
-        _settings.Load().Returns(_ => _saved);
-        _settings.Update(Arg.Any<Func<AppSettings, AppSettings>>())
-            .Returns(call => _saved = call.Arg<Func<AppSettings, AppSettings>>()(_saved));
-        _controller = new HotKeyController(_settings, _hook, Substitute.For<IAppLog>());
+        _controller = new HotKeyController(_settings.Store, _hook, Substitute.For<IAppLog>());
     }
 
     [Fact]
@@ -30,7 +26,7 @@ public class HotKeyControllerTests
     {
         Assert.True(await _controller.TrySetAsync(new Shortcut(ShortcutModifiers.Win, 0x7B)));
 
-        Assert.Equal(new HotKey(HotKeyModifiers.Win, 0x7B), _saved.HotKey);
+        Assert.Equal(new HotKey(HotKeyModifiers.Win, 0x7B), _settings.Saved.HotKey);
         _hook.Received(1).SetCombo(new HotKey(HotKeyModifiers.Win, 0x7B));
     }
 
@@ -39,7 +35,7 @@ public class HotKeyControllerTests
     {
         Assert.False(await _controller.TrySetAsync(new Shortcut(ShortcutModifiers.Ctrl, 0x11)));
 
-        _settings.DidNotReceive().Update(Arg.Any<Func<AppSettings, AppSettings>>());
+        _settings.Store.DidNotReceive().Update(Arg.Any<Func<AppSettings, AppSettings>>());
         _hook.DidNotReceive().SetCombo(Arg.Any<HotKey>());
     }
 
@@ -48,7 +44,7 @@ public class HotKeyControllerTests
     {
         await _controller.SetConsumeAsync(false);
 
-        Assert.False(_saved.HotKey.Consume);
+        Assert.False(_settings.Saved.HotKey.Consume);
         _hook.Received(1).SetCombo(HotKey.Default with { Consume = false });
     }
 
@@ -59,6 +55,6 @@ public class HotKeyControllerTests
 
         await _controller.TrySetAsync(new Shortcut(ShortcutModifiers.None, 0xE2));
 
-        Assert.Equal(new HotKey(HotKeyModifiers.None, 0xE2, Consume: false), _saved.HotKey);
+        Assert.Equal(new HotKey(HotKeyModifiers.None, 0xE2, Consume: false), _settings.Saved.HotKey);
     }
 }

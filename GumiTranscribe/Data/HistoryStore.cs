@@ -5,8 +5,6 @@ namespace GumiTranscribe.Data;
 
 public sealed class HistoryStore(AppPaths paths) : IHistoryStore
 {
-    private static readonly JsonSerializerOptions _options = new() { WriteIndented = true };
-
     private readonly AppPaths _paths = paths;
     private readonly object _lock = new();
 
@@ -58,14 +56,9 @@ public sealed class HistoryStore(AppPaths paths) : IHistoryStore
 
     private List<HistoryEntry> Read()
     {
-        if (!File.Exists(_paths.HistoryFile))
-        {
-            return [];
-        }
-
         try
         {
-            return JsonSerializer.Deserialize<List<HistoryEntry>>(File.ReadAllText(_paths.HistoryFile), _options) ?? [];
+            return JsonFile.Read<List<HistoryEntry>>(_paths.HistoryFile) ?? [];
         }
         catch (JsonException)
         {
@@ -75,12 +68,5 @@ public sealed class HistoryStore(AppPaths paths) : IHistoryStore
         }
     }
 
-    // Written to a temp file first, so a crash mid-write can't leave a half-written history.
-    private void Write()
-    {
-        Directory.CreateDirectory(_paths.HistoryFolder);
-        var temp = _paths.HistoryFile + ".tmp";
-        File.WriteAllText(temp, JsonSerializer.Serialize(_cached, _options));
-        File.Move(temp, _paths.HistoryFile, overwrite: true);
-    }
+    private void Write() => JsonFile.Write(_paths.HistoryFile, _cached);
 }

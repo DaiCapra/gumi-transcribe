@@ -34,12 +34,15 @@ public sealed class SettingsController : ISettingsController
         var current = settings.Load();
         _activeModelId = current.ActiveModelId;
         MinimizeToTray = current.MinimizeToTray;
+        StartMinimized = current.StartMinimized;
         _settings.Changed += OnSettingsChanged;
     }
 
     public event EventHandler? LanguagesChanged;
 
     public bool MinimizeToTray { get; private set; }
+
+    public bool StartMinimized { get; private set; }
 
     public Task<SettingsState> GetSettingsAsync() => Task.Run(() =>
     {
@@ -51,20 +54,17 @@ public sealed class SettingsController : ISettingsController
             _paths.Root,
             current.UseGpu,
             _startup.IsEnabled,
-            current.MinimizeToTray);
+            current.MinimizeToTray,
+            current.StartMinimized);
     });
 
-    public Task SetLanguageAsync(string? code) => Task.Run(() =>
-    {
-        _settings.Update(current => current with { Language = code });
-        _log.Write($"Language set to {(code is null ? "automatic" : LanguageName(code))}");
-    });
+    public Task SetLanguageAsync(string? code) => SaveAsync(
+        current => current with { Language = code },
+        $"Language set to {(code is null ? "automatic" : LanguageName.Of(code))}");
 
-    public Task SetUseGpuAsync(bool useGpu) => Task.Run(() =>
-    {
-        _settings.Update(current => current with { UseGpu = useGpu });
-        _log.Write(useGpu ? "Using the GPU when there is one" : "Using the CPU");
-    });
+    public Task SetUseGpuAsync(bool useGpu) => SaveAsync(
+        current => current with { UseGpu = useGpu },
+        useGpu ? "Using the GPU when there is one" : "Using the CPU");
 
     public Task SetStartWithWindowsAsync(bool enabled) => Task.Run(() =>
     {
@@ -79,11 +79,13 @@ public sealed class SettingsController : ISettingsController
         }
     });
 
-    public Task SetMinimizeToTrayAsync(bool toTray) => Task.Run(() =>
-    {
-        _settings.Update(current => current with { MinimizeToTray = toTray });
-        _log.Write(toTray ? "Minimizing to the system tray" : "Minimizing to the taskbar");
-    });
+    public Task SetMinimizeToTrayAsync(bool toTray) => SaveAsync(
+        current => current with { MinimizeToTray = toTray },
+        toTray ? "Minimizing to the system tray" : "Minimizing to the taskbar");
+
+    public Task SetStartMinimizedAsync(bool minimized) => SaveAsync(
+        current => current with { StartMinimized = minimized },
+        minimized ? "Starting minimized" : "Starting with the window open");
 
     public Task OpenDataFolderAsync() => Task.Run(() =>
     {
@@ -97,45 +99,31 @@ public sealed class SettingsController : ISettingsController
         }
     });
 
-    /// <summary>"German" for "de". A code .NET doesn't know, such as Whisper's "jw", is shown as it is.</summary>
-    public static string LanguageName(string code)
-    {
-        if (code == "jw")
-        {
-            return "Javanese";
-        }
-
-        try
-        {
-            var name = CultureInfo.GetCultureInfo(code).EnglishName;
-
-            return name.StartsWith("Unknown", StringComparison.OrdinalIgnoreCase) ? code : name;
-        }
-        catch (CultureNotFoundException)
-        {
-            return code;
-        }
-    }
-
     /// <summary>
     /// Auto first, then English, then the active model's other languages by name. With no active model, every language in
     /// the catalog, so the choice is ready before the first download.
     /// </summary>
     private IReadOnlyList<LanguageOption> Languages(string? activeModelId)
     {
-        var models = _catalog.Models;
-        var active = models.FirstOrDefault(model => model.Id == activeModelId);
-        var codes = active?.Languages ?? models.SelectMany(model => model.Languages).Distinct().ToList();
+        var active = _catalog.Find(activeModelId);
+        var codes = active?.Languages ?? _catalog.Models.SelectMany(model => model.Languages).Distinct().ToList();
         var automatic = active is { DetectsLanguage: false } ? "Auto (English)" : "Auto";
 
-        return LanguageOrder.EnglishFirst(codes.Select(code => new LanguageOption(code, LanguageName(code))), option => option.Name)
+        return LanguageOrder.EnglishFirst(codes.Select(code => new LanguageOption(code, LanguageName.Of(code))), option => option.Name)
             .Prepend(new LanguageOption(null, automatic))
             .ToList();
     }
 
+    private Task SaveAsync(Func<AppSettings, AppSettings> change, string message) => Task.Run(() =>
+    {
+        _settings.Update(change);
+        _log.Write(message);
+    });
+
     private void OnSettingsChanged(AppSettings settings)
     {
         MinimizeToTray = settings.MinimizeToTray;
+        StartMinimized = settings.StartMinimized;
 
         lock (_lock)
         {

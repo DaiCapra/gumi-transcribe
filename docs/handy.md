@@ -66,3 +66,9 @@ On Windows, Handy tells the Vulkan loader to skip implicit layers. Overlay and c
 - How Handy registers the hotkey, and whether it supports push-to-talk.
 - How Handy pastes the text.
 - Whether Parakeet runs on the GPU on Windows.
+
+## Credits
+
+- **README** ("Acknowledgments"): Whisper by OpenAI, ggml, Silero VAD, the Tauri team and community contributors. It also says the Handy name, logo, icon and brand assets are not open source.
+- **About screen** (`src/components/settings/about/AboutSettings.tsx`): version, a donate button, a source code link, the app data and log folders, and one acknowledgment, for ggml. No license text.
+- Handy is MIT, `Copyright (c) 2025 CJ Pais`. Since we copied its model list and score formulas, its notice is in `THIRD-PARTY-NOTICES.md`.

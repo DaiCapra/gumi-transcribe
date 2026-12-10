@@ -6,25 +6,18 @@ namespace GumiTranscribe.Tests.Controllers;
 
 public class SettingsControllerTests
 {
-    private readonly ISettingsStore _settings = Substitute.For<ISettingsStore>();
-    private readonly IModelCatalog _catalog = Substitute.For<IModelCatalog>();
+    private readonly FakeSettings _settings = new(new AppSettings { ActiveModelId = "tiny" });
     private readonly IFolderOpener _folders = Substitute.For<IFolderOpener>();
     private readonly IStartupRegistration _startup = Substitute.For<IStartupRegistration>();
     private readonly SettingsController _controller;
-    private AppSettings _saved = new() { ActiveModelId = "tiny" };
 
     public SettingsControllerTests()
     {
-        _settings.Load().Returns(_ => _saved);
-        _settings.Update(Arg.Any<Func<AppSettings, AppSettings>>())
-            .Returns(call => _saved = call.Arg<Func<AppSettings, AppSettings>>()(_saved));
-        _catalog.Models.Returns(
-        [
-            Model("tiny") with { Languages = ["en", "de"], DetectsLanguage = true },
-            Model("cohere") with { Languages = ["fr", "en"] },
-        ]);
+        var catalog = TestModels.Catalog(
+            TestModels.Create("tiny") with { Languages = ["en", "de"], DetectsLanguage = true },
+            TestModels.Create("cohere") with { Languages = ["fr", "en"] });
         _controller = new SettingsController(
-            _settings, _catalog, new AppPaths("C:\\data"), _folders, _startup, Substitute.For<IAppLog>());
+            _settings.Store, catalog, new AppPaths("C:\\data"), _folders, _startup, Substitute.For<IAppLog>());
     }
 
     [Fact]
@@ -48,7 +41,7 @@ public class SettingsControllerTests
     [Fact]
     public async Task Names_Default_Language()
     {
-        _saved = _saved with { ActiveModelId = "cohere" };
+        _settings.Saved = _settings.Saved with { ActiveModelId = "cohere" };
 
         var state = await _controller.GetSettingsAsync();
 
@@ -58,7 +51,7 @@ public class SettingsControllerTests
     [Fact]
     public async Task Lists_All_Without_Model()
     {
-        _saved = _saved with { ActiveModelId = null };
+        _settings.Saved = _settings.Saved with { ActiveModelId = null };
 
         var state = await _controller.GetSettingsAsync();
 
@@ -70,7 +63,7 @@ public class SettingsControllerTests
     {
         await _controller.SetLanguageAsync("de");
 
-        Assert.Equal("de", _saved.Language);
+        Assert.Equal("de", _settings.Saved.Language);
     }
 
     [Fact]
@@ -79,8 +72,8 @@ public class SettingsControllerTests
         var raised = 0;
         _controller.LanguagesChanged += (_, _) => raised++;
 
-        _settings.Changed += Raise.Event<Action<AppSettings>>(_saved with { ActiveModelId = "cohere" });
-        _settings.Changed += Raise.Event<Action<AppSettings>>(_saved with { ActiveModelId = "cohere", UseGpu = false });
+        _settings.Store.Changed += Raise.Event<Action<AppSettings>>(_settings.Saved with { ActiveModelId = "cohere" });
+        _settings.Store.Changed += Raise.Event<Action<AppSettings>>(_settings.Saved with { ActiveModelId = "cohere", UseGpu = false });
 
         Assert.Equal(1, raised);
     }
@@ -90,7 +83,7 @@ public class SettingsControllerTests
     {
         await _controller.SetUseGpuAsync(false);
 
-        Assert.False(_saved.UseGpu);
+        Assert.False(_settings.Saved.UseGpu);
         Assert.False((await _controller.GetSettingsAsync()).UseGpu);
     }
 
@@ -111,13 +104,23 @@ public class SettingsControllerTests
     }
 
     [Fact]
-    public async Task Saves_Minimize_To_Tray()
+    public async Task Saves_Minimize_To_Taskbar()
     {
-        await _controller.SetMinimizeToTrayAsync(true);
-        _settings.Changed += Raise.Event<Action<AppSettings>>(_saved);
+        await _controller.SetMinimizeToTrayAsync(false);
+        _settings.RaiseChanged();
 
-        Assert.True(_saved.MinimizeToTray);
-        Assert.True(_controller.MinimizeToTray);
+        Assert.False(_settings.Saved.MinimizeToTray);
+        Assert.False(_controller.MinimizeToTray);
+    }
+
+    [Fact]
+    public async Task Saves_Start_Normal()
+    {
+        await _controller.SetStartMinimizedAsync(false);
+        _settings.RaiseChanged();
+
+        Assert.False(_settings.Saved.StartMinimized);
+        Assert.False(_controller.StartMinimized);
     }
 
     [Fact]
@@ -131,9 +134,7 @@ public class SettingsControllerTests
     [Fact]
     public void Names_Unknown_Code()
     {
-        Assert.Equal("Javanese", SettingsController.LanguageName("jw"));
-        Assert.Equal("xx", SettingsController.LanguageName("xx"));
+        Assert.Equal("Javanese", LanguageName.Of("jw"));
+        Assert.Equal("xx", LanguageName.Of("xx"));
     }
-
-    private static ModelInfo Model(string id) => new(id, id, "", id + ".bin", new Uri("https://x/"), 1, "");
 }

@@ -9,7 +9,6 @@ public sealed partial class HotKeyViewModel : LoadableViewModel
     private readonly IHotKeyController _controller;
     private Shortcut? _pending;
     private Shortcut? _shown;
-    private bool _loadingConsume;
 
     public HotKeyViewModel(IHotKeyController controller)
     {
@@ -29,16 +28,15 @@ public sealed partial class HotKeyViewModel : LoadableViewModel
 
     protected override async Task LoadContentAsync()
     {
-        _loadingConsume = true;
-        Consume = await _controller.GetConsumeAsync();
-        _loadingConsume = false;
+        var consume = await _controller.GetConsumeAsync();
+        ShowSaved(() => Consume = consume);
         Show(await _controller.GetCurrentAsync());
     }
 
     // async void is safe here: a failure reaches the app's UI-thread error handler, which logs it.
     async partial void OnConsumeChanged(bool value)
     {
-        if (_loadingConsume || !IsLoaded)
+        if (IsShowingSaved || !IsLoaded)
         {
             return;
         }
@@ -113,5 +111,4 @@ public sealed partial class HotKeyViewModel : LoadableViewModel
         _shown = shortcut;
         BoxText = shortcut.Display;
     }
-
 }

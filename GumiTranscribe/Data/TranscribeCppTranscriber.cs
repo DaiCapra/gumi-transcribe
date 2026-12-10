@@ -44,28 +44,7 @@ public sealed class TranscribeCppTranscriber : ITranscriber, IDisposable
             UnloadCore();
 
             // Loading reads hundreds of megabytes and can take seconds, so keep it off the caller's thread.
-            await Task.Run(() =>
-            {
-                Initialize(allowGpu: accelerator == Accelerator.Gpu, _log);
-
-                if (accelerator == Accelerator.Gpu && (AllowedBackends() & BackendMaskVulkan) == 0)
-                {
-                    _log?.Write("The app started with the GPU off, so it uses the CPU until it restarts");
-                }
-                else if (accelerator == Accelerator.Gpu)
-                {
-                    var status = TryOpen(modelPath, BackendRequest.Auto);
-
-                    if (status == Status.Ok)
-                    {
-                        return;
-                    }
-
-                    _log?.Write($"The GPU could not load the model, using the CPU instead: {StatusString(status)}");
-                }
-
-                OpenOrThrow(modelPath, BackendRequest.Cpu);
-            }, cancellationToken);
+            await Task.Run(() => Load(modelPath, accelerator), cancellationToken);
 
             LoadedModelPath = modelPath;
             _accelerator = accelerator;
@@ -163,6 +142,30 @@ public sealed class TranscribeCppTranscriber : ITranscriber, IDisposable
         }
     }
 
+    /// <summary>Opens the model on the GPU when asked and able, otherwise on the CPU.</summary>
+    private void Load(string modelPath, Accelerator accelerator)
+    {
+        Initialize(allowGpu: accelerator == Accelerator.Gpu, _log);
+
+        if (accelerator == Accelerator.Gpu && (AllowedBackends() & BackendMaskVulkan) == 0)
+        {
+            _log?.Write("The app started with the GPU off, so it uses the CPU until it restarts");
+        }
+        else if (accelerator == Accelerator.Gpu)
+        {
+            var status = TryOpen(modelPath, BackendRequest.Auto);
+
+            if (status == Status.Ok)
+            {
+                return;
+            }
+
+            _log?.Write($"The GPU could not load the model, using the CPU instead: {StatusString(status)}");
+        }
+
+        OpenOrThrow(modelPath, BackendRequest.Cpu);
+    }
+
     private void OpenOrThrow(string modelPath, BackendRequest backend)
     {
         var status = TryOpen(modelPath, backend);
@@ -183,7 +186,7 @@ public sealed class TranscribeCppTranscriber : ITranscriber, IDisposable
         SessionParamsInit(&sessionParams);
         sessionParams.Threads = _threads;
 
-        var path = Encoding.UTF8.GetBytes(modelPath + "\0");
+        var path = NullTerminatedUtf8(modelPath);
         nint session;
         Status status;
 
@@ -240,7 +243,7 @@ public sealed class TranscribeCppTranscriber : ITranscriber, IDisposable
     {
         var run = new RunParams();
         RunParamsInit(&run);
-        var languageBytes = language is null ? null : Encoding.UTF8.GetBytes(language + "\0");
+        var languageBytes = NullTerminatedUtf8(language);
 
         fixed (byte* languagePointer = languageBytes)
         fixed (float* pcm = samples)
@@ -258,7 +261,9 @@ public sealed class TranscribeCppTranscriber : ITranscriber, IDisposable
 
         if (count == 0)
         {
-            return FilterMarker(FullText(_session));
+            var full = FullText(_session);
+
+            return SpeechMarkers.IsMarker(full) ? "" : full.Trim();
         }
 
         var text = new StringBuilder();
@@ -268,19 +273,16 @@ public sealed class TranscribeCppTranscriber : ITranscriber, IDisposable
             var segment = new Segment();
             SegmentInit(&segment);
 
-            if (GetSegment(_session, i, &segment) == Status.Ok && Utf8(segment.Text) is { } segmentText)
+            if (GetSegment(_session, i, &segment) == Status.Ok
+                && Utf8(segment.Text) is { } segmentText
+                && !SpeechMarkers.IsMarker(segmentText))
             {
-                if (!Transcriber.IsNonSpeechMarker(segmentText))
-                {
-                    text.Append(segmentText);
-                }
+                text.Append(segmentText);
             }
         }
 
         return text.ToString().Trim();
     }
-
-    private static string FilterMarker(string text) => Transcriber.IsNonSpeechMarker(text) ? "" : text.Trim();
 
     [System.Runtime.InteropServices.UnmanagedCallersOnly(CallConvs = [typeof(System.Runtime.CompilerServices.CallConvCdecl)])]
     private static unsafe void OnNativeLog(LogLevel level, byte* message, void* userData)

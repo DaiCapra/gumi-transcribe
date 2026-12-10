@@ -103,6 +103,18 @@ public class SettingsStoreTests : IDisposable
     }
 
     [Fact]
+    public void Defaults_To_Tray()
+    {
+        Assert.True(_store.Load().MinimizeToTray);
+    }
+
+    [Fact]
+    public void Defaults_To_Start_Minimized()
+    {
+        Assert.True(_store.Load().StartMinimized);
+    }
+
+    [Fact]
     public void Raises_Changed()
     {
         AppSettings? changed = null;

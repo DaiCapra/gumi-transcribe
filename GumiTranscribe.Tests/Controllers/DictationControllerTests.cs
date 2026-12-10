@@ -9,30 +9,26 @@ public class DictationControllerTests
 {
     private const int OneSecond = AudioSamples.WhisperSampleRate;
 
-    private static readonly ModelInfo _tiny = new("tiny", "Tiny", "", "ggml-tiny.bin", new Uri("https://x/"), 1, "");
+    private static readonly ModelInfo _tiny = TestModels.Create("tiny");
 
     private readonly IKeyboardHook _hook = Substitute.For<IKeyboardHook>();
     private readonly IAudioRecorder _recorder = Substitute.For<IAudioRecorder>();
     private readonly ITranscriber _transcriber = Substitute.For<ITranscriber>();
     private readonly IModelStore _store = Substitute.For<IModelStore>();
     private readonly IAppLog _log = Substitute.For<IAppLog>();
-    private readonly ISettingsStore _settings = Substitute.For<ISettingsStore>();
+    private readonly FakeSettings _settings = new(new AppSettings { ActiveModelId = "tiny", MicrophoneId = "mic-1" });
     private readonly DictationController _controller;
     private readonly List<Transcript> _transcripts = [];
-    private AppSettings _saved = new() { ActiveModelId = "tiny", MicrophoneId = "mic-1" };
 
     public DictationControllerTests()
     {
-        _settings.Load().Returns(_ => _saved);
-        var catalog = Substitute.For<IModelCatalog>();
-        catalog.Models.Returns([_tiny]);
         _store.IsDownloaded(_tiny).Returns(true);
         _store.GetPath(_tiny).Returns("C:\\models\\ggml-tiny.bin");
         _recorder.Stop().Returns(new float[OneSecond]);
         _transcriber.TranscribeAsync(Arg.Any<float[]>(), Arg.Any<string?>(), Arg.Any<CancellationToken>()).Returns("hello world");
 
         _controller = new DictationController(
-            _hook, _recorder, _transcriber, _settings, catalog, _store,
+            _hook, _recorder, _transcriber, _settings.Store, TestModels.Catalog(_tiny), _store,
             Substitute.For<IModelsController>(), _log);
         _controller.Transcribed += _transcripts.Add;
     }
@@ -73,7 +69,7 @@ public class DictationControllerTests
     [Fact]
     public async Task Uses_Cpu_Setting()
     {
-        _saved = _saved with { UseGpu = false };
+        _settings.Saved = _settings.Saved with { UseGpu = false };
 
         await RecordAsync();
 
@@ -96,8 +92,8 @@ public class DictationControllerTests
         _controller.Start();
         await WaitForLoadAsync(Accelerator.Gpu);
 
-        _saved = _saved with { UseGpu = false };
-        _settings.Changed += Raise.Event<Action<AppSettings>>(_saved);
+        _settings.Saved = _settings.Saved with { UseGpu = false };
+        _settings.RaiseChanged();
 
         await WaitForLoadAsync(Accelerator.Cpu);
     }
@@ -105,7 +101,7 @@ public class DictationControllerTests
     [Fact]
     public async Task Errors_Without_Model()
     {
-        _saved = _saved with { ActiveModelId = null };
+        _settings.Saved = _settings.Saved with { ActiveModelId = null };
 
         await _controller.PressAsync();
 
@@ -187,7 +183,7 @@ public class DictationControllerTests
     [Fact]
     public async Task Passes_Language()
     {
-        _saved = _saved with { Language = "en" };
+        _settings.Saved = _settings.Saved with { Language = "en" };
 
         await RecordAsync();
 

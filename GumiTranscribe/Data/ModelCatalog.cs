@@ -42,35 +42,35 @@ public sealed class ModelCatalog(IModelBenchmarks benchmarks) : IModelCatalog
     // Speed and accuracy come from benchmarks.json, written by the GumiTranscribe.Benchmark tool.
     private static readonly ModelInfo[] _files =
     [
-        Create(
+        Whisper(
             "tiny",
             "Tiny",
             "Fastest and smallest, but the least accurate.",
             "ggml-tiny.bin",
             77691713,
             "be07e048e1e599ad46341c8d2a135645097a538221678b7acdd1b1919c6e1b21"),
-        Create(
+        Whisper(
             "base",
             "Base",
             "Fast and light, a little more accurate than Tiny.",
             "ggml-base.bin",
             147951465,
             "60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe"),
-        Create(
+        Whisper(
             "small",
             "Small",
             "A good balance of speed and accuracy.",
             "ggml-small.bin",
             487601967,
             "1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b"),
-        Create(
+        Whisper(
             "medium-q5",
             "Medium (compressed)",
             "More accurate than Small, but slower.",
             "ggml-medium-q5_0.bin",
             539212467,
             "19fea4b380c3a618ec4723c3eef2eb785ffba0d0538cf43f8f235e7b3b34220f"),
-        Create(
+        Whisper(
             "turbo-q5",
             "Large v3 Turbo (compressed)",
             "Near-best accuracy at a reasonable speed.",
@@ -78,7 +78,7 @@ public sealed class ModelCatalog(IModelBenchmarks benchmarks) : IModelCatalog
             574041195,
             "394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2",
             _largeV3Languages),
-        Create(
+        Whisper(
             "turbo",
             "Large v3 Turbo",
             "Most accurate, but the largest and slowest.",
@@ -88,21 +88,18 @@ public sealed class ModelCatalog(IModelBenchmarks benchmarks) : IModelCatalog
             _largeV3Languages),
 
         // Handy's pick of the quants, from its catalog (src-tauri/src/catalog/catalog.json).
-        new(
+        Create(
             "cohere",
             "Cohere Transcribe",
             "Very accurate in 14 languages. Pick the language in Settings.",
+            ModelRepository.CohereTranscribe,
+            ModelRepository.CohereTranscribeRevision,
             "cohere-transcribe-03-2026-Q8_0.gguf",
-            ModelRepository.FileUrl(
-                ModelRepository.CohereTranscribe,
-                ModelRepository.CohereTranscribeRevision,
-                "cohere-transcribe-03-2026-Q8_0.gguf"),
             2410655232,
-            "931916663432fd895423a4291a8400221802b288967ca2d435fc5e3141c9e71e")
-        {
-            Languages = ["en", "fr", "de", "es", "it", "pt", "nl", "pl", "el", "ar", "ja", "zh", "vi", "ko"],
-        },
-        FromHandy(
+            "931916663432fd895423a4291a8400221802b288967ca2d435fc5e3141c9e71e",
+            ["en", "fr", "de", "es", "it", "pt", "nl", "pl", "el", "ar", "ja", "zh", "vi", "ko"],
+            detectsLanguage: false),
+        Create(
             "parakeet-en",
             "Parakeet English",
             "Fast and accurate English. Runs well on any hardware.",
@@ -113,7 +110,7 @@ public sealed class ModelCatalog(IModelBenchmarks benchmarks) : IModelCatalog
             "4b50b6dd862bf6e346929aaf4f5eaacec003bfa3f56462d6c874b41ef2f38795",
             ["en"],
             detectsLanguage: false),
-        FromHandy(
+        Create(
             "parakeet-v3",
             "Parakeet v3",
             "Fast and accurate in 25 European languages.",
@@ -124,7 +121,7 @@ public sealed class ModelCatalog(IModelBenchmarks benchmarks) : IModelCatalog
             "5859f77944efcd8eafa23a6350731960b2b55b2203df51f319665c807d802cc7",
             _europeanLanguages,
             detectsLanguage: true),
-        FromHandy(
+        Create(
             "parakeet-ultra",
             "Parakeet Ultra",
             "The most accurate Parakeet for 25 European languages.",
@@ -135,7 +132,7 @@ public sealed class ModelCatalog(IModelBenchmarks benchmarks) : IModelCatalog
             "007a59761e9258779f189df396b50d12b83bb5b79e66df4b955c230d2f2a0a59",
             _europeanLanguages,
             detectsLanguage: true),
-        FromHandy(
+        Create(
             "cohere-2-nano",
             "Cohere Transcribe 2 Nano",
             "Fast and accurate in 14 languages on any hardware.",
@@ -146,7 +143,7 @@ public sealed class ModelCatalog(IModelBenchmarks benchmarks) : IModelCatalog
             "2afb16bce03e75f2c25aefc3dbc0eaba8734a98a6ddb3bba50147d6b6fcbcd89",
             ["en", "fr", "de", "it", "es", "pt", "el", "nl", "pl", "zh", "ja", "ko", "vi", "ar"],
             detectsLanguage: true),
-        FromHandy(
+        Create(
             "canary-flash",
             "Canary Flash",
             "Tiny and fast, in English, German, Spanish and French.",
@@ -157,7 +154,7 @@ public sealed class ModelCatalog(IModelBenchmarks benchmarks) : IModelCatalog
             "f942ab746040b531a29ab78ca3afc8dc9564efd8e4c942b5541e53644be9c408",
             ["en", "de", "es", "fr"],
             detectsLanguage: false),
-        FromHandy(
+        Create(
             "parakeet-110m",
             "Parakeet Tiny",
             "Tiny English model, nearly instant even on a CPU.",
@@ -168,7 +165,7 @@ public sealed class ModelCatalog(IModelBenchmarks benchmarks) : IModelCatalog
             "7dd44c74a331d788a4e5f8b16913b3feb29ced22cf5613aad0e0f6cd30516296",
             ["en"],
             detectsLanguage: false),
-        FromHandy(
+        Create(
             "qwen3-asr",
             "Qwen3-ASR 1.7B",
             "Top accuracy in 30 languages. Slow without a GPU.",
@@ -184,7 +181,7 @@ public sealed class ModelCatalog(IModelBenchmarks benchmarks) : IModelCatalog
             detectsLanguage: true),
     ];
 
-    private static ModelInfo FromHandy(
+    private static ModelInfo Create(
         string id,
         string name,
         string description,
@@ -201,7 +198,8 @@ public sealed class ModelCatalog(IModelBenchmarks benchmarks) : IModelCatalog
             DetectsLanguage = detectsLanguage,
         };
 
-    private static ModelInfo Create(
+    /// <summary>A Whisper model from whisper.cpp's repository. Whisper always detects the language.</summary>
+    private static ModelInfo Whisper(
         string id,
         string name,
         string description,
@@ -209,16 +207,15 @@ public sealed class ModelCatalog(IModelBenchmarks benchmarks) : IModelCatalog
         long sizeBytes,
         string sha256,
         IReadOnlyList<string>? languages = null) =>
-        new(
+        Create(
             id,
             name,
             description,
+            ModelRepository.WhisperCpp,
+            ModelRepository.WhisperCppRevision,
             fileName,
-            ModelRepository.FileUrl(ModelRepository.WhisperCpp, ModelRepository.WhisperCppRevision, fileName),
             sizeBytes,
-            sha256)
-        {
-            Languages = languages ?? _whisperLanguages,
-            DetectsLanguage = true,
-        };
+            sha256,
+            languages ?? _whisperLanguages,
+            detectsLanguage: true);
 }

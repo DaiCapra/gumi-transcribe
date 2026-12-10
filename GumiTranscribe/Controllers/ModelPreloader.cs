@@ -1,0 +1,93 @@
+using System.Diagnostics;
+using GumiTranscribe.Data;
+
+namespace GumiTranscribe.Controllers;
+
+/// <summary>
+/// Loads the active model ahead of time, so the first clip after starting or switching models isn't slow,
+/// and tracks which model is loading.
+/// </summary>
+internal sealed class ModelPreloader(ITranscriber transcriber, IAppLog log)
+{
+    private readonly object _lock = new();
+    private (string? Path, Accelerator Accelerator) _wanted;
+    private string? _loadingModelId;
+    private int _generation;
+
+    /// <summary><see cref="LoadingModelId"/> changed. May be raised on any thread.</summary>
+    public event Action? LoadingChanged;
+
+    public string? LoadingModelId
+    {
+        get
+        {
+            lock (_lock)
+            {
+                return _loadingModelId;
+            }
+        }
+    }
+
+    /// <summary>Loads the model at <paramref name="path"/>, or unloads when <paramref name="model"/> is null.</summary>
+    public async Task LoadAsync(ModelInfo? model, string? path, Accelerator accelerator)
+    {
+        // Models raise Changed many times a second while downloading, and settings change for unrelated
+        // reasons; only act when the model or the accelerator changes.
+        int generation;
+        lock (_lock)
+        {
+            if (_wanted == (path, accelerator))
+            {
+                return;
+            }
+
+            _wanted = (path, accelerator);
+            generation = ++_generation;
+        }
+
+        SetLoading(generation, model?.Id);
+
+        try
+        {
+            if (model is null)
+            {
+                await transcriber.UnloadAsync();
+                return;
+            }
+
+            var started = Stopwatch.GetTimestamp();
+            await transcriber.LoadAsync(path!, accelerator);
+            log.Write($"Loaded {model.Name} on {transcriber.Device} in {Stopwatch.GetElapsedTime(started).TotalSeconds:F1} s");
+        }
+        catch (Exception ex)
+        {
+            log.Write($"Could not load {model?.Name}: {ex.Message}");
+
+            lock (_lock)
+            {
+                _wanted = default;
+            }
+        }
+        finally
+        {
+            // A newer load may have started meanwhile; it clears its own.
+            SetLoading(generation, null);
+        }
+    }
+
+    // Only the latest load sets the loading model, so an older one finishing late does not clear it.
+    private void SetLoading(int generation, string? modelId)
+    {
+        lock (_lock)
+        {
+            if (generation != _generation || _loadingModelId == modelId)
+            {
+                return;
+            }
+
+            _loadingModelId = modelId;
+        }
+
+        LoadingChanged?.Invoke();
+    }
+}

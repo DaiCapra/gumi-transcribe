@@ -23,4 +23,12 @@ public class FuzzyMatchTests
     {
         Assert.False(FuzzyMatch.Matches(query, "Large v3 Turbo"));
     }
+
+    [Theory]
+    [InlineData("trb", true)]
+    [InlineData("lgtrb", false)]
+    public void Matches_Within_Words(string query, bool expected)
+    {
+        Assert.Equal(expected, FuzzyMatch.MatchesWords(query, "Large v3 Turbo"));
+    }
 }

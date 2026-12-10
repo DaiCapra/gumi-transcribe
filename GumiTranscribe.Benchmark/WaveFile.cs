@@ -2,7 +2,6 @@ namespace GumiTranscribe.Benchmark;
 
 /// <summary>
 /// Reads 16 kHz mono WAV as float samples, from 32-bit float (FLEURS) or 16-bit PCM.
-/// Whisper.net's own reader takes only 16-bit PCM.
 /// </summary>
 public static class WaveFile
 {

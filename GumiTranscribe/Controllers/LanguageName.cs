@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace GumiTranscribe.Presentation.Models;
+namespace GumiTranscribe.Controllers;
 
 /// <summary>English names for the language codes the models list, such as "sv" for Swedish.</summary>
 public static class LanguageName

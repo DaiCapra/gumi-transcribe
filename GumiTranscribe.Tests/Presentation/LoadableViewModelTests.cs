@@ -50,11 +50,51 @@ public class LoadableViewModelTests
         Assert.Equal(2, _viewModel.Loads);
     }
 
+    [Fact]
+    public void Skips_Save_While_Showing()
+    {
+        var saves = 0;
+
+        _viewModel.Show(() => _viewModel.Save(() => saves++));
+
+        Assert.Equal(0, saves);
+    }
+
+    [Fact]
+    public void Saves_User_Change()
+    {
+        var saves = 0;
+
+        _viewModel.Save(() => saves++);
+
+        Assert.Equal(1, saves);
+    }
+
+    [Fact]
+    public void Runs_Inline_Without_Context()
+    {
+        var ran = false;
+
+        _viewModel.Run(() => ran = true);
+
+        Assert.True(ran);
+    }
+
     private sealed class FakeViewModel : LoadableViewModel
     {
         public TaskCompletionSource Content { get; set; } = new();
 
         public int Loads { get; private set; }
+
+        public void Show(Action show) => ShowSaved(show);
+
+        public void Save(Action save) => SaveUnlessShowingAsync(() =>
+        {
+            save();
+            return Task.CompletedTask;
+        });
+
+        public void Run(Action action) => OnUiThread(action);
 
         protected override Task LoadContentAsync()
         {

@@ -4,38 +4,27 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:presentation="clr-namespace:GumiTranscribe.Presentation"
+             xmlns:controls="clr-namespace:GumiTranscribe.Presentation.Controls"
              xmlns:local="clr-namespace:GumiTranscribe.Presentation.HotKey"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=local:HotKeyViewModel}">
-    <presentation:LoadingView.Resources>
-        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
-        <Style x:Key="HiddenWhenNoError" TargetType="TextBlock">
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding Error}" Value="{x:Null}">
-                    <Setter Property="Visibility" Value="Collapsed" />
-                </DataTrigger>
-            </Style.Triggers>
-        </Style>
-    </presentation:LoadingView.Resources>
+    <ContentControl Style="{StaticResource LoadingContent}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
 
-    <Grid>
-    <Control Style="{StaticResource Spinner}"
-             Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibility}}" />
+            <StackPanel MaxWidth="520" HorizontalAlignment="Left">
+                <TextBlock Text="Hotkey" Style="{StaticResource PageTitle}" />
 
-    <Grid Visibility="{Binding IsLoaded, Converter={StaticResource BoolToVisibility}}">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
-
-        <StackPanel MaxWidth="520" HorizontalAlignment="Left">
-            <TextBlock Text="Hotkey" FontSize="20" Margin="0,0,0,20" />
-
-            <Grid HorizontalAlignment="Left" MinWidth="280">
                 <!-- Takes focus only when clicked, so switching to this tab never starts capturing. -->
                 <TextBox x:Name="ShortcutBox"
                          Text="{Binding BoxText, Mode=OneWay}"
+                         controls:Placeholder.Text="Press a key combination…"
                          ToolTip="Click and press a key or combination."
+                         HorizontalAlignment="Left"
+                         MinWidth="280"
                          IsReadOnly="True"
                          IsReadOnlyCaretVisible="False"
                          Focusable="False"
@@ -45,42 +34,29 @@
                          LostKeyboardFocus="OnShortcutBlur"
                          PreviewKeyDown="OnShortcutKeyDown"
                          PreviewKeyUp="OnShortcutKeyUp" />
-                <TextBlock Text="Press a key combination…"
-                           FontSize="16"
-                           Foreground="{DynamicResource MutedTextBrush}"
-                           Margin="11,0,0,0"
-                           VerticalAlignment="Center"
-                           IsHitTestVisible="False">
+                <TextBlock Text="{Binding Error}" Margin="0,6,0,0">
                     <TextBlock.Style>
-                        <Style TargetType="TextBlock">
-                            <Setter Property="Visibility" Value="Collapsed" />
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource ErrorText}">
                             <Style.Triggers>
-                                <DataTrigger Binding="{Binding BoxText}" Value="">
-                                    <Setter Property="Visibility" Value="Visible" />
+                                <DataTrigger Binding="{Binding Error}" Value="{x:Null}">
+                                    <Setter Property="Visibility" Value="Collapsed" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
                     </TextBlock.Style>
                 </TextBlock>
-            </Grid>
-            <TextBlock Text="{Binding Error}"
-                       Style="{StaticResource HiddenWhenNoError}"
-                       Foreground="{DynamicResource ErrorTextBrush}"
-                       FontSize="12"
-                       TextWrapping="Wrap"
-                       Margin="0,6,0,0" />
 
-            <CheckBox IsChecked="{Binding Consume}"
-                      ToolTip="Other apps don't get the key while you hold it."
-                      Margin="0,20,0,0">
-                <TextBlock Text="Consume the key press" />
-            </CheckBox>
-        </StackPanel>
+                <CheckBox IsChecked="{Binding Consume}"
+                          ToolTip="Other apps don't get the key while you hold it."
+                          Margin="0,20,0,0">
+                    <TextBlock Text="Consume the key press" />
+                </CheckBox>
+            </StackPanel>
 
-        <Button Grid.Row="1"
-                Content="Reset to default"
-                HorizontalAlignment="Left"
-                Command="{Binding ResetCommand}" />
-    </Grid>
-    </Grid>
+            <Button Grid.Row="1"
+                    Content="Reset to default"
+                    HorizontalAlignment="Left"
+                    Command="{Binding ResetCommand}" />
+        </Grid>
+    </ContentControl>
 </presentation:LoadingView>

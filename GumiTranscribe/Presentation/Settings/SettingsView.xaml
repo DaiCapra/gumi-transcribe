@@ -8,52 +8,50 @@
              xmlns:languages="clr-namespace:GumiTranscribe.Presentation.Languages"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=local:SettingsViewModel}">
-    <presentation:LoadingView.Resources>
-        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
-    </presentation:LoadingView.Resources>
+    <ContentControl Style="{StaticResource LoadingContent}">
+        <StackPanel MaxWidth="520" HorizontalAlignment="Left">
+            <TextBlock Text="Settings" Style="{StaticResource PageTitle}" />
 
-    <Grid>
-    <Control Style="{StaticResource Spinner}"
-             Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibility}}" />
+            <TextBlock Text="Language" Margin="0,0,0,6" />
+            <languages:LanguagePicker DataContext="{Binding LanguagePicker}"
+                                      ToolTip="The language you speak. Lists the active model's languages." />
 
-    <StackPanel MaxWidth="520"
-                HorizontalAlignment="Left"
-                Visibility="{Binding IsLoaded, Converter={StaticResource BoolToVisibility}}">
-        <TextBlock Text="Settings" FontSize="20" Margin="0,0,0,20" />
+            <CheckBox IsChecked="{Binding UseGpu}"
+                      ToolTip="Falls back to the CPU when there is no GPU."
+                      Margin="0,24,0,0">
+                <TextBlock Text="Use GPU" />
+            </CheckBox>
 
-        <TextBlock Text="Language" Margin="0,0,0,6" />
-        <languages:LanguagePicker DataContext="{Binding LanguagePicker}"
-                                  ToolTip="The language you speak. Lists the active model's languages." />
+            <CheckBox IsChecked="{Binding StartWithWindows}" Margin="0,12,0,0">
+                <TextBlock Text="Start with Windows" />
+            </CheckBox>
 
-        <CheckBox IsChecked="{Binding UseGpu}"
-                  ToolTip="Falls back to the CPU when there is no GPU."
-                  Margin="0,24,0,0">
-            <TextBlock Text="Use GPU" />
-        </CheckBox>
+            <TextBlock Text="Minimize to" Margin="0,24,0,6" />
+            <ComboBox ItemsSource="{Binding MinimizeOptions}"
+                      DisplayMemberPath="Name"
+                      SelectedValuePath="ToTray"
+                      SelectedValue="{Binding MinimizeToTray}" />
 
-        <CheckBox IsChecked="{Binding StartWithWindows}" Margin="0,12,0,0">
-            <TextBlock Text="Start with Windows" />
-        </CheckBox>
+            <TextBlock Text="On startup" Margin="0,24,0,6" />
+            <ComboBox ItemsSource="{Binding StartupOptions}"
+                      DisplayMemberPath="Name"
+                      SelectedValuePath="Minimized"
+                      SelectedValue="{Binding StartMinimized}"
+                      ToolTip="Minimized goes to the tray or the taskbar, as chosen above." />
 
-        <TextBlock Text="Minimize to" Margin="0,24,0,6" />
-        <ComboBox ItemsSource="{Binding MinimizeOptions}"
-                  DisplayMemberPath="Name"
-                  SelectedValuePath="ToTray"
-                  SelectedValue="{Binding MinimizeToTray}" />
+            <TextBlock Text="Data folder" Margin="0,24,0,6" />
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
 
-        <TextBlock Text="Data folder" Margin="0,24,0,6" />
-        <Grid>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-
-            <TextBox Text="{Binding DataFolder, Mode=OneWay}" IsReadOnly="True" />
-            <Button Grid.Column="1"
-                    Content="Open folder"
-                    Margin="8,0,0,0"
-                    Command="{Binding OpenDataFolderCommand}" />
-        </Grid>
-    </StackPanel>
-    </Grid>
+                <TextBox Text="{Binding DataFolder, Mode=OneWay}" IsReadOnly="True" />
+                <Button Grid.Column="1"
+                        Content="Open folder"
+                        Margin="8,0,0,0"
+                        Command="{Binding OpenDataFolderCommand}" />
+            </Grid>
+        </StackPanel>
+    </ContentControl>
 </presentation:LoadingView>

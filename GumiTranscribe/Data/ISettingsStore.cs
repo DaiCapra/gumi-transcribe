@@ -23,8 +23,11 @@ public sealed record AppSettings
     /// <summary>Save each transcript to the history folder. Off by default, so nothing is written until asked.</summary>
     public bool HistoryEnabled { get; init; }
 
-    /// <summary>Minimizing hides the window to the system tray instead of the taskbar.</summary>
-    public bool MinimizeToTray { get; init; }
+    /// <summary>Minimizing hides the window to the system tray instead of the taskbar. On by default.</summary>
+    public bool MinimizeToTray { get; init; } = true;
+
+    /// <summary>Start minimized, to the tray or the taskbar as <see cref="MinimizeToTray"/> says. On by default.</summary>
+    public bool StartMinimized { get; init; } = true;
 }
 
 public interface ISettingsStore

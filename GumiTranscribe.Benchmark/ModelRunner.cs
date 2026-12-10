@@ -1,7 +1,5 @@
 using System.Diagnostics;
-using System.Text;
 using GumiTranscribe.Data;
-using Whisper.net;
 
 namespace GumiTranscribe.Benchmark;
 
@@ -12,17 +10,10 @@ public sealed record RunResult(IReadOnlyList<string> Transcripts, double AudioSe
     public double RealTimeFactor => ProcessingSeconds > 0 ? AudioSeconds / ProcessingSeconds : 0;
 }
 
-public enum Engine
-{
-    WhisperNet,
-    TranscribeCpp,
-}
-
 /// <summary>Transcribes clips with one model and times it.</summary>
 public static class ModelRunner
 {
     public static async Task<RunResult> RunAsync(
-        Engine engine,
         string modelPath,
         IReadOnlyList<FleursClip> clips,
         int threads,
@@ -33,20 +24,6 @@ public static class ModelRunner
         // Read up front, so only transcription is timed.
         var audio = clips.Select(clip => WaveFile.ReadSamples(clip.AudioPath)).ToList();
 
-        return engine == Engine.WhisperNet
-            ? await RunWhisperNetAsync(modelPath, clips, audio, threads, gpu, onClip, cancellationToken)
-            : await RunTranscribeCppAsync(modelPath, clips, audio, threads, gpu, onClip, cancellationToken);
-    }
-
-    private static async Task<RunResult> RunTranscribeCppAsync(
-        string modelPath,
-        IReadOnlyList<FleursClip> clips,
-        List<float[]> audio,
-        int threads,
-        bool gpu,
-        Action<int, string> onClip,
-        CancellationToken cancellationToken)
-    {
         using var transcriber = new TranscribeCppTranscriber(threads: threads);
         await transcriber.LoadAsync(modelPath, gpu ? Accelerator.Gpu : Accelerator.Cpu, cancellationToken);
 
@@ -56,24 +33,6 @@ public static class ModelRunner
         }
 
         return await TimeAsync(clips, audio, samples => transcriber.TranscribeAsync(samples, "en", cancellationToken), onClip);
-    }
-
-    private static async Task<RunResult> RunWhisperNetAsync(
-        string modelPath,
-        IReadOnlyList<FleursClip> clips,
-        List<float[]> audio,
-        int threads,
-        bool gpu,
-        Action<int, string> onClip,
-        CancellationToken cancellationToken)
-    {
-        using var factory = WhisperFactory.FromPath(modelPath, new WhisperFactoryOptions { UseGpu = gpu });
-        await using var processor = factory.CreateBuilder()
-            .WithLanguage("en")
-            .WithThreads(threads)
-            .Build();
-
-        return await TimeAsync(clips, audio, samples => TranscribeAsync(processor, samples, cancellationToken), onClip);
     }
 
     private static async Task<RunResult> TimeAsync(
@@ -99,17 +58,5 @@ public static class ModelRunner
         }
 
         return new RunResult(transcripts, clips.Sum(clip => clip.Seconds), processing.TotalSeconds);
-    }
-
-    private static async Task<string> TranscribeAsync(WhisperProcessor processor, float[] samples, CancellationToken cancellationToken)
-    {
-        var text = new StringBuilder();
-
-        await foreach (var segment in processor.ProcessAsync(samples, cancellationToken))
-        {
-            text.Append(segment.Text);
-        }
-
-        return text.ToString().Trim();
     }
 }

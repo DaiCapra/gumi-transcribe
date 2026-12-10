@@ -29,6 +29,7 @@ public sealed class DictationController : IDictationController, IDisposable
     private readonly IModelCatalog _catalog;
     private readonly IModelStore _store;
     private readonly IModelsController _models;
+    private readonly ModelPreloader _preloader;
     private readonly TimeProvider _time;
     private readonly IAppLog _log;
     private readonly object _lock = new();
@@ -38,14 +39,10 @@ public sealed class DictationController : IDictationController, IDisposable
     private readonly object _levelLock = new();
 
     private DictationState _state = new(DictationStatus.Idle);
-    private ModelInfo? _recordingModel;
-    private Task? _recordingStart;
-    private DateTimeOffset _recordingStartedAt;
+
+    // Set exactly while the state is Recording.
+    private Recording? _recording;
     private float _peakLevel;
-    private ITimer? _maxDurationTimer;
-    private (string? Path, Accelerator Accelerator) _wanted;
-    private string? _loadingModelId;
-    private int _loadGeneration;
 
     public DictationController(
         IKeyboardHook hook,
@@ -67,6 +64,7 @@ public sealed class DictationController : IDictationController, IDisposable
         _models = models;
         _log = log;
         _time = time ?? TimeProvider.System;
+        _preloader = new ModelPreloader(transcriber, log);
 
         _recorder.Level += OnLevel;
     }
@@ -77,18 +75,13 @@ public sealed class DictationController : IDictationController, IDisposable
 
     public event Action<Transcript>? Transcribed;
 
-    public event Action? LoadingChanged;
-
-    public string? LoadingModelId
+    public event Action? LoadingChanged
     {
-        get
-        {
-            lock (_lock)
-            {
-                return _loadingModelId;
-            }
-        }
+        add => _preloader.LoadingChanged += value;
+        remove => _preloader.LoadingChanged -= value;
     }
+
+    public string? LoadingModelId => _preloader.LoadingModelId;
 
     public DictationState State
     {
@@ -117,14 +110,13 @@ public sealed class DictationController : IDictationController, IDisposable
         }
 
         _models.Changed += (_, _) => _ = PreloadAsync();
-        _settings.Changed += changed => _ = PreloadAsync();
+        _settings.Changed += settings => _ = PreloadAsync();
         _ = PreloadAsync();
     }
 
     public async Task PressAsync()
     {
-        string? microphoneId;
-        Task start;
+        Recording recording;
 
         lock (_lock)
         {
@@ -137,7 +129,7 @@ public sealed class DictationController : IDictationController, IDisposable
 
             if (model is null)
             {
-                SetState(new DictationState(DictationStatus.Idle, "Download a model on the Models tab first."));
+                SetIdle("Download a model on the Models tab first.");
                 return;
             }
 
@@ -146,20 +138,21 @@ public sealed class DictationController : IDictationController, IDisposable
                 _peakLevel = 0;
             }
 
-            microphoneId = _settings.Load().MicrophoneId;
+            var microphoneId = _settings.Load().MicrophoneId;
 
             // Opening the device can take a moment, so it runs off the UI thread. Release waits for it.
-            start = Task.Run(() => _recorder.Start(microphoneId));
-            _recordingStart = start;
-            _recordingModel = model;
-            _recordingStartedAt = _time.GetUtcNow();
-            _maxDurationTimer = _time.CreateTimer(_ => _ = ReleaseAsync(), null, MaxDuration, Timeout.InfiniteTimeSpan);
+            recording = new Recording(
+                Task.Run(() => _recorder.Start(microphoneId)),
+                model,
+                _time.GetUtcNow(),
+                _time.CreateTimer(_ => _ = ReleaseAsync(), null, MaxDuration, Timeout.InfiniteTimeSpan));
+            _recording = recording;
             SetState(new DictationState(DictationStatus.Recording));
         }
 
         try
         {
-            await start;
+            await recording.Start;
             _log.Write("Recording started");
         }
         catch (AudioDeviceException ex)
@@ -169,10 +162,10 @@ public sealed class DictationController : IDictationController, IDisposable
             lock (_lock)
             {
                 // Release may already have handled it.
-                if (_recordingStart == start && _state.Status == DictationStatus.Recording)
+                if (_recording == recording)
                 {
-                    StopTimer();
-                    SetState(new DictationState(DictationStatus.Idle, ex.Message));
+                    EndRecording();
+                    SetIdle(ex.Message);
                 }
             }
         }
@@ -180,9 +173,7 @@ public sealed class DictationController : IDictationController, IDisposable
 
     public async Task ReleaseAsync()
     {
-        Task start;
-        ModelInfo model;
-        DateTimeOffset recordedAt;
+        Recording recording;
 
         lock (_lock)
         {
@@ -191,44 +182,23 @@ public sealed class DictationController : IDictationController, IDisposable
                 return;
             }
 
-            StopTimer();
-            start = _recordingStart!;
-            model = _recordingModel!;
-            recordedAt = _recordingStartedAt;
+            recording = EndRecording();
 
             // Busy from here, so a new press waits until this clip is done.
             SetState(new DictationState(DictationStatus.Transcribing));
         }
 
-        float[] samples;
+        var samples = await StopRecorderAsync(recording);
 
-        try
+        if (samples is null)
         {
-            await start;
-
-            // Stopping waits for the audio driver and resamples the whole clip, so it runs off the UI thread.
-            samples = await Task.Run(_recorder.Stop);
-        }
-        catch (AudioDeviceException ex)
-        {
-            _log.Write($"Recording failed: {ex.Message}");
-            SetIdle(ex.Message);
             return;
         }
 
         var duration = TimeSpan.FromSeconds((double)samples.Length / AudioSamples.WhisperSampleRate);
-        float peakLevel;
-
-        lock (_levelLock)
-        {
-            peakLevel = _peakLevel;
-        }
-
         _log.Write($"Recording stopped after {duration.TotalSeconds:F1} s");
 
-        var skipReason = duration < MinDuration ? "Too short. Hold the hotkey while you speak."
-            : peakLevel < SilenceLevel ? "Nothing was heard. Check the microphone in Settings."
-            : null;
+        var skipReason = SkipReason(duration, PeakLevel());
 
         if (skipReason is not null)
         {
@@ -236,6 +206,60 @@ public sealed class DictationController : IDictationController, IDisposable
             SetIdle(skipReason);
             return;
         }
+
+        await TranscribeAsync(samples, recording, duration);
+    }
+
+    /// <summary>
+    /// The language to ask the model for: the chosen one when the model lists it, otherwise automatic.
+    /// Automatic is null for a model that detects the language, and English for one that can't.
+    /// </summary>
+    public static string? LanguageFor(ModelInfo model, string? chosen)
+    {
+        if (chosen is not null && model.Languages.Contains(chosen))
+        {
+            return chosen;
+        }
+
+        return model.DetectsLanguage ? null : model.Languages.Contains("en") ? "en" : model.Languages[0];
+    }
+
+    public void Dispose()
+    {
+        _recorder.Level -= OnLevel;
+        _recording?.Timer.Dispose();
+    }
+
+    private static string? SkipReason(TimeSpan duration, float peakLevel) =>
+        duration < MinDuration ? "Too short. Hold the hotkey while you speak."
+        : peakLevel < SilenceLevel ? "Nothing was heard. Check the microphone in Settings."
+        : null;
+
+    private void OnHookPressed() => _ = PressAsync();
+
+    private void OnHookReleased() => _ = ReleaseAsync();
+
+    /// <summary>Returns the clip, or null after a device failure, which leaves the state Idle.</summary>
+    private async Task<float[]?> StopRecorderAsync(Recording recording)
+    {
+        try
+        {
+            await recording.Start;
+
+            // Stopping waits for the audio driver and resamples the whole clip, so it runs off the UI thread.
+            return await Task.Run(_recorder.Stop);
+        }
+        catch (AudioDeviceException ex)
+        {
+            _log.Write($"Recording failed: {ex.Message}");
+            SetIdle(ex.Message);
+            return null;
+        }
+    }
+
+    private async Task TranscribeAsync(float[] samples, Recording recording, TimeSpan duration)
+    {
+        var model = recording.Model;
 
         try
         {
@@ -262,7 +286,8 @@ public sealed class DictationController : IDictationController, IDisposable
             }
 
             SetIdle(null);
-            Transcribed?.Invoke(new Transcript(text, recordedAt, duration, model.Id, model.Name, processing, _transcriber.UsesGpu));
+            Transcribed?.Invoke(new Transcript(
+                text, recording.StartedAt, duration, model.Id, model.Name, processing, _transcriber.UsesGpu));
         }
         catch (Exception ex)
         {
@@ -271,35 +296,14 @@ public sealed class DictationController : IDictationController, IDisposable
         }
     }
 
-    /// <summary>
-    /// The language to ask the model for: the chosen one when the model lists it, otherwise automatic.
-    /// Automatic is null for a model that detects the language, and English for one that can't.
-    /// </summary>
-    public static string? LanguageFor(ModelInfo model, string? chosen)
-    {
-        if (chosen is not null && model.Languages.Contains(chosen))
-        {
-            return chosen;
-        }
-
-        return model.DetectsLanguage ? null : model.Languages.Contains("en") ? "en" : model.Languages[0];
-    }
-
-    public void Dispose()
-    {
-        _recorder.Level -= OnLevel;
-        _maxDurationTimer?.Dispose();
-    }
-
-    private void OnHookPressed() => _ = PressAsync();
-
-    private void OnHookReleased() => _ = ReleaseAsync();
-
     // Called under _lock.
-    private void StopTimer()
+    private Recording EndRecording()
     {
-        _maxDurationTimer?.Dispose();
-        _maxDurationTimer = null;
+        var recording = _recording!;
+        _recording = null;
+        recording.Timer.Dispose();
+
+        return recording;
     }
 
     private void OnLevel(float level)
@@ -312,82 +316,24 @@ public sealed class DictationController : IDictationController, IDisposable
         LevelChanged?.Invoke(level);
     }
 
-    /// <summary>Loads the active model ahead of time, so the first clip after starting or switching models isn't slow.</summary>
-    private async Task PreloadAsync()
+    private float PeakLevel()
     {
-        var model = await Task.Run(ActiveModel);
-        var path = model is null ? null : _store.GetPath(model);
-        var accelerator = CurrentAccelerator();
-
-        // Models raise Changed many times a second while downloading, and settings change for unrelated
-        // reasons; only act when the model or the accelerator changes.
-        int generation;
-        lock (_lock)
+        lock (_levelLock)
         {
-            if (_wanted == (path, accelerator))
-            {
-                return;
-            }
-
-            _wanted = (path, accelerator);
-            generation = ++_loadGeneration;
-        }
-
-        SetLoading(generation, model?.Id);
-
-        try
-        {
-            if (model is null)
-            {
-                await _transcriber.UnloadAsync();
-                return;
-            }
-
-            var started = Stopwatch.GetTimestamp();
-            await _transcriber.LoadAsync(path!, accelerator);
-            _log.Write($"Loaded {model.Name} on {_transcriber.Device} in {Stopwatch.GetElapsedTime(started).TotalSeconds:F1} s");
-        }
-        catch (Exception ex)
-        {
-            _log.Write($"Could not load {model?.Name}: {ex.Message}");
-
-            lock (_lock)
-            {
-                _wanted = default;
-            }
-        }
-        finally
-        {
-            // A newer load may have started meanwhile; it clears its own.
-            SetLoading(generation, null);
+            return _peakLevel;
         }
     }
 
-    // Only the latest load sets the loading model, so an older one finishing late does not clear it.
-    private void SetLoading(int generation, string? modelId)
+    private async Task PreloadAsync()
     {
-        lock (_lock)
-        {
-            if (generation != _loadGeneration || _loadingModelId == modelId)
-            {
-                return;
-            }
+        var model = await Task.Run(ActiveModel);
 
-            _loadingModelId = modelId;
-        }
-
-        LoadingChanged?.Invoke();
+        await _preloader.LoadAsync(model, model is null ? null : _store.GetPath(model), CurrentAccelerator());
     }
 
     private Accelerator CurrentAccelerator() => _settings.Load().UseGpu ? Accelerator.Gpu : Accelerator.Cpu;
 
-    private ModelInfo? ActiveModel()
-    {
-        var id = _settings.Load().ActiveModelId;
-        var model = _catalog.Models.FirstOrDefault(m => m.Id == id);
-
-        return model is not null && _store.IsDownloaded(model) ? model : null;
-    }
+    private ModelInfo? ActiveModel() => _catalog.FindDownloaded(_store, _settings.Load().ActiveModelId);
 
     private void SetIdle(string? message)
     {
@@ -402,5 +348,17 @@ public sealed class DictationController : IDictationController, IDisposable
     {
         _state = state;
         StateChanged?.Invoke(state);
+    }
+
+    /// <summary>A clip being recorded: the task that opens the microphone, and the timer that ends it.</summary>
+    private sealed class Recording(Task start, ModelInfo model, DateTimeOffset startedAt, ITimer timer)
+    {
+        public Task Start { get; } = start;
+
+        public ModelInfo Model { get; } = model;
+
+        public DateTimeOffset StartedAt { get; } = startedAt;
+
+        public ITimer Timer { get; } = timer;
     }
 }

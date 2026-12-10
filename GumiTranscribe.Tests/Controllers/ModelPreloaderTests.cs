@@ -1,0 +1,49 @@
+using NSubstitute;
+using NSubstitute.ExceptionExtensions;
+using GumiTranscribe.Controllers;
+using GumiTranscribe.Data;
+
+namespace GumiTranscribe.Tests.Controllers;
+
+public class ModelPreloaderTests
+{
+    private static readonly ModelInfo _tiny = TestModels.Create("tiny");
+
+    private readonly ITranscriber _transcriber = Substitute.For<ITranscriber>();
+    private readonly ModelPreloader _preloader;
+
+    public ModelPreloaderTests()
+    {
+        _preloader = new ModelPreloader(_transcriber, Substitute.For<IAppLog>());
+    }
+
+    [Fact]
+    public async Task Loads_Once()
+    {
+        await _preloader.LoadAsync(_tiny, "tiny.bin", Accelerator.Gpu);
+        await _preloader.LoadAsync(_tiny, "tiny.bin", Accelerator.Gpu);
+
+        await _transcriber.Received(1).LoadAsync("tiny.bin", Accelerator.Gpu, Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Retries_After_Failure()
+    {
+        _transcriber.LoadAsync(Arg.Any<string>(), Arg.Any<Accelerator>(), Arg.Any<CancellationToken>())
+            .ThrowsAsync(new InvalidOperationException("boom"));
+
+        await _preloader.LoadAsync(_tiny, "tiny.bin", Accelerator.Gpu);
+        await _preloader.LoadAsync(_tiny, "tiny.bin", Accelerator.Gpu);
+
+        await _transcriber.Received(2).LoadAsync("tiny.bin", Accelerator.Gpu, Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Unloads_Without_Model()
+    {
+        await _preloader.LoadAsync(_tiny, "tiny.bin", Accelerator.Gpu);
+        await _preloader.LoadAsync(null, null, Accelerator.Gpu);
+
+        await _transcriber.Received(1).UnloadAsync();
+    }
+}

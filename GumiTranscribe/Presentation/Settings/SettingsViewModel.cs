@@ -8,15 +8,10 @@ namespace GumiTranscribe.Presentation.Settings;
 public sealed partial class SettingsViewModel : LoadableViewModel
 {
     private readonly ISettingsController _controller;
-    private readonly SynchronizationContext? _context;
-
-    // Set while values come from the controller, so showing them doesn't save them back.
-    private bool _showing;
 
     public SettingsViewModel(ISettingsController controller)
     {
         _controller = controller;
-        _context = SynchronizationContext.Current;
 
         _controller.LanguagesChanged += OnLanguagesChanged;
         LanguagePicker.Picked += OnLanguagePicked;
@@ -43,6 +38,13 @@ public sealed partial class SettingsViewModel : LoadableViewModel
     [ObservableProperty]
     public partial bool MinimizeToTray { get; set; }
 
+    public IReadOnlyList<StartupOption> StartupOptions { get; } =
+        [new(Minimized: false, "Normal"), new(Minimized: true, "Minimized")];
+
+    /// <summary>Saved as soon as it changes.</summary>
+    [ObservableProperty]
+    public partial bool StartMinimized { get; set; }
+
     protected override async Task LoadContentAsync()
     {
         var state = await _controller.GetSettingsAsync();
@@ -54,29 +56,13 @@ public sealed partial class SettingsViewModel : LoadableViewModel
     // async void is safe here: a failure reaches the app's UI-thread error handler, which logs it.
     private async void OnLanguagePicked(object? sender, string? code) => await _controller.SetLanguageAsync(code);
 
-    async partial void OnUseGpuChanged(bool value)
-    {
-        if (!_showing)
-        {
-            await _controller.SetUseGpuAsync(value);
-        }
-    }
+    async partial void OnUseGpuChanged(bool value) => await SaveUnlessShowingAsync(() => _controller.SetUseGpuAsync(value));
 
-    async partial void OnStartWithWindowsChanged(bool value)
-    {
-        if (!_showing)
-        {
-            await _controller.SetStartWithWindowsAsync(value);
-        }
-    }
+    async partial void OnStartWithWindowsChanged(bool value) => await SaveUnlessShowingAsync(() => _controller.SetStartWithWindowsAsync(value));
 
-    async partial void OnMinimizeToTrayChanged(bool value)
-    {
-        if (!_showing)
-        {
-            await _controller.SetMinimizeToTrayAsync(value);
-        }
-    }
+    async partial void OnMinimizeToTrayChanged(bool value) => await SaveUnlessShowingAsync(() => _controller.SetMinimizeToTrayAsync(value));
+
+    async partial void OnStartMinimizedChanged(bool value) => await SaveUnlessShowingAsync(() => _controller.SetStartMinimizedAsync(value));
 
     [RelayCommand]
     private Task OpenDataFolder() => _controller.OpenDataFolderAsync();
@@ -87,20 +73,15 @@ public sealed partial class SettingsViewModel : LoadableViewModel
     /// </summary>
     private void Show(SettingsState state)
     {
-        _showing = true;
-
-        try
+        ShowSaved(() =>
         {
-            LanguagePicker.SetItems(state.Languages.Select(option => new LanguagePickerItem(option.Code, option.Name, DividerAfter: option.Name == LanguageOrder.English)).ToList());
+            LanguagePicker.SetItems(state.Languages.Select(option => LanguagePickerItem.Language(option.Code, option.Name)).ToList());
             LanguagePicker.Select(state.Languages.Any(option => option.Code == state.Language) ? state.Language : null);
             UseGpu = state.UseGpu;
             StartWithWindows = state.StartWithWindows;
             MinimizeToTray = state.MinimizeToTray;
-        }
-        finally
-        {
-            _showing = false;
-        }
+            StartMinimized = state.StartMinimized;
+        });
     }
 
     private void OnLanguagesChanged(object? sender, EventArgs e)
@@ -110,16 +91,7 @@ public sealed partial class SettingsViewModel : LoadableViewModel
             return;
         }
 
-        void Refresh() => _ = RefreshAsync();
-
-        if (_context is null || _context == SynchronizationContext.Current)
-        {
-            Refresh();
-        }
-        else
-        {
-            _context.Post(_ => Refresh(), null);
-        }
+        OnUiThread(() => _ = RefreshAsync());
     }
 
     private async Task RefreshAsync() => Show(await _controller.GetSettingsAsync());

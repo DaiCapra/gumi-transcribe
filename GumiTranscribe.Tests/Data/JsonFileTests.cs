@@ -1,0 +1,40 @@
+using GumiTranscribe.Data;
+
+namespace GumiTranscribe.Tests.Data;
+
+public class JsonFileTests : IDisposable
+{
+    private readonly string _folder = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+
+    private string File1 => Path.Combine(_folder, "sub", "file.json");
+
+    public void Dispose()
+    {
+        if (Directory.Exists(_folder))
+        {
+            Directory.Delete(_folder, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Round_Trips()
+    {
+        JsonFile.Write(File1, new List<string> { "a", "b" });
+
+        Assert.Equal(["a", "b"], JsonFile.Read<List<string>>(File1));
+    }
+
+    [Fact]
+    public void Missing_Reads_Null()
+    {
+        Assert.Null(JsonFile.Read<List<string>>(File1));
+    }
+
+    [Fact]
+    public void Leaves_No_Temp_File()
+    {
+        JsonFile.Write(File1, new List<string>());
+
+        Assert.False(File.Exists(File1 + ".tmp"));
+    }
+}

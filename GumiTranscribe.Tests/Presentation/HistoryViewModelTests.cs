@@ -50,6 +50,14 @@ public class HistoryViewModelTests
     }
 
     [Fact]
+    public void Filters_By_Search()
+    {
+        _viewModel.SearchText = "b";
+
+        Assert.Equal(["b"], _viewModel.Items.Select(i => i.Id));
+    }
+
+    [Fact]
     public void Reloads_When_History_Changes()
     {
         _history.GetAsync().Returns(new HistoryState(true, [Saved("c")]));

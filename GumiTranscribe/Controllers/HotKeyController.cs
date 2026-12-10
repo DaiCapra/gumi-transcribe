@@ -34,6 +34,12 @@ public sealed class HotKeyController(ISettingsStore settings, IKeyboardHook hook
         log.Write(consume ? "The hotkey's key press is now kept from other apps" : "The hotkey's key press now also reaches other apps");
     });
 
+    public void Pause() => hook.Pause();
+
+    public void Resume() => hook.Resume();
+
+    private static Shortcut ToShortcut(HotKey hotKey) => new((ShortcutModifiers)hotKey.Modifiers, hotKey.VirtualKey);
+
     private void Save(Func<HotKey, HotKey> change)
     {
         var saved = settings.Update(current => current with { HotKey = change(current.HotKey) });
@@ -41,10 +47,4 @@ public sealed class HotKeyController(ISettingsStore settings, IKeyboardHook hook
         hook.SetCombo(saved.HotKey);
         Changed?.Invoke(this, EventArgs.Empty);
     }
-
-    public void Pause() => hook.Pause();
-
-    public void Resume() => hook.Resume();
-
-    internal static Shortcut ToShortcut(HotKey hotKey) => new((ShortcutModifiers)hotKey.Modifiers, hotKey.VirtualKey);
 }

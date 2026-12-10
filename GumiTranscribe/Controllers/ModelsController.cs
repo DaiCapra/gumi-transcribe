@@ -79,7 +79,7 @@ public sealed class ModelsController(
             }
 
             settings.Update(current => current with { ActiveModelId = id });
-            log.Write($"{model.Name} is now the active model");
+            LogActive(model);
             RaiseChanged();
         });
     }
@@ -126,17 +126,13 @@ public sealed class ModelsController(
         catch (Exception ex)
         {
             log.Write($"Download of {model.Name} failed: {ex.Message}");
-
-            lock (_lock)
-            {
-                _errors[model.Id] = Describe(ex);
-            }
+            SetError(model.Id, Describe(ex));
         }
         finally
         {
             lock (_lock)
             {
-                if (_downloads.TryGetValue(model.Id, out var current) && current == download)
+                if (IsCurrent(model.Id, download))
                 {
                     _downloads.Remove(model.Id);
                 }
@@ -157,34 +153,24 @@ public sealed class ModelsController(
         Dictionary<string, long> downloading,
         Dictionary<string, string> errors)
     {
-        var error = errors.GetValueOrDefault(model.Id);
+        var (status, downloadedBytes) =
+            downloading.TryGetValue(model.Id, out var bytes) ? (ModelStatus.Downloading, bytes)
+            : !store.IsDownloaded(model) ? (ModelStatus.NotDownloaded, store.GetPartialSize(model))
+            : model.Id == activeId ? (ModelStatus.Active, model.SizeBytes)
+            : (ModelStatus.Downloaded, model.SizeBytes);
 
-        if (downloading.TryGetValue(model.Id, out var bytes))
-        {
-            return CreateState(model, ModelStatus.Downloading, bytes, error);
-        }
-
-        if (store.IsDownloaded(model))
-        {
-            var status = model.Id == activeId ? ModelStatus.Active : ModelStatus.Downloaded;
-            return CreateState(model, status, model.SizeBytes, error);
-        }
-
-        return CreateState(model, ModelStatus.NotDownloaded, store.GetPartialSize(model), error);
-    }
-
-    private static ModelState CreateState(ModelInfo model, ModelStatus status, long downloadedBytes, string? error) =>
-        new(
+        return new ModelState(
             model.Id,
             model.Name,
             model.Description,
             model.SizeBytes,
             status,
             downloadedBytes,
-            error,
+            errors.GetValueOrDefault(model.Id),
             model.SpeedScore,
             model.AccuracyScore,
             model.Languages);
+    }
 
     private void OnProgress(string id, RunningDownload download, DownloadProgress progress)
     {
@@ -192,12 +178,7 @@ public sealed class ModelsController(
         {
             download.DownloadedBytes = progress.DownloadedBytes;
 
-            if (!_downloads.TryGetValue(id, out var current) || current != download)
-            {
-                return;
-            }
-
-            if (Stopwatch.GetElapsedTime(download.LastRaisedAt) < _progressInterval)
+            if (!IsCurrent(id, download) || Stopwatch.GetElapsedTime(download.LastRaisedAt) < _progressInterval)
             {
                 return;
             }
@@ -212,17 +193,13 @@ public sealed class ModelsController(
     {
         // One atomic update, so two downloads finishing together cannot both become active.
         var updated = settings.Update(current =>
-        {
-            var active = catalog.Models.FirstOrDefault(m => m.Id == current.ActiveModelId);
-
-            return active is not null && store.IsDownloaded(active)
+            catalog.FindDownloaded(store, current.ActiveModelId) is not null
                 ? current
-                : current with { ActiveModelId = model.Id };
-        });
+                : current with { ActiveModelId = model.Id });
 
         if (updated.ActiveModelId == model.Id)
         {
-            log.Write($"{model.Name} is now the active model");
+            LogActive(model);
         }
     }
 
@@ -235,21 +212,12 @@ public sealed class ModelsController(
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             log.Write($"Could not delete {model.Name}: {ex.Message}");
-
-            lock (_lock)
-            {
-                _errors[model.Id] = "The model could not be deleted because its file is in use.";
-            }
-
+            SetError(model.Id, "The model could not be deleted because its file is in use.");
             return;
         }
 
         log.Write($"Deleted {model.Name}");
-
-        lock (_lock)
-        {
-            _errors.Remove(model.Id);
-        }
+        SetError(model.Id, null);
 
         settings.Update(current =>
             current.ActiveModelId == model.Id ? current with { ActiveModelId = null } : current);
@@ -278,7 +246,7 @@ public sealed class ModelsController(
     }
 
     private ModelInfo Find(string id) =>
-        catalog.Models.FirstOrDefault(m => m.Id == id)
+        catalog.Find(id)
         ?? throw new ArgumentException($"Unknown model '{id}'.", nameof(id));
 
     private static string Describe(Exception ex) => ex switch
@@ -287,6 +255,27 @@ public sealed class ModelsController(
         HttpRequestException or IOException => "The download failed. Check your internet connection and try again.",
         _ => ex.Message,
     };
+
+    // Called under _lock.
+    private bool IsCurrent(string id, RunningDownload download) =>
+        _downloads.TryGetValue(id, out var current) && current == download;
+
+    private void SetError(string id, string? error)
+    {
+        lock (_lock)
+        {
+            if (error is null)
+            {
+                _errors.Remove(id);
+            }
+            else
+            {
+                _errors[id] = error;
+            }
+        }
+    }
+
+    private void LogActive(ModelInfo model) => log.Write($"{model.Name} is now the active model");
 
     private void RaiseChanged() => Changed?.Invoke(this, EventArgs.Empty);
 

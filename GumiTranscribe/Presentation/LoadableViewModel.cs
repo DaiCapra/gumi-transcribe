@@ -10,6 +10,15 @@ public abstract partial class LoadableViewModel : ObservableObject
 {
     private Task? _load;
 
+    /// <summary>The UI thread's context, captured when the view model is made; null in tests.</summary>
+    protected SynchronizationContext? UiContext { get; } = SynchronizationContext.Current;
+
+    /// <summary>
+    /// True while saved values are being shown, so the change handlers that save them
+    /// can tell the change came from the controller and not the user.
+    /// </summary>
+    protected bool IsShowingSaved { get; private set; }
+
     /// <summary>True while content is being fetched; the view shows a spinner.</summary>
     [ObservableProperty]
     public partial bool IsLoading { get; private set; }
@@ -23,6 +32,37 @@ public abstract partial class LoadableViewModel : ObservableObject
 
     /// <summary>Fetches the content. Do slow work inside <see cref="Task.Run(Action)"/>.</summary>
     protected abstract Task LoadContentAsync();
+
+    /// <summary>Runs the action on the UI thread: at once when already there, otherwise posted to it.</summary>
+    protected void OnUiThread(Action action)
+    {
+        if (UiContext is null || UiContext == SynchronizationContext.Current)
+        {
+            action();
+        }
+        else
+        {
+            UiContext.Post(_ => action(), null);
+        }
+    }
+
+    /// <summary>Sets properties from saved values with <see cref="IsShowingSaved"/> on, so they aren't saved back.</summary>
+    protected void ShowSaved(Action show)
+    {
+        IsShowingSaved = true;
+
+        try
+        {
+            show();
+        }
+        finally
+        {
+            IsShowingSaved = false;
+        }
+    }
+
+    /// <summary>Runs the save, unless the change came from <see cref="ShowSaved"/>.</summary>
+    protected Task SaveUnlessShowingAsync(Func<Task> save) => IsShowingSaved ? Task.CompletedTask : save();
 
     private async Task LoadOnceAsync()
     {

@@ -10,7 +10,6 @@ public sealed partial class LogViewModel : LoadableViewModel
     public const int Capacity = 5000;
 
     private readonly ILogController _controller;
-    private readonly SynchronizationContext? _context;
     private readonly ConcurrentQueue<LogLine> _pending = new();
     private long _lastNumber;
     private int _flushScheduled;
@@ -19,7 +18,6 @@ public sealed partial class LogViewModel : LoadableViewModel
     public LogViewModel(ILogController controller)
     {
         _controller = controller;
-        _context = SynchronizationContext.Current;
 
         // Subscribed from the start, before the backlog is read, so no line falls between
         // the two; line numbers filter out any that arrive both ways.
@@ -58,13 +56,13 @@ public sealed partial class LogViewModel : LoadableViewModel
             return;
         }
 
-        if (_context is null || _context == SynchronizationContext.Current)
+        if (UiContext is null || UiContext == SynchronizationContext.Current)
         {
             Flush();
         }
         else if (Interlocked.Exchange(ref _flushScheduled, 1) == 0)
         {
-            _context.Post(_ => Flush(), null);
+            UiContext.Post(_ => Flush(), null);
         }
     }
 

@@ -4,19 +4,18 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:presentation="clr-namespace:GumiTranscribe.Presentation"
+             xmlns:controls="clr-namespace:GumiTranscribe.Presentation.Controls"
              xmlns:local="clr-namespace:GumiTranscribe.Presentation.Models"
              xmlns:languages="clr-namespace:GumiTranscribe.Presentation.Languages"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=local:ModelsViewModel}">
     <presentation:LoadingView.Resources>
-        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
-        <GridLength x:Key="SizeColumnWidth">72</GridLength>
-
         <GridLength x:Key="CheckColumnWidth">40</GridLength>
         <GridLength x:Key="GradeColumnWidth">64</GridLength>
         <GridLength x:Key="SpeedColumnWidth">72</GridLength>
+        <GridLength x:Key="SizeColumnWidth">72</GridLength>
 
-        <!-- Speed bar: dim, or lit when its row's speed level reaches it. -->
+        <!-- Speed bar: dim, or lit when its row's speed level reaches it. Tag is bound to whether it is lit. -->
         <Style x:Key="SpeedBar" TargetType="Rectangle">
             <Setter Property="Width" Value="4" />
             <Setter Property="Margin" Value="0,0,2,0" />
@@ -24,6 +23,11 @@
             <Setter Property="RadiusY" Value="1" />
             <Setter Property="VerticalAlignment" Value="Bottom" />
             <Setter Property="Fill" Value="{DynamicResource BorderBrush}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True">
+                    <Setter Property="Fill" Value="{DynamicResource MutedTextBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
         </Style>
     </presentation:LoadingView.Resources>
 
@@ -35,7 +39,7 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <TextBlock Text="Models" FontSize="20" Margin="0,0,0,12" />
+        <TextBlock Text="Models" Style="{StaticResource PageTitle}" Margin="0,0,0,12" />
 
         <!-- Search, and the language filter -->
         <Grid Grid.Row="2" Margin="0,0,0,12">
@@ -44,27 +48,12 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
-            <TextBox x:Name="SearchBox" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}">
+            <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                     controls:Placeholder.Text="Search models">
                 <TextBox.InputBindings>
                     <KeyBinding Key="Escape" Command="{Binding ClearSearchCommand}" />
                 </TextBox.InputBindings>
             </TextBox>
-            <TextBlock Text="Search models"
-                       Foreground="{DynamicResource MutedTextBrush}"
-                       IsHitTestVisible="False"
-                       VerticalAlignment="Center"
-                       Margin="11,0,0,0">
-                <TextBlock.Style>
-                    <Style TargetType="TextBlock">
-                        <Setter Property="Visibility" Value="Collapsed" />
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding Text, ElementName=SearchBox}" Value="">
-                                <Setter Property="Visibility" Value="Visible" />
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </TextBlock.Style>
-            </TextBlock>
 
             <languages:LanguagePicker Grid.Column="1"
                                       Margin="8,0,0,0"
@@ -72,13 +61,7 @@
                                       DataContext="{Binding LanguagePicker}" />
         </Grid>
 
-        <!-- A darker inset frame, so rows scrolling out of view read as clipped by a container. -->
-        <Border Grid.Row="3"
-                Background="{DynamicResource InsetBrush}"
-                BorderBrush="{DynamicResource BorderBrush}"
-                BorderThickness="1"
-                CornerRadius="4"
-                Padding="8,8,4,8">
+        <Border Grid.Row="3" Style="{StaticResource InsetFrame}" Padding="8,8,4,8">
         <!-- Header and rows share their column widths; the actions column sizes to its widest row. -->
         <Grid Grid.IsSharedSizeScope="True">
             <Grid.RowDefinitions>
@@ -107,15 +90,11 @@
                         Command="{Binding SortCommand}"
                         CommandParameter="{x:Static local:ModelSortColumn.Status}">
                     <StackPanel Orientation="Horizontal">
-                        <!-- A check in a circle, drawn on a 24 x 24 grid, like the active row's circle. -->
+                        <!-- A check in a circle, like the active row's circle. -->
                         <Viewbox Width="16" Height="16" VerticalAlignment="Center">
-                            <Path Width="24" Height="24"
-                                  Data="M12,2 A10,10 0 1 1 11.99,2 Z M8,12.5 L11,15.5 L16.5,9.5"
-                                  Stroke="{Binding Foreground, ElementName=StatusHeaderButton}"
-                                  StrokeThickness="2"
-                                  StrokeStartLineCap="Round"
-                                  StrokeEndLineCap="Round"
-                                  StrokeLineJoin="Round" />
+                            <Path Style="{StaticResource Icon}"
+                                  Data="{StaticResource CheckCircleIcon}"
+                                  Stroke="{Binding Foreground, ElementName=StatusHeaderButton}" />
                         </Viewbox>
                         <TextBlock Text="{Binding StatusSortArrow}" Margin="3,0,0,0" VerticalAlignment="Center" />
                     </StackPanel>
@@ -157,9 +136,7 @@
                  Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibility}}" />
 
         <TextBlock Text="No models match your search."
-                   Foreground="{DynamicResource MutedTextBrush}"
-                   HorizontalAlignment="Center"
-                   Margin="0,24,0,0"
+                   Style="{StaticResource EmptyStateText}"
                    Visibility="{Binding HasNoMatches, Converter={StaticResource BoolToVisibility}}" />
 
         <!-- Not focusable, so clicks on empty space fall through to the window's drag-anywhere. -->
@@ -228,7 +205,7 @@
                                     <Grid Visibility="{Binding ShowCheck, Converter={StaticResource BoolToVisibility}}">
                                         <Ellipse Fill="{DynamicResource AccentHoverBrush}" />
                                         <Path Data="M6.5,11.5 L9.8,14.8 L15.5,8"
-                                              Stroke="#FFFFFF"
+                                              Stroke="{DynamicResource ContrastTextBrush}"
                                               StrokeThickness="2"
                                               StrokeStartLineCap="Round"
                                               StrokeEndLineCap="Round"
@@ -245,13 +222,10 @@
                                                                  VerticalAlignment="Center">
                                             <Border CornerRadius="3" Padding="4,1">
                                                 <StackPanel Orientation="Horizontal">
-                                                    <!-- Globe, drawn on a 24 x 24 grid. -->
                                                     <Viewbox Width="11" Height="11" Margin="0,0,4,0" VerticalAlignment="Center">
-                                                        <Path Width="24" Height="24"
-                                                              Data="M12,2 A10,10 0 1 1 11.99,2 Z M2,12 H22 M12,2 C9,5 8,8.5 8,12 C8,15.5 9,19 12,22 C15,19 16,15.5 16,12 C16,8.5 15,5 12,2 Z"
-                                                              Stroke="{DynamicResource MutedTextBrush}"
-                                                              StrokeThickness="2"
-                                                              StrokeLineJoin="Round" />
+                                                        <Path Style="{StaticResource Icon}"
+                                                              Data="{StaticResource GlobeIcon}"
+                                                              Stroke="{DynamicResource MutedTextBrush}" />
                                                     </Viewbox>
                                                     <TextBlock Text="{Binding LanguagesText}"
                                                                Foreground="{DynamicResource MutedTextBrush}"
@@ -287,8 +261,7 @@
                                         </presentation:HoverPopup>
                                     </WrapPanel>
                                     <TextBlock Text="{Binding Description}"
-                                               Foreground="{DynamicResource MutedTextBrush}"
-                                               FontSize="12"
+                                               Style="{StaticResource SecondaryText}"
                                                TextWrapping="Wrap"
                                                Margin="0,2,0,0" />
                                     <!-- Downloading, or cancelled part-way and waiting to resume -->
@@ -307,17 +280,14 @@
                                                      VerticalAlignment="Center" />
                                         <TextBlock Grid.Column="1"
                                                    Text="{Binding ProgressText}"
-                                                   Foreground="{DynamicResource MutedTextBrush}"
-                                                   FontSize="12"
+                                                   Style="{StaticResource SecondaryText}"
                                                    MinWidth="36"
                                                    TextAlignment="Right"
                                                    VerticalAlignment="Center"
                                                    Margin="8,0,0,0" />
                                     </Grid>
                                     <TextBlock Text="{Binding Error}"
-                                               Foreground="{DynamicResource ErrorTextBrush}"
-                                               FontSize="12"
-                                               TextWrapping="Wrap"
+                                               Style="{StaticResource ErrorText}"
                                                Margin="0,4,0,0"
                                                Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}" />
                                 </StackPanel>
@@ -356,50 +326,10 @@
                                             VerticalAlignment="Center"
                                             Background="Transparent"
                                             ToolTip="{Binding SpeedText}">
-                                    <Rectangle Height="7">
-                                        <Rectangle.Style>
-                                            <Style TargetType="Rectangle" BasedOn="{StaticResource SpeedBar}">
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding HasSpeedBar1}" Value="True">
-                                                        <Setter Property="Fill" Value="{DynamicResource MutedTextBrush}" />
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </Rectangle.Style>
-                                    </Rectangle>
-                                    <Rectangle Height="11">
-                                        <Rectangle.Style>
-                                            <Style TargetType="Rectangle" BasedOn="{StaticResource SpeedBar}">
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding HasSpeedBar2}" Value="True">
-                                                        <Setter Property="Fill" Value="{DynamicResource MutedTextBrush}" />
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </Rectangle.Style>
-                                    </Rectangle>
-                                    <Rectangle Height="15">
-                                        <Rectangle.Style>
-                                            <Style TargetType="Rectangle" BasedOn="{StaticResource SpeedBar}">
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding HasSpeedBar3}" Value="True">
-                                                        <Setter Property="Fill" Value="{DynamicResource MutedTextBrush}" />
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </Rectangle.Style>
-                                    </Rectangle>
-                                    <Rectangle Height="19" Margin="0">
-                                        <Rectangle.Style>
-                                            <Style TargetType="Rectangle" BasedOn="{StaticResource SpeedBar}">
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding HasSpeedBar4}" Value="True">
-                                                        <Setter Property="Fill" Value="{DynamicResource MutedTextBrush}" />
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </Rectangle.Style>
-                                    </Rectangle>
+                                    <Rectangle Height="7" Style="{StaticResource SpeedBar}" Tag="{Binding HasSpeedBar1}" />
+                                    <Rectangle Height="11" Style="{StaticResource SpeedBar}" Tag="{Binding HasSpeedBar2}" />
+                                    <Rectangle Height="15" Style="{StaticResource SpeedBar}" Tag="{Binding HasSpeedBar3}" />
+                                    <Rectangle Height="19" Margin="0" Style="{StaticResource SpeedBar}" Tag="{Binding HasSpeedBar4}" />
                                 </StackPanel>
 
                                 <TextBlock Grid.Column="4"
@@ -412,69 +342,42 @@
                                             Orientation="Horizontal"
                                             VerticalAlignment="Center"
                                             Margin="8,0,0,0">
-                                    <!-- Downloading: a cross, drawn on a 24 x 24 grid. -->
+                                    <!-- Downloading: a cross. -->
                                     <Button Style="{StaticResource IconButton}"
+                                            Content="{StaticResource CrossIcon}"
                                             ToolTip="Cancel download"
                                             Command="{Binding DataContext.CancelCommand, RelativeSource={RelativeSource AncestorType={x:Type local:ModelsView}}}"
                                             CommandParameter="{Binding}"
-                                            Visibility="{Binding IsDownloading, Converter={StaticResource BoolToVisibility}}">
-                                        <Viewbox Width="15" Height="15">
-                                            <Path Width="24" Height="24"
-                                                  Data="M6,6 L18,18 M18,6 L6,18"
-                                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                                  StrokeThickness="2"
-                                                  StrokeStartLineCap="Round"
-                                                  StrokeEndLineCap="Round" />
-                                        </Viewbox>
-                                    </Button>
+                                            Visibility="{Binding IsDownloading, Converter={StaticResource BoolToVisibility}}" />
 
-                                    <!-- Not downloaded, drawn on a 24 x 24 grid: an arrow into a tray to download,
-                                         a play triangle to resume, a circular arrow to retry after an error. -->
-                                    <Button Style="{StaticResource IconButton}"
-                                            ToolTip="{Binding DownloadText}"
+                                    <!-- Not downloaded: an arrow into a tray to download, a play triangle to resume,
+                                         a circular arrow to retry after an error. -->
+                                    <Button ToolTip="{Binding DownloadText}"
                                             Command="{Binding DataContext.DownloadCommand, RelativeSource={RelativeSource AncestorType={x:Type local:ModelsView}}}"
                                             CommandParameter="{Binding}"
                                             Visibility="{Binding CanDownload, Converter={StaticResource BoolToVisibility}}">
-                                        <Viewbox Width="15" Height="15">
-                                            <Path Width="24" Height="24"
-                                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                                  StrokeThickness="2"
-                                                  StrokeStartLineCap="Round"
-                                                  StrokeEndLineCap="Round"
-                                                  StrokeLineJoin="Round">
-                                                <Path.Style>
-                                                    <Style TargetType="Path">
-                                                        <Setter Property="Data" Value="M12,3 V15 M7,10 L12,15 L17,10 M4,17 V19 C4,20 5,21 6,21 H18 C19,21 20,20 20,19 V17" />
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding DownloadText}" Value="Resume">
-                                                                <Setter Property="Data" Value="M7,4 L19,12 L7,20 Z" />
-                                                            </DataTrigger>
-                                                            <DataTrigger Binding="{Binding DownloadText}" Value="Retry">
-                                                                <Setter Property="Data" Value="M3,12 A9,9 0 1 0 12,3 A9.75,9.75 0 0 0 5.26,5.74 L3,8 M3,3 V8 H8" />
-                                                            </DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </Path.Style>
-                                            </Path>
-                                        </Viewbox>
+                                        <Button.Style>
+                                            <Style TargetType="Button" BasedOn="{StaticResource IconButton}">
+                                                <Setter Property="Content" Value="{StaticResource DownloadIcon}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding DownloadText}" Value="Resume">
+                                                        <Setter Property="Content" Value="{StaticResource PlayIcon}" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding DownloadText}" Value="Retry">
+                                                        <Setter Property="Content" Value="{StaticResource RetryIcon}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
                                     </Button>
 
-                                    <!-- Downloaded: a trash can, drawn on a 24 x 24 grid. -->
+                                    <!-- Downloaded: a trash can. -->
                                     <Button Style="{StaticResource DangerIconButton}"
+                                            Content="{StaticResource TrashIcon}"
                                             ToolTip="Delete"
                                             Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType={x:Type local:ModelsView}}}"
                                             CommandParameter="{Binding}"
-                                            Visibility="{Binding CanDelete, Converter={StaticResource BoolToVisibility}}">
-                                        <Viewbox Width="15" Height="15">
-                                            <Path Width="24" Height="24"
-                                                  Data="M3,6 H21 M19,6 V20 C19,21 18,22 17,22 H7 C6,22 5,21 5,20 V6 M8,6 V4 C8,3 9,2 10,2 H14 C15,2 16,3 16,4 V6 M10,11 V17 M14,11 V17"
-                                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                                  StrokeThickness="2"
-                                                  StrokeStartLineCap="Round"
-                                                  StrokeEndLineCap="Round"
-                                                  StrokeLineJoin="Round" />
-                                        </Viewbox>
-                                    </Button>
+                                            Visibility="{Binding CanDelete, Converter={StaticResource BoolToVisibility}}" />
                                 </StackPanel>
                             </Grid>
                         </Border>

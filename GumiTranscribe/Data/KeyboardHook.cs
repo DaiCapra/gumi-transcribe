@@ -59,39 +59,9 @@ public sealed class KeyboardHook : IKeyboardHook, IDisposable
         }
     }
 
-    public void SetCombo(HotKey combo)
-    {
-        bool wasHeld;
+    public void SetCombo(HotKey combo) => LetGo(() => _combo = combo);
 
-        lock (_lock)
-        {
-            wasHeld = _held;
-            _held = false;
-            _combo = combo;
-        }
-
-        if (wasHeld)
-        {
-            Raise(Released);
-        }
-    }
-
-    public void Pause()
-    {
-        bool wasHeld;
-
-        lock (_lock)
-        {
-            wasHeld = _held;
-            _held = false;
-            _paused = true;
-        }
-
-        if (wasHeld)
-        {
-            Raise(Released);
-        }
-    }
+    public void Pause() => LetGo(() => _paused = true);
 
     public void Resume()
     {
@@ -107,6 +77,24 @@ public sealed class KeyboardHook : IKeyboardHook, IDisposable
         {
             UnhookWindowsHookEx(_hook);
             _hook = IntPtr.Zero;
+        }
+    }
+
+    /// <summary>Applies the change and, if the combo was held, reports it released so no recording is left running.</summary>
+    private void LetGo(Action change)
+    {
+        bool wasHeld;
+
+        lock (_lock)
+        {
+            wasHeld = _held;
+            _held = false;
+            change();
+        }
+
+        if (wasHeld)
+        {
+            Raise(Released);
         }
     }
 

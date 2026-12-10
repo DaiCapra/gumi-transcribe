@@ -7,14 +7,10 @@ using GumiTranscribe.Data;
 // Measures each catalog model's word error rate and speed on FLEURS English and merges the
 // results into GumiTranscribe/Data/benchmarks.json. Run from the repo:
 //   dotnet run -c Release --project GumiTranscribe.Benchmark -- [--models tiny,base] [--clips 100] [--threads 8] [--output <path>]
-//     [--engine transcribe-cpp|whisper-net] [--gpu]
+//     [--gpu]
 // Scores are measured on the CPU so they mean the same on every machine; a --gpu run is only printed.
 
 var options = Options.Parse(args);
-
-Whisper.net.LibraryLoader.RuntimeOptions.RuntimeLibraryOrder = options.Gpu
-    ? [Whisper.net.LibraryLoader.RuntimeLibrary.Vulkan]
-    : [Whisper.net.LibraryLoader.RuntimeLibrary.Cpu];
 
 using var cancellation = new CancellationTokenSource();
 Console.CancelKeyPress += (_, e) =>
@@ -55,7 +51,7 @@ try
     var machine = new BenchmarkMachine(CpuName(), options.Threads, RuntimeInformation.OSDescription);
 
     Console.WriteLine(
-        $"{clips.Count} clips, {datasetInfo.AudioSeconds:0} s of audio, {options.Engine} on the {(options.Gpu ? "GPU" : $"CPU with {options.Threads} threads")}, " +
+        $"{clips.Count} clips, {datasetInfo.AudioSeconds:0} s of audio, on the {(options.Gpu ? "GPU" : $"CPU with {options.Threads} threads")}, " +
         (options.Gpu ? "not saved" : $"writing to {options.Output}"));
 
     foreach (var model in models)
@@ -69,7 +65,6 @@ try
         Console.WriteLine($"Measuring {model.Name}");
 
         var run = await ModelRunner.RunAsync(
-            options.Engine,
             store.GetPath(model),
             clips,
             options.Threads,
@@ -125,13 +120,13 @@ static string CpuName() =>
         ? name.Trim()
         : "Unknown CPU";
 
-internal sealed record Options(IReadOnlySet<string>? Models, int Clips, int Threads, string Output, Engine Engine, bool Gpu)
+internal sealed record Options(IReadOnlySet<string>? Models, int Clips, int Threads, string Output, bool Gpu)
 {
     public static Options Parse(string[] args)
     {
-        // whisper.cpp tends to run best near the physical core count; half the logical
+        // ggml tends to run best near the physical core count; half the logical
         // processors is that on most CPUs with two threads per core.
-        var options = new Options(null, 100, Math.Max(1, Environment.ProcessorCount / 2), DefaultOutput(), Engine.TranscribeCpp, false);
+        var options = new Options(null, 100, Math.Max(1, Environment.ProcessorCount / 2), DefaultOutput(), false);
 
         for (var i = 0; i < args.Length; i += 2)
         {
@@ -149,15 +144,6 @@ internal sealed record Options(IReadOnlySet<string>? Models, int Clips, int Thre
 
             options = args[i] switch
             {
-                "--engine" => options with
-                {
-                    Engine = args[i + 1] switch
-                    {
-                        "transcribe-cpp" => Engine.TranscribeCpp,
-                        "whisper-net" => Engine.WhisperNet,
-                        _ => throw new ArgumentException($"Unknown engine {args[i + 1]}"),
-                    },
-                },
                 "--models" => options with { Models = args[i + 1].Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToHashSet() },
                 "--clips" => options with { Clips = int.Parse(args[i + 1]) },
                 "--threads" => options with { Threads = int.Parse(args[i + 1]) },

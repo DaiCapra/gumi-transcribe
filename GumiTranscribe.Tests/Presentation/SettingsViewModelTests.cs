@@ -72,11 +72,19 @@ public class SettingsViewModelTests
     }
 
     [Fact]
+    public void Saves_Startup_Choice()
+    {
+        _viewModel.StartMinimized = false;
+
+        _controller.Received(1).SetStartMinimizedAsync(false);
+    }
+
+    [Fact]
     public void Saves_Minimize_Choice()
     {
-        _viewModel.MinimizeToTray = true;
+        _viewModel.MinimizeToTray = false;
 
-        _controller.Received(1).SetMinimizeToTrayAsync(true);
+        _controller.Received(1).SetMinimizeToTrayAsync(false);
     }
 
     [Fact]

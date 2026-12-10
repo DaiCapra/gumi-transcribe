@@ -35,7 +35,7 @@ public partial class App : Application
                 .BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true });
 
             _services.GetRequiredService<IAppLog>().Write("Gumi Transcribe started");
-            _services.GetRequiredService<MainWindow>().Show();
+            _services.GetRequiredService<MainWindow>().ShowOnStartup();
 
             // After the window, on the UI thread: the keyboard hook needs this thread's message loop.
             _services.GetRequiredService<IDictationController>().Start();

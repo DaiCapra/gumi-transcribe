@@ -45,6 +45,24 @@ public partial class MainWindow : Window
         StateChanged += (_, _) => OnStateChanged();
     }
 
+    /// <summary>Shows the window, or starts minimized when the settings say so.</summary>
+    public void ShowOnStartup()
+    {
+        if (!_settings.StartMinimized)
+        {
+            Show();
+        }
+        else if (_settings.MinimizeToTray)
+        {
+            _tray.Visible = true;
+        }
+        else
+        {
+            WindowState = WindowState.Minimized;
+            Show();
+        }
+    }
+
     /// <summary>
     /// Lets the window be dragged from any panel, not just the header. Buttons and tabs
     /// handle their own clicks, so only clicks on empty space arrive here.

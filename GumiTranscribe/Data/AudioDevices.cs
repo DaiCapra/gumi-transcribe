@@ -23,15 +23,12 @@ public sealed class AudioDevices : IAudioDevices
     public AudioDevice? Default()
     {
         using var enumerator = new MMDeviceEnumerator();
+        using var device = DefaultMicrophone(enumerator);
 
-        if (!enumerator.TryGetDefaultAudioEndpoint(DataFlow.Capture, Role.Multimedia, out var device) || device is null)
-        {
-            return null;
-        }
-
-        using (device)
-        {
-            return new AudioDevice(device.ID, device.FriendlyName);
-        }
+        return device is null ? null : new AudioDevice(device.ID, device.FriendlyName);
     }
+
+    /// <summary>The Windows default microphone, or null when none is connected. The caller disposes it.</summary>
+    internal static MMDevice? DefaultMicrophone(MMDeviceEnumerator enumerator) =>
+        enumerator.TryGetDefaultAudioEndpoint(DataFlow.Capture, Role.Multimedia, out var device) ? device : null;
 }

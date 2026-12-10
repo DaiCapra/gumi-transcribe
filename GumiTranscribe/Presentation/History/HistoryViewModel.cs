@@ -13,17 +13,12 @@ public sealed partial class HistoryViewModel : LoadableViewModel
 {
     private readonly IDictationController _dictation;
     private readonly IHistoryController _history;
-    private readonly SynchronizationContext? _context;
     private DictationState _state;
-
-    // Set while the saved setting is shown, so showing it doesn't save it back.
-    private bool _showingHistory;
 
     public HistoryViewModel(IDictationController dictation, IHistoryController history)
     {
         _dictation = dictation;
         _history = history;
-        _context = SynchronizationContext.Current;
         _state = dictation.State;
 
         _dictation.StateChanged += state => OnUiThread(() => Show(state));
@@ -54,12 +49,29 @@ public sealed partial class HistoryViewModel : LoadableViewModel
     [ObservableProperty]
     public partial bool SaveHistory { get; set; }
 
-    /// <summary>The saved transcripts, newest first.</summary>
+    // Every saved transcript, newest first; Items shows those matching the search.
+    private IReadOnlyList<HistoryItemViewModel> _allItems = [];
+
+    /// <summary>The saved transcripts that match the search, newest first.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasItems), nameof(CanClear))]
+    [NotifyPropertyChangedFor(nameof(HasNoMatches))]
     public partial IReadOnlyList<HistoryItemViewModel> Items { get; private set; } = [];
 
-    public bool HasItems => Items.Count > 0;
+    public bool HasItems => _allItems.Count > 0;
+
+    /// <summary>Fuzzy-matched against each transcript's words.</summary>
+    [ObservableProperty]
+    public partial string SearchText { get; set; } = "";
+
+    public bool HasNoMatches => HasItems && Items.Count == 0;
+
+    partial void OnSearchTextChanged(string value) => ApplyFilter();
+
+    [RelayCommand]
+    private void ClearSearch() => SearchText = "";
+
+    private void ApplyFilter() =>
+        Items = _allItems.Where(item => FuzzyMatch.MatchesWords(SearchText, item.Text)).ToList();
 
     /// <summary>Clear history was clicked and waits for Delete or Cancel.</summary>
     [ObservableProperty]
@@ -75,13 +87,7 @@ public sealed partial class HistoryViewModel : LoadableViewModel
     }
 
     // async void is safe here: a failure reaches the app's UI-thread error handler, which logs it.
-    async partial void OnSaveHistoryChanged(bool value)
-    {
-        if (!_showingHistory)
-        {
-            await _history.SetEnabledAsync(value);
-        }
-    }
+    async partial void OnSaveHistoryChanged(bool value) => await SaveUnlessShowingAsync(() => _history.SetEnabledAsync(value));
 
     [RelayCommand]
     private static void CopyItem(HistoryItemViewModel item) => Clipboard.SetText(item.Text);
@@ -106,31 +112,26 @@ public sealed partial class HistoryViewModel : LoadableViewModel
     {
         var state = await _history.GetAsync();
 
-        _showingHistory = true;
-        SaveHistory = state.Enabled;
-        _showingHistory = false;
+        ShowSaved(() => SaveHistory = state.Enabled);
 
-        Items = state.Items
+        _allItems = state.Items
             .Select(item => new HistoryItemViewModel(
                 item.Id,
                 item.Transcript.Text,
-                string.Join(
-                    " · ",
+                Details(
                     item.Transcript.RecordedAt.LocalDateTime.ToString("g"),
                     $"{item.Transcript.Duration.TotalSeconds:F1} s",
                     item.Transcript.ModelName)))
             .ToList();
+        ApplyFilter();
+        OnPropertyChanged(nameof(HasItems));
+        OnPropertyChanged(nameof(CanClear));
 
         if (!HasItems)
         {
             IsConfirmingClear = false;
         }
     }
-
-    /// <summary>The hold-to-talk button went down. Does the same as pressing the hotkey.</summary>
-    public Task PressAsync() => _dictation.PressAsync();
-
-    public Task ReleaseAsync() => _dictation.ReleaseAsync();
 
     [RelayCommand(CanExecute = nameof(HasResult))]
     private void Copy() => Clipboard.SetText(ResultText!);
@@ -151,23 +152,12 @@ public sealed partial class HistoryViewModel : LoadableViewModel
     private void Show(Transcript transcript)
     {
         ResultText = transcript.Text;
-        ResultDetails = string.Join(
-            " · ",
+        ResultDetails = Details(
             $"{transcript.Duration.TotalSeconds:F1} s",
             transcript.ModelName,
             transcript.UsedGpu ? "GPU" : "CPU",
             $"transcribed in {transcript.ProcessingTime.TotalSeconds:F1} s");
     }
 
-    private void OnUiThread(Action action)
-    {
-        if (_context is null)
-        {
-            action();
-        }
-        else
-        {
-            _context.Post(_ => action(), null);
-        }
-    }
+    private static string Details(params string[] parts) => string.Join(" · ", parts);
 }

@@ -13,6 +13,18 @@ public static class FuzzyMatch
         return words.All(word => IsSubsequence(word, text));
     }
 
+    /// <summary>
+    /// Like <see cref="Matches"/>, but each word of the query must fit inside a single word of the text,
+    /// so short queries don't match any long text by picking letters from all over it.
+    /// </summary>
+    public static bool MatchesWords(string? query, string text)
+    {
+        var queryWords = (query ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var textWords = text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+
+        return queryWords.All(word => textWords.Any(textWord => IsSubsequence(word, textWord)));
+    }
+
     private static bool IsSubsequence(string word, string text)
     {
         var next = 0;

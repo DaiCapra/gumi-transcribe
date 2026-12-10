@@ -7,18 +7,14 @@ namespace GumiTranscribe.Tests.Controllers;
 public class HistoryControllerTests
 {
     private readonly IHistoryStore _store = Substitute.For<IHistoryStore>();
-    private readonly ISettingsStore _settings = Substitute.For<ISettingsStore>();
+    private readonly FakeSettings _settings = new();
     private readonly IDictationController _dictation = Substitute.For<IDictationController>();
     private readonly IAppLog _log = Substitute.For<IAppLog>();
     private readonly HistoryController _controller;
-    private AppSettings _saved = new();
 
     public HistoryControllerTests()
     {
-        _settings.Load().Returns(_ => _saved);
-        _settings.Update(Arg.Any<Func<AppSettings, AppSettings>>())
-            .Returns(call => _saved = call.Arg<Func<AppSettings, AppSettings>>()(_saved));
-        _controller = new HistoryController(_store, _settings, _dictation, _log);
+        _controller = new HistoryController(_store, _settings.Store, _dictation, _log);
     }
 
     [Fact]
@@ -32,7 +28,7 @@ public class HistoryControllerTests
     [Fact]
     public void Saves_When_On()
     {
-        _saved = _saved with { HistoryEnabled = true };
+        _settings.Saved = _settings.Saved with { HistoryEnabled = true };
         var changed = 0;
         _controller.Changed += () => changed++;
 
@@ -45,7 +41,7 @@ public class HistoryControllerTests
     [Fact]
     public void Logs_Failed_Save_Without_Text()
     {
-        _saved = _saved with { HistoryEnabled = true };
+        _settings.Saved = _settings.Saved with { HistoryEnabled = true };
         _store.When(s => s.Add(Arg.Any<HistoryEntry>())).Do(_ => throw new IOException("Disk full"));
 
         _dictation.Transcribed += Raise.Event<Action<Transcript>>(Transcript());
@@ -58,7 +54,7 @@ public class HistoryControllerTests
     {
         await _controller.SetEnabledAsync(true);
 
-        Assert.True(_saved.HistoryEnabled);
+        Assert.True(_settings.Saved.HistoryEnabled);
         Assert.True((await _controller.GetAsync()).Enabled);
     }
 

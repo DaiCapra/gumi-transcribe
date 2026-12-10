@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using System.Text;
 
 namespace GumiTranscribe.Data;
 
@@ -163,12 +164,6 @@ internal static unsafe partial class TranscribeNative
     [return: MarshalAs(UnmanagedType.U1)]
     public static partial bool BackendAvailable(BackendRequest kind);
 
-    [LibraryImport(Library, EntryPoint = "transcribe_device_count")]
-    public static partial int DeviceCount();
-
-    [LibraryImport(Library, EntryPoint = "transcribe_device_get")]
-    public static partial nint DeviceGet(int index);
-
     [LibraryImport(Library, EntryPoint = "transcribe_device_info_init")]
     public static partial void DeviceInfoInit(DeviceInfo* p);
 
@@ -196,12 +191,6 @@ internal static unsafe partial class TranscribeNative
     [LibraryImport(Library, EntryPoint = "transcribe_model_device")]
     public static partial nint ModelDevice(nint model);
 
-    [LibraryImport(Library, EntryPoint = "transcribe_model_backend")]
-    private static partial byte* ModelBackendNative(nint model);
-
-    [LibraryImport(Library, EntryPoint = "transcribe_model_arch_string")]
-    private static partial byte* ModelArchNative(nint model);
-
     [LibraryImport(Library, EntryPoint = "transcribe_run")]
     public static partial Status Run(nint session, float* pcm, int sampleCount, RunParams* p);
 
@@ -220,10 +209,6 @@ internal static unsafe partial class TranscribeNative
     public static string LibraryVersion() => Utf8(VersionNative()) ?? "";
 
     public static string StatusString(Status status) => Utf8(StatusStringNative((int)status)) ?? status.ToString();
-
-    public static string? ModelBackend(nint model) => Utf8(ModelBackendNative(model));
-
-    public static string? ModelArch(nint model) => Utf8(ModelArchNative(model));
 
     /// <summary>Copies the session's text, which the library may replace on the next call.</summary>
     public static string FullText(nint session) => Utf8(FullTextNative(session)) ?? "";
@@ -247,6 +232,9 @@ internal static unsafe partial class TranscribeNative
     }
 
     public static string? Utf8(byte* text) => text is null ? null : Marshal.PtrToStringUTF8((nint)text);
+
+    /// <summary>The text as a C string, for pinning and passing to the library; null stays null.</summary>
+    public static byte[]? NullTerminatedUtf8(string? text) => text is null ? null : Encoding.UTF8.GetBytes(text + "\0");
 
     private static void Check<T>(AbiStruct which) where T : unmanaged
     {

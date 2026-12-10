@@ -13,6 +13,8 @@
     <SolidColorBrush x:Key="RowSelectedBrush" Color="#37373D" />
     <SolidColorBrush x:Key="TextBrush" Color="#F0F0F0" />
     <SolidColorBrush x:Key="MutedTextBrush" Color="#9D9D9D" />
+    <!-- Text and marks on a strong fill: the accent, or the close button's red. -->
+    <SolidColorBrush x:Key="ContrastTextBrush" Color="#FFFFFF" />
     <SolidColorBrush x:Key="AccentBrush" Color="#2E5A7A" />
     <SolidColorBrush x:Key="AccentHoverBrush" Color="#386E94" />
     <SolidColorBrush x:Key="AccentPressedBrush" Color="#23455C" />

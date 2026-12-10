@@ -10,7 +10,6 @@ public sealed partial class ModelsViewModel : LoadableViewModel
 {
     private readonly IModelsController _controller;
     private readonly IDictationController _dictation;
-    private readonly SynchronizationContext? _context;
     private bool _refreshing;
     private bool _refreshAgain;
     private Dictionary<string, int> _catalogOrder = [];
@@ -19,10 +18,10 @@ public sealed partial class ModelsViewModel : LoadableViewModel
     {
         _controller = controller;
         _dictation = dictation;
-        _context = SynchronizationContext.Current;
 
-        _controller.Changed += OnChanged;
-        _dictation.LoadingChanged += OnLoadingChanged;
+        // async lambda: a failed refresh reaches the app's UI-thread error handler.
+        _controller.Changed += (_, _) => OnUiThread(async () => await RefreshAsync());
+        _dictation.LoadingChanged += () => OnUiThread(ShowLoading);
         LanguagePicker.Picked += (_, name) => SelectedLanguage = name;
     }
 
@@ -55,7 +54,7 @@ public sealed partial class ModelsViewModel : LoadableViewModel
     {
         var names = Rows.SelectMany(row => row.LanguageNames).Distinct();
         var items = LanguageOrder.EnglishFirst(names)
-            .Select(name => new LanguagePickerItem(name, name, DividerAfter: name == LanguageOrder.English))
+            .Select(name => LanguagePickerItem.Language(name, name))
             .Prepend(new LanguagePickerItem(null, "All languages"))
             .ToList();
 
@@ -129,37 +128,12 @@ public sealed partial class ModelsViewModel : LoadableViewModel
     [RelayCommand(AllowConcurrentExecutions = true)]
     private Task Delete(ModelRowViewModel row) => _controller.DeleteAsync(row.Id);
 
-    private void OnLoadingChanged()
-    {
-        if (_context is null || _context == SynchronizationContext.Current)
-        {
-            ShowLoading();
-        }
-        else
-        {
-            _context.Post(_ => ShowLoading(), null);
-        }
-    }
-
     private void ShowLoading()
     {
         var loading = _dictation.LoadingModelId;
         foreach (var row in Rows)
         {
             row.IsSwitching = row.Id == loading;
-        }
-    }
-
-    // async void: an event handler. A failure reaches the app's UI-thread error handler.
-    private async void OnChanged(object? sender, EventArgs e)
-    {
-        if (_context is null || _context == SynchronizationContext.Current)
-        {
-            await RefreshAsync();
-        }
-        else
-        {
-            _context.Post(async _ => await RefreshAsync(), null);
         }
     }
 

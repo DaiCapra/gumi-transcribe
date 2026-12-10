@@ -5,6 +5,7 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Presentation/Themes/Dark.xaml" />
+                <ResourceDictionary Source="Presentation/Themes/Icons.xaml" />
                 <ResourceDictionary Source="Presentation/Themes/Controls.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>

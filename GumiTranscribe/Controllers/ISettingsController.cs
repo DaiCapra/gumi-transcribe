@@ -11,7 +11,8 @@ public sealed record SettingsState(
     string DataFolder,
     bool UseGpu,
     bool StartWithWindows = false,
-    bool MinimizeToTray = false);
+    bool MinimizeToTray = true,
+    bool StartMinimized = true);
 
 /// <summary>Every method does its disk work off the caller's thread, so the UI can call them directly.</summary>
 public interface ISettingsController
@@ -21,6 +22,9 @@ public interface ISettingsController
 
     /// <summary>Whether minimizing hides the window to the system tray. Read from memory, so cheap on any thread.</summary>
     bool MinimizeToTray { get; }
+
+    /// <summary>Whether the app starts minimized. Read from memory, so cheap on any thread.</summary>
+    bool StartMinimized { get; }
 
     Task<SettingsState> GetSettingsAsync();
 
@@ -35,6 +39,9 @@ public interface ISettingsController
 
     /// <summary>Minimizes to the system tray instead of the taskbar.</summary>
     Task SetMinimizeToTrayAsync(bool toTray);
+
+    /// <summary>Starts the app minimized instead of with its window open.</summary>
+    Task SetStartMinimizedAsync(bool minimized);
 
     /// <summary>Shows the data folder in File Explorer.</summary>
     Task OpenDataFolderAsync();

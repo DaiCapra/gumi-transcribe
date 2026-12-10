@@ -66,15 +66,11 @@ public sealed class AudioRecorder : IAudioRecorder, IDisposable
 
         if (deviceId is null)
         {
-            if (enumerator.TryGetDefaultAudioEndpoint(DataFlow.Capture, Role.Multimedia, out var defaultDevice)
-                && defaultDevice is not null)
-            {
-                return defaultDevice;
-            }
-
-            throw new AudioDeviceException("No microphone is connected.");
+            return AudioDevices.DefaultMicrophone(enumerator)
+                ?? throw new AudioDeviceException("No microphone is connected.");
         }
 
+        const string notConnected = "The selected microphone is not connected.";
         MMDevice device;
 
         try
@@ -83,13 +79,13 @@ public sealed class AudioRecorder : IAudioRecorder, IDisposable
         }
         catch (Exception ex)
         {
-            throw new AudioDeviceException("The selected microphone is not connected.", ex);
+            throw new AudioDeviceException(notConnected, ex);
         }
 
         if (device.State != DeviceState.Active)
         {
             device.Dispose();
-            throw new AudioDeviceException("The selected microphone is not connected.");
+            throw new AudioDeviceException(notConnected);
         }
 
         return device;
