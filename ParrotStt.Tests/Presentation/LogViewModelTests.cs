@@ -11,7 +11,7 @@ public class LogViewModelTests
     [Fact]
     public void Lists_Lines()
     {
-        _controller.GetLines().Returns([new LogLine(1, "one"), new LogLine(2, "two")]);
+        _controller.GetLinesAsync().Returns(Lines(new LogLine(1, "one"), new LogLine(2, "two")));
 
         Assert.Equal(["one", "two"], Create().Lines);
     }
@@ -29,7 +29,7 @@ public class LogViewModelTests
     [Fact]
     public void Skips_Repeated_Line()
     {
-        _controller.GetLines().Returns([new LogLine(1, "one")]);
+        _controller.GetLinesAsync().Returns(Lines(new LogLine(1, "one")));
         var viewModel = Create();
 
         Add(1, "one");
@@ -41,7 +41,7 @@ public class LogViewModelTests
     public void Caps_Lines()
     {
         var lines = Enumerable.Range(1, LogViewModel.Capacity + 10).Select(i => new LogLine(i, $"line {i}")).ToList();
-        _controller.GetLines().Returns(lines);
+        _controller.GetLinesAsync().Returns(Lines([.. lines]));
 
         var viewModel = Create();
 
@@ -52,7 +52,7 @@ public class LogViewModelTests
     [Fact]
     public void Joins_All_Text()
     {
-        _controller.GetLines().Returns([new LogLine(1, "one"), new LogLine(2, "two")]);
+        _controller.GetLinesAsync().Returns(Lines(new LogLine(1, "one"), new LogLine(2, "two")));
 
         Assert.Equal("one" + Environment.NewLine + "two", Create().GetAllText());
     }
@@ -60,7 +60,7 @@ public class LogViewModelTests
     [Fact]
     public void Clears_Lines()
     {
-        _controller.GetLines().Returns([new LogLine(1, "one")]);
+        _controller.GetLinesAsync().Returns(Lines(new LogLine(1, "one")));
         var viewModel = Create();
 
         viewModel.ClearCommand.Execute(null);
@@ -69,7 +69,27 @@ public class LogViewModelTests
         _controller.Received(1).Clear();
     }
 
-    private LogViewModel Create() => new(_controller);
+    [Fact]
+    public async Task Keeps_Order_While_Loading()
+    {
+        _controller.GetLinesAsync().Returns(Lines(new LogLine(1, "one")));
+        var viewModel = new LogViewModel(_controller);
+
+        Add(2, "two");
+        await viewModel.LoadAsync();
+
+        Assert.Equal(["one", "two"], viewModel.Lines);
+    }
+
+    private LogViewModel Create()
+    {
+        var viewModel = new LogViewModel(_controller);
+        viewModel.LoadAsync().GetAwaiter().GetResult();
+
+        return viewModel;
+    }
+
+    private static IReadOnlyList<LogLine> Lines(params LogLine[] lines) => lines;
 
     private void Add(long number, string text) =>
         _controller.Added += Raise.Event<Action<LogLine>>(new LogLine(number, text));

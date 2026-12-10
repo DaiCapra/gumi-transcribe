@@ -21,32 +21,34 @@ public class ModelsControllerTests
         catalog.Models.Returns([_tiny, _base]);
         _settings.Load().Returns(_ => _saved);
         _settings.When(s => s.Save(Arg.Any<AppSettings>())).Do(call => _saved = call.Arg<AppSettings>());
+        _settings.Update(Arg.Any<Func<AppSettings, AppSettings>>())
+            .Returns(call => _saved = call.Arg<Func<AppSettings, AppSettings>>()(_saved));
         _controller = new ModelsController(catalog, _store, _downloader, _settings, Substitute.For<IAppLog>());
     }
 
     [Fact]
-    public void Lists_Models()
+    public async Task Lists_Models()
     {
-        var models = _controller.GetModels();
+        var models = await _controller.GetModelsAsync();
 
         Assert.Equal(["tiny", "base"], models.Select(m => m.Id));
         Assert.All(models, m => Assert.Equal(ModelStatus.NotDownloaded, m.Status));
     }
 
     [Fact]
-    public void Sets_Active_Model()
+    public async Task Sets_Active_Model()
     {
         _store.IsDownloaded(_tiny).Returns(true);
 
-        _controller.SetActive("tiny");
+        await _controller.SetActiveAsync("tiny");
 
         Assert.Equal(ModelStatus.Active, State("tiny").Status);
     }
 
     [Fact]
-    public void Rejects_Missing_Model()
+    public async Task Rejects_Missing_Model()
     {
-        Assert.Throws<InvalidOperationException>(() => _controller.SetActive("tiny"));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _controller.SetActiveAsync("tiny"));
     }
 
     [Fact]
@@ -69,12 +71,12 @@ public class ModelsControllerTests
     }
 
     [Fact]
-    public void Clears_Active_On_Delete()
+    public async Task Clears_Active_On_Delete()
     {
         _store.IsDownloaded(_tiny).Returns(true);
         _saved = new AppSettings { ActiveModelId = "tiny" };
 
-        _controller.Delete("tiny");
+        await _controller.DeleteAsync("tiny");
 
         Assert.Null(_saved.ActiveModelId);
     }
@@ -121,7 +123,7 @@ public class ModelsControllerTests
         HoldDownload();
         var download = _controller.DownloadAsync("tiny");
 
-        _controller.Delete("tiny");
+        await _controller.DeleteAsync("tiny");
         await download;
 
         _store.Received(1).Delete(_tiny);
@@ -140,7 +142,8 @@ public class ModelsControllerTests
         return finish;
     }
 
-    private ModelState State(string id) => _controller.GetModels().Single(m => m.Id == id);
+    private ModelState State(string id) =>
+        _controller.GetModelsAsync().GetAwaiter().GetResult().Single(m => m.Id == id);
 
     private static ModelInfo CreateModel(string id) =>
         new(id, id, $"{id} model", $"ggml-{id}.bin", new Uri($"https://example.com/{id}"), 100, "hash");

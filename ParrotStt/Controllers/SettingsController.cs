@@ -10,24 +10,27 @@ public sealed class SettingsController(
     IFolderOpener folders,
     IAppLog log) : ISettingsController
 {
-    public SettingsState GetSettings() =>
-        new(settings.Load().ModelRepository, ModelRepository.Default, paths.Root);
+    public Task<SettingsState> GetSettingsAsync() => Task.Run(() =>
+        new SettingsState(settings.Load().ModelRepository, ModelRepository.Default, paths.Root));
 
-    public bool TrySetModelRepository(string repository)
+    public Task<bool> TrySetModelRepositoryAsync(string repository)
     {
         repository = repository.Trim();
         if (!ModelRepository.IsValid(repository))
         {
-            return false;
+            return Task.FromResult(false);
         }
 
-        settings.Save(settings.Load() with { ModelRepository = repository });
-        log.Write($"Model repository set to {repository}");
+        return Task.Run(() =>
+        {
+            settings.Update(current => current with { ModelRepository = repository });
+            log.Write($"Model repository set to {repository}");
 
-        return true;
+            return true;
+        });
     }
 
-    public void OpenDataFolder()
+    public Task OpenDataFolderAsync() => Task.Run(() =>
     {
         try
         {
@@ -37,5 +40,5 @@ public sealed class SettingsController(
         {
             log.Write($"Could not open the data folder: {ex.Message}");
         }
-    }
+    });
 }

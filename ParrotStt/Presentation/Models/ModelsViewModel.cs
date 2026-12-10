@@ -5,23 +5,24 @@ using ParrotStt.Controllers;
 
 namespace ParrotStt.Presentation.Models;
 
-public sealed partial class ModelsViewModel : ObservableObject
+public sealed partial class ModelsViewModel : LoadableViewModel
 {
     private readonly IModelsController _controller;
     private readonly SynchronizationContext? _context;
+    private bool _refreshing;
+    private bool _refreshAgain;
 
     public ModelsViewModel(IModelsController controller)
     {
         _controller = controller;
         _context = SynchronizationContext.Current;
 
-        Rows = new ObservableCollection<ModelRowViewModel>(
-            controller.GetModels().Select(state => new ModelRowViewModel(state)));
-
         _controller.Changed += OnChanged;
     }
 
-    public ObservableCollection<ModelRowViewModel> Rows { get; }
+    public ObservableCollection<ModelRowViewModel> Rows { get; } = [];
+
+    protected override async Task LoadContentAsync() => Show(await _controller.GetModelsAsync());
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasNoMatches))]
@@ -41,38 +42,66 @@ public sealed partial class ModelsViewModel : ObservableObject
     [RelayCommand]
     private void Cancel(ModelRowViewModel row) => _controller.CancelDownload(row.Id);
 
-    [RelayCommand]
-    private void SetActive(ModelRowViewModel row)
+    [RelayCommand(AllowConcurrentExecutions = true)]
+    private async Task SetActive(ModelRowViewModel row)
     {
         try
         {
-            _controller.SetActive(row.Id);
+            await _controller.SetActiveAsync(row.Id);
         }
         catch (InvalidOperationException)
         {
             // The model went away between rendering and the click; show its real state.
-            Refresh();
+            await RefreshAsync();
         }
     }
 
-    [RelayCommand]
-    private void Delete(ModelRowViewModel row) => _controller.Delete(row.Id);
+    [RelayCommand(AllowConcurrentExecutions = true)]
+    private Task Delete(ModelRowViewModel row) => _controller.DeleteAsync(row.Id);
 
-    private void OnChanged(object? sender, EventArgs e)
+    // async void: an event handler. A failure reaches the app's UI-thread error handler.
+    private async void OnChanged(object? sender, EventArgs e)
     {
         if (_context is null || _context == SynchronizationContext.Current)
         {
-            Refresh();
+            await RefreshAsync();
         }
         else
         {
-            _context.Post(_ => Refresh(), null);
+            _context.Post(async _ => await RefreshAsync(), null);
         }
     }
 
-    private void Refresh()
+    // Changes arrive many times a second during a download. Only one fetch runs at a time;
+    // changes that arrive meanwhile are folded into a single follow-up fetch.
+    private async Task RefreshAsync()
     {
-        foreach (var state in _controller.GetModels())
+        if (_refreshing)
+        {
+            _refreshAgain = true;
+            return;
+        }
+
+        _refreshing = true;
+
+        try
+        {
+            do
+            {
+                _refreshAgain = false;
+                Show(await _controller.GetModelsAsync());
+            }
+            while (_refreshAgain);
+        }
+        finally
+        {
+            _refreshing = false;
+        }
+    }
+
+    private void Show(IReadOnlyList<ModelState> states)
+    {
+        foreach (var state in states)
         {
             var row = Rows.FirstOrDefault(r => r.Id == state.Id);
 

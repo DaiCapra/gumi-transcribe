@@ -13,9 +13,9 @@ public class ModelsViewModelTests
     [Fact]
     public void Lists_Rows()
     {
-        _controller.GetModels().Returns([State("tiny"), State("base")]);
+        _controller.GetModelsAsync().Returns(Models(State("tiny"), State("base")));
 
-        var viewModel = new ModelsViewModel(_controller);
+        var viewModel = Load();
 
         Assert.Equal(["tiny", "base"], viewModel.Rows.Select(r => r.Id));
     }
@@ -23,8 +23,8 @@ public class ModelsViewModelTests
     [Fact]
     public void Filters_Rows()
     {
-        _controller.GetModels().Returns([State("tiny"), State("base")]);
-        var viewModel = new ModelsViewModel(_controller);
+        _controller.GetModelsAsync().Returns(Models(State("tiny"), State("base")));
+        var viewModel = Load();
 
         viewModel.SearchText = "tny";
 
@@ -88,7 +88,7 @@ public class ModelsViewModelTests
 
         viewModel.SetActiveCommand.Execute(viewModel.Rows[0]);
 
-        _controller.Received().SetActive("base");
+        _controller.Received().SetActiveAsync("base");
     }
 
     [Fact]
@@ -98,7 +98,7 @@ public class ModelsViewModelTests
 
         viewModel.DeleteCommand.Execute(viewModel.Rows[0]);
 
-        _controller.Received().Delete("base");
+        _controller.Received().DeleteAsync("base");
     }
 
     [Fact]
@@ -106,7 +106,7 @@ public class ModelsViewModelTests
     {
         var viewModel = WithModel(State("base"));
         var row = viewModel.Rows[0];
-        _controller.GetModels().Returns([State("base", ModelStatus.Active)]);
+        _controller.GetModelsAsync().Returns(Models(State("base", ModelStatus.Active)));
 
         _controller.Changed += Raise.Event();
 
@@ -116,10 +116,31 @@ public class ModelsViewModelTests
 
     private ModelsViewModel WithModel(ModelState state)
     {
-        _controller.GetModels().Returns([state]);
+        _controller.GetModelsAsync().Returns(Models(state));
 
-        return new ModelsViewModel(_controller);
+        return Load();
     }
+
+    private ModelsViewModel Load()
+    {
+        var viewModel = new ModelsViewModel(_controller);
+        viewModel.LoadAsync().GetAwaiter().GetResult();
+
+        return viewModel;
+    }
+
+    [Fact]
+    public void Starts_Empty()
+    {
+        _controller.GetModelsAsync().Returns(Models(State("tiny")));
+
+        var viewModel = new ModelsViewModel(_controller);
+
+        Assert.Empty(viewModel.Rows);
+        Assert.False(viewModel.IsLoaded);
+    }
+
+    private static IReadOnlyList<ModelState> Models(params ModelState[] states) => states;
 
     private static ModelState State(string id, ModelStatus status = ModelStatus.NotDownloaded, long downloaded = 0) =>
         new(id, id, "A model", Size, status, downloaded, null);

@@ -37,6 +37,18 @@ public class SettingsStoreTests : IDisposable
     }
 
     [Fact]
+    public void Updates_One_Setting()
+    {
+        _store.Save(new AppSettings { ActiveModelId = "tiny" });
+
+        _store.Update(current => current with { ModelRepository = "me/mirror" });
+
+        var saved = new SettingsStore(_paths).Load();
+        Assert.Equal("tiny", saved.ActiveModelId);
+        Assert.Equal("me/mirror", saved.ModelRepository);
+    }
+
+    [Fact]
     public void Defaults_Repository()
     {
         Assert.Equal(ModelRepository.Default, _store.Load().ModelRepository);

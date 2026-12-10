@@ -11,9 +11,10 @@ public class SettingsViewModelTests
 
     public SettingsViewModelTests()
     {
-        _controller.GetSettings().Returns(new SettingsState("me/mirror", "owner/default", "C:\\data"));
-        _controller.TrySetModelRepository(Arg.Any<string>()).Returns(true);
+        _controller.GetSettingsAsync().Returns(new SettingsState("me/mirror", "owner/default", "C:\\data"));
+        _controller.TrySetModelRepositoryAsync(Arg.Any<string>()).Returns(true);
         _viewModel = new SettingsViewModel(_controller);
+        _viewModel.LoadAsync().GetAwaiter().GetResult();
     }
 
     [Fact]
@@ -28,14 +29,14 @@ public class SettingsViewModelTests
     {
         _viewModel.SaveCommand.Execute(null);
 
-        _controller.Received(1).TrySetModelRepository("me/mirror");
+        _controller.Received(1).TrySetModelRepositoryAsync("me/mirror");
         Assert.Equal("Saved.", _viewModel.Message);
     }
 
     [Fact]
     public void Shows_Error()
     {
-        _controller.TrySetModelRepository(Arg.Any<string>()).Returns(false);
+        _controller.TrySetModelRepositoryAsync(Arg.Any<string>()).Returns(false);
 
         _viewModel.SaveCommand.Execute(null);
 
@@ -48,7 +49,7 @@ public class SettingsViewModelTests
     {
         _viewModel.OpenDataFolderCommand.Execute(null);
 
-        _controller.Received(1).OpenDataFolder();
+        _controller.Received(1).OpenDataFolderAsync();
     }
 
     [Fact]
@@ -56,6 +57,6 @@ public class SettingsViewModelTests
     {
         _viewModel.ResetCommand.Execute(null);
 
-        _controller.Received(1).TrySetModelRepository("owner/default");
+        _controller.Received(1).TrySetModelRepositoryAsync("owner/default");
     }
 }

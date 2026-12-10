@@ -20,7 +20,71 @@ public sealed class ModelsController(
 
     public event EventHandler? Changed;
 
-    public IReadOnlyList<ModelState> GetModels()
+    public Task<IReadOnlyList<ModelState>> GetModelsAsync() => Task.Run(GetModels);
+
+    public async Task DownloadAsync(string id)
+    {
+        var model = Find(id);
+        var download = new RunningDownload();
+
+        // Registered before any waiting, so a second call for the same model returns at once.
+        lock (_lock)
+        {
+            if (_downloads.ContainsKey(id))
+            {
+                return;
+            }
+
+            _errors.Remove(id);
+            _downloads[id] = download;
+        }
+
+        // Everything else reads the disk or network, so it runs off the caller's thread.
+        await Task.Run(() => RunDownloadAsync(model, download));
+    }
+
+    public void CancelDownload(string id)
+    {
+        Find(id);
+        CancelRunning(id, deleteWhenDone: false);
+    }
+
+    public Task DeleteAsync(string id)
+    {
+        var model = Find(id);
+
+        // A running download still holds the partial file open, so it deletes the files
+        // itself once the cancellation has gone through.
+        if (CancelRunning(id, deleteWhenDone: true))
+        {
+            return Task.CompletedTask;
+        }
+
+        return Task.Run(() =>
+        {
+            DeleteFiles(model);
+            RaiseChanged();
+        });
+    }
+
+    public Task SetActiveAsync(string id)
+    {
+        var model = Find(id);
+
+        return Task.Run(() =>
+        {
+            if (!store.IsDownloaded(model))
+            {
+                throw new InvalidOperationException($"Model '{id}' is not downloaded.");
+            }
+
+            settings.Update(current => current with { ActiveModelId = id });
+            log.Write($"{model.Name} is now the active model");
+            RaiseChanged();
+        });
+    }
+
+    private IReadOnlyList<ModelState> GetModels()
     {
         Dictionary<string, long> downloading;
         Dictionary<string, string> errors;
@@ -37,33 +101,21 @@ public sealed class ModelsController(
             .ToList();
     }
 
-    public async Task DownloadAsync(string id)
+    private async Task RunDownloadAsync(ModelInfo model, RunningDownload download)
     {
-        var model = Find(id);
-        if (store.IsDownloaded(model))
+        try
         {
-            return;
-        }
-
-        var download = new RunningDownload(store.GetPartialSize(model));
-        lock (_lock)
-        {
-            if (_downloads.ContainsKey(id))
+            if (store.IsDownloaded(model))
             {
                 return;
             }
 
-            _errors.Remove(id);
-            _downloads[id] = download;
-        }
+            download.DownloadedBytes = store.GetPartialSize(model);
+            log.Write($"Downloading {model.Name}");
+            RaiseChanged();
 
-        log.Write($"Downloading {model.Name}");
-        RaiseChanged();
-
-        try
-        {
-            var progress = new SyncProgress(p => OnProgress(id, download, p));
-            await downloader.DownloadAsync(model, progress, download.Cancellation.Token);
+            var progress = new SyncProgress(p => OnProgress(model.Id, download, p));
+            await downloader.DownloadAsync(model, progress, download.Cancellation.Token).ConfigureAwait(false);
             log.Write($"Downloaded {model.Name}");
             ActivateIfNoneActive(model);
         }
@@ -77,16 +129,16 @@ public sealed class ModelsController(
 
             lock (_lock)
             {
-                _errors[id] = Describe(ex);
+                _errors[model.Id] = Describe(ex);
             }
         }
         finally
         {
             lock (_lock)
             {
-                if (_downloads.TryGetValue(id, out var current) && current == download)
+                if (_downloads.TryGetValue(model.Id, out var current) && current == download)
                 {
-                    _downloads.Remove(id);
+                    _downloads.Remove(model.Id);
                 }
             }
 
@@ -97,40 +149,6 @@ public sealed class ModelsController(
 
             RaiseChanged();
         }
-    }
-
-    public void CancelDownload(string id)
-    {
-        Find(id);
-        CancelRunning(id, deleteWhenDone: false);
-    }
-
-    public void Delete(string id)
-    {
-        var model = Find(id);
-
-        // A running download still holds the partial file open, so it deletes the files
-        // itself once the cancellation has gone through.
-        if (CancelRunning(id, deleteWhenDone: true))
-        {
-            return;
-        }
-
-        DeleteFiles(model);
-        RaiseChanged();
-    }
-
-    public void SetActive(string id)
-    {
-        var model = Find(id);
-        if (!store.IsDownloaded(model))
-        {
-            throw new InvalidOperationException($"Model '{id}' is not downloaded.");
-        }
-
-        settings.Save(settings.Load() with { ActiveModelId = id });
-        log.Write($"{model.Name} is now the active model");
-        RaiseChanged();
     }
 
     private ModelState ToState(
@@ -182,20 +200,20 @@ public sealed class ModelsController(
 
     private void ActivateIfNoneActive(ModelInfo model)
     {
-        // Locked so two downloads finishing together cannot both become active.
-        lock (_lock)
+        // One atomic update, so two downloads finishing together cannot both become active.
+        var updated = settings.Update(current =>
         {
-            var current = settings.Load();
             var active = catalog.Models.FirstOrDefault(m => m.Id == current.ActiveModelId);
-            if (active is not null && store.IsDownloaded(active))
-            {
-                return;
-            }
 
-            settings.Save(current with { ActiveModelId = model.Id });
+            return active is not null && store.IsDownloaded(active)
+                ? current
+                : current with { ActiveModelId = model.Id };
+        });
+
+        if (updated.ActiveModelId == model.Id)
+        {
+            log.Write($"{model.Name} is now the active model");
         }
-
-        log.Write($"{model.Name} is now the active model");
     }
 
     private void DeleteFiles(ModelInfo model)
@@ -223,11 +241,8 @@ public sealed class ModelsController(
             _errors.Remove(model.Id);
         }
 
-        var current = settings.Load();
-        if (current.ActiveModelId == model.Id)
-        {
-            settings.Save(current with { ActiveModelId = null });
-        }
+        settings.Update(current =>
+            current.ActiveModelId == model.Id ? current with { ActiveModelId = null } : current);
     }
 
     /// <summary>Returns true when a download was running.</summary>
@@ -267,11 +282,11 @@ public sealed class ModelsController(
 
     // The token source is never disposed: it has no timer, and disposing it would race
     // with a concurrent CancelDownload.
-    private sealed class RunningDownload(long downloadedBytes)
+    private sealed class RunningDownload
     {
         public CancellationTokenSource Cancellation { get; } = new();
 
-        public long DownloadedBytes { get; set; } = downloadedBytes;
+        public long DownloadedBytes { get; set; }
 
         public long LastRaisedAt { get; set; }
 

@@ -20,13 +20,19 @@ public sealed class SettingsStore(AppPaths paths) : ISettingsStore
         }
     }
 
-    public void Save(AppSettings settings)
+    public void Save(AppSettings settings) => Update(_ => settings);
+
+    public AppSettings Update(Func<AppSettings, AppSettings> change)
     {
         lock (_lock)
         {
+            var settings = change(_cached ??= Read());
+
             Directory.CreateDirectory(_paths.Root);
             File.WriteAllText(_paths.SettingsFile, JsonSerializer.Serialize(settings, _options));
             _cached = settings;
+
+            return settings;
         }
     }
 

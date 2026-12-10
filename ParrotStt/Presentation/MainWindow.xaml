@@ -89,6 +89,10 @@
                 <TabItem Header="Log">
                     <log:LogView x:Name="LogPanel" />
                 </TabItem>
+                <!-- TEMP: preview of the loading spinner. Remove this tab when done. -->
+                <TabItem Header="Spinner">
+                    <Control Style="{StaticResource Spinner}" />
+                </TabItem>
                 <TabItem Header="About">
                     <TextBlock Text="About" FontSize="20" />
                 </TabItem>

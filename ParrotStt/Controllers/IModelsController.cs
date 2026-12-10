@@ -20,13 +20,17 @@ public sealed record ModelState(
     long DownloadedBytes,
     string? Error);
 
+/// <summary>
+/// Every method that touches the disk or network is async and does that work off the
+/// caller's thread, so the UI can call them directly.
+/// </summary>
 public interface IModelsController
 {
     /// <summary>Raised when any model's state changes. May be raised on any thread.</summary>
     event EventHandler? Changed;
 
     /// <summary>All catalog models, in catalog order.</summary>
-    IReadOnlyList<ModelState> GetModels();
+    Task<IReadOnlyList<ModelState>> GetModelsAsync();
 
     /// <summary>
     /// Downloads a model and completes when the download ends, however it ends. A failure is
@@ -38,8 +42,8 @@ public interface IModelsController
     void CancelDownload(string id);
 
     /// <summary>Deletes the model's files. Clears the active choice if it was the active model.</summary>
-    void Delete(string id);
+    Task DeleteAsync(string id);
 
     /// <summary>Makes a downloaded model the active one. Throws <see cref="InvalidOperationException"/> if it is not downloaded.</summary>
-    void SetActive(string id);
+    Task SetActiveAsync(string id);
 }

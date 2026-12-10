@@ -6,6 +6,8 @@ using System.Security.Cryptography;
 
 namespace ParrotStt.Data;
 
+// Every await uses ConfigureAwait(false): the loop runs thousands of times per download and
+// must never be sent back to the UI thread.
 public sealed class ModelDownloader(HttpClient http, IModelStore store) : IModelDownloader
 {
     private const int BufferSize = 81920;
@@ -19,10 +21,10 @@ public sealed class ModelDownloader(HttpClient http, IModelStore store) : IModel
         // which deletes it if it is wrong.
         if (existing < model.SizeBytes)
         {
-            await FetchAsync(model, path, existing, progress, cancellationToken);
+            await FetchAsync(model, path, existing, progress, cancellationToken).ConfigureAwait(false);
         }
 
-        await VerifyAsync(model, path, cancellationToken);
+        await VerifyAsync(model, path, cancellationToken).ConfigureAwait(false);
     }
 
     private async Task FetchAsync(ModelInfo model, string path, long existing, IProgress<DownloadProgress>? progress, CancellationToken cancellationToken)
@@ -33,7 +35,7 @@ public sealed class ModelDownloader(HttpClient http, IModelStore store) : IModel
             request.Headers.Range = new RangeHeaderValue(existing, null);
         }
 
-        using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+        using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
 
         // 416 means the server has nothing past our offset, so the partial file is as complete as it gets.
         if (response.StatusCode == HttpStatusCode.RequestedRangeNotSatisfiable)
@@ -46,7 +48,7 @@ public sealed class ModelDownloader(HttpClient http, IModelStore store) : IModel
         var resume = existing > 0 && response.StatusCode == HttpStatusCode.PartialContent;
         var downloaded = resume ? existing : 0;
 
-        await using var source = await response.Content.ReadAsStreamAsync(cancellationToken);
+        await using var source = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
         await using var file = new FileStream(
             path,
             resume ? FileMode.Append : FileMode.Create,
@@ -57,9 +59,9 @@ public sealed class ModelDownloader(HttpClient http, IModelStore store) : IModel
 
         var buffer = new byte[BufferSize];
         int read;
-        while ((read = await source.ReadAsync(buffer, cancellationToken)) > 0)
+        while ((read = await source.ReadAsync(buffer, cancellationToken).ConfigureAwait(false)) > 0)
         {
-            await file.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
+            await file.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
             downloaded += read;
             progress?.Report(new DownloadProgress(downloaded, model.SizeBytes));
         }
@@ -70,7 +72,7 @@ public sealed class ModelDownloader(HttpClient http, IModelStore store) : IModel
         byte[] hash;
         await using (var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, BufferSize, useAsync: true))
         {
-            hash = await SHA256.HashDataAsync(file, cancellationToken);
+            hash = await SHA256.HashDataAsync(file, cancellationToken).ConfigureAwait(false);
         }
 
         if (!string.Equals(Convert.ToHexString(hash), model.Sha256, StringComparison.OrdinalIgnoreCase))

@@ -15,4 +15,10 @@ public interface ISettingsStore
     AppSettings Load();
 
     void Save(AppSettings settings);
+
+    /// <summary>
+    /// Changes the settings in one step and saves them. Use this instead of Load then Save,
+    /// so two changes made at the same time cannot overwrite each other.
+    /// </summary>
+    AppSettings Update(Func<AppSettings, AppSettings> change);
 }

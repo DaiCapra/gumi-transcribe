@@ -17,11 +17,11 @@ public class LogControllerTests
     }
 
     [Fact]
-    public void Formats_Line()
+    public async Task Formats_Line()
     {
         _log.GetEntries().Returns([_entry]);
 
-        Assert.Equal("03:04:05.678  hello", Assert.Single(_controller.GetLines()).Text);
+        Assert.Equal("03:04:05.678  hello", Assert.Single(await _controller.GetLinesAsync()).Text);
     }
 
     [Fact]

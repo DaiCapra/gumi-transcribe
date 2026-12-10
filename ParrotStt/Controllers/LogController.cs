@@ -14,7 +14,8 @@ public sealed class LogController : ILogController
 
     public event Action<LogLine>? Added;
 
-    public IReadOnlyList<LogLine> GetLines() => _log.GetEntries().Select(ToLine).ToList();
+    public Task<IReadOnlyList<LogLine>> GetLinesAsync() =>
+        Task.Run<IReadOnlyList<LogLine>>(() => _log.GetEntries().Select(ToLine).ToList());
 
     public void Clear() => _log.Clear();
 

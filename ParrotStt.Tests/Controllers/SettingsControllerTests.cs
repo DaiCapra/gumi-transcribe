@@ -9,43 +9,46 @@ public class SettingsControllerTests
     private readonly ISettingsStore _settings = Substitute.For<ISettingsStore>();
     private readonly IFolderOpener _folders = Substitute.For<IFolderOpener>();
     private readonly SettingsController _controller;
+    private AppSettings _saved = new() { ActiveModelId = "tiny" };
 
     public SettingsControllerTests()
     {
-        _settings.Load().Returns(new AppSettings { ActiveModelId = "tiny" });
+        _settings.Load().Returns(_ => _saved);
+        _settings.Update(Arg.Any<Func<AppSettings, AppSettings>>())
+            .Returns(call => _saved = call.Arg<Func<AppSettings, AppSettings>>()(_saved));
         _controller = new SettingsController(_settings, new AppPaths("C:\\data"), _folders, Substitute.For<IAppLog>());
     }
 
     [Fact]
-    public void Lists_Settings()
+    public async Task Lists_Settings()
     {
-        var state = _controller.GetSettings();
+        var state = await _controller.GetSettingsAsync();
 
         Assert.Equal(ModelRepository.Default, state.ModelRepository);
         Assert.Equal("C:\\data", state.DataFolder);
     }
 
     [Fact]
-    public void Saves_Repository()
+    public async Task Saves_Repository()
     {
-        Assert.True(_controller.TrySetModelRepository(" me/mirror "));
+        Assert.True(await _controller.TrySetModelRepositoryAsync(" me/mirror "));
 
-        _settings.Received(1).Save(new AppSettings { ActiveModelId = "tiny", ModelRepository = "me/mirror" });
+        Assert.Equal(new AppSettings { ActiveModelId = "tiny", ModelRepository = "me/mirror" }, _saved);
     }
 
     [Fact]
-    public void Opens_Data_Folder()
+    public async Task Opens_Data_Folder()
     {
-        _controller.OpenDataFolder();
+        await _controller.OpenDataFolderAsync();
 
         _folders.Received(1).Open("C:\\data");
     }
 
     [Fact]
-    public void Rejects_Bad_Repository()
+    public async Task Rejects_Bad_Repository()
     {
-        Assert.False(_controller.TrySetModelRepository("not a repo"));
+        Assert.False(await _controller.TrySetModelRepositoryAsync("not a repo"));
 
-        _settings.DidNotReceive().Save(Arg.Any<AppSettings>());
+        _settings.DidNotReceive().Update(Arg.Any<Func<AppSettings, AppSettings>>());
     }
 }

@@ -9,7 +9,8 @@ public interface ILogController
     /// <summary>Raised for each new line. May be raised on any thread.</summary>
     event Action<LogLine>? Added;
 
-    IReadOnlyList<LogLine> GetLines();
+    /// <summary>The kept lines, oldest first, formatted off the caller's thread.</summary>
+    Task<IReadOnlyList<LogLine>> GetLinesAsync();
 
     void Clear();
 }

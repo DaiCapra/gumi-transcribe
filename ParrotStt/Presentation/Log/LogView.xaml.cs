@@ -4,7 +4,7 @@ using System.Windows.Controls;
 
 namespace ParrotStt.Presentation.Log;
 
-public partial class LogView : UserControl
+public partial class LogView : LoadingView
 {
     private bool _followNewLines = true;
 
