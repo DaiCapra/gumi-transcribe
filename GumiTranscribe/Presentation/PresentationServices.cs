@@ -3,6 +3,7 @@ using GumiTranscribe.Presentation.History;
 using GumiTranscribe.Presentation.HotKey;
 using GumiTranscribe.Presentation.Log;
 using GumiTranscribe.Presentation.Models;
+using GumiTranscribe.Presentation.Overlay;
 using GumiTranscribe.Presentation.Settings;
 
 namespace GumiTranscribe.Presentation;
@@ -19,6 +20,8 @@ public static class PresentationServices
         services.AddSingleton<HotKeyViewModel>();
         services.AddSingleton<SettingsViewModel>();
         services.AddSingleton<LogViewModel>();
+        services.AddSingleton<RecordingOverlay>();
+        services.AddSingleton<RecordingOverlayViewModel>();
 
         return services;
     }

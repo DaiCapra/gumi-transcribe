@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using GumiTranscribe.Controllers;
 using GumiTranscribe.Data;
 using GumiTranscribe.Presentation;
+using GumiTranscribe.Presentation.Overlay;
 
 namespace GumiTranscribe;
 
@@ -36,6 +37,9 @@ public partial class App : Application
 
             _services.GetRequiredService<IAppLog>().Write("Gumi Transcribe started");
             _services.GetRequiredService<MainWindow>().ShowOnStartup();
+
+            // Hidden until the hotkey is held; it shows and hides itself.
+            _services.GetRequiredService<RecordingOverlay>();
 
             // After the window, on the UI thread: the keyboard hook needs this thread's message loop.
             _services.GetRequiredService<IDictationController>().Start();

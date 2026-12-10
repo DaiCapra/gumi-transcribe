@@ -19,6 +19,8 @@
     <SolidColorBrush x:Key="AccentHoverBrush" Color="#386E94" />
     <SolidColorBrush x:Key="AccentPressedBrush" Color="#23455C" />
     <SolidColorBrush x:Key="CloseHoverBrush" Color="#C42B1C" />
+    <!-- The recording popup's level bars: a softer, lighter take on the accent. -->
+    <SolidColorBrush x:Key="MeterBrush" Color="#7FA7C9" />
     <SolidColorBrush x:Key="ErrorTextBrush" Color="#F48771" />
 
 </ResourceDictionary>
