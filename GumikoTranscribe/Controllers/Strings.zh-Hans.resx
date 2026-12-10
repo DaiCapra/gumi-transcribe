@@ -1,0 +1,453 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Window_Minimize" xml:space="preserve">
+    <value>最小化</value>
+  </data>
+  <data name="Window_Maximize" xml:space="preserve">
+    <value>最大化</value>
+  </data>
+  <data name="Window_Restore" xml:space="preserve">
+    <value>还原</value>
+  </data>
+  <data name="Window_Close" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="ActiveModel_ToolTip" xml:space="preserve">
+    <value>当前模型</value>
+  </data>
+  <data name="ActiveModel_None" xml:space="preserve">
+    <value>无模型</value>
+  </data>
+  <data name="Tab_Models" xml:space="preserve">
+    <value>模型</value>
+  </data>
+  <data name="Settings_Hotkey" xml:space="preserve">
+    <value>快捷键</value>
+  </data>
+  <data name="Tab_Settings" xml:space="preserve">
+    <value>设置</value>
+  </data>
+  <data name="Tab_History" xml:space="preserve">
+    <value>历史记录</value>
+  </data>
+  <data name="Tab_Log" xml:space="preserve">
+    <value>日志</value>
+  </data>
+  <data name="Tab_About" xml:space="preserve">
+    <value>关于</value>
+  </data>
+  <data name="Tray_Open" xml:space="preserve">
+    <value>打开</value>
+  </data>
+  <data name="Tray_Exit" xml:space="preserve">
+    <value>退出</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>复制</value>
+  </data>
+  <data name="Clear" xml:space="preserve">
+    <value>清除</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>删除</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="Overlay_Title" xml:space="preserve">
+    <value>Gumiko Transcribe 录音</value>
+  </data>
+  <data name="Overlay_Done" xml:space="preserve">
+    <value>完成</value>
+  </data>
+  <data name="Status_Listening" xml:space="preserve">
+    <value>正在聆听…</value>
+  </data>
+  <data name="Status_Transcribing" xml:space="preserve">
+    <value>正在转录…</value>
+  </data>
+  <data name="Overlay_LoadingModel" xml:space="preserve">
+    <value>正在加载模型…</value>
+  </data>
+  <data name="Dictation_NoModel" xml:space="preserve">
+    <value>先下载模型。</value>
+  </data>
+  <data name="Dictation_Cancelled" xml:space="preserve">
+    <value>已取消。</value>
+  </data>
+  <data name="Dictation_TooShort" xml:space="preserve">
+    <value>太短。</value>
+  </data>
+  <data name="Dictation_NothingHeard" xml:space="preserve">
+    <value>未听到声音。</value>
+  </data>
+  <data name="Dictation_NoWords" xml:space="preserve">
+    <value>未识别到文字。</value>
+  </data>
+  <data name="Dictation_Failed" xml:space="preserve">
+    <value>转录失败：{0}</value>
+  </data>
+  <data name="History_Search" xml:space="preserve">
+    <value>搜索历史记录</value>
+  </data>
+  <data name="History_Save" xml:space="preserve">
+    <value>保存历史记录</value>
+  </data>
+  <data name="History_Save_ToolTip" xml:space="preserve">
+    <value>将转录内容保存在数据文件夹中，仅保存在此计算机上。</value>
+  </data>
+  <data name="History_Keep" xml:space="preserve">
+    <value>保留</value>
+  </data>
+  <data name="History_KeepLastN" xml:space="preserve">
+    <value>最近 {0} 条转录</value>
+  </data>
+  <data name="History_KeepAll" xml:space="preserve">
+    <value>全部转录</value>
+  </data>
+  <data name="History_Limit_ToolTip" xml:space="preserve">
+    <value>保存新转录时会删除较早的记录。</value>
+  </data>
+  <data name="History_NoMatches" xml:space="preserve">
+    <value>没有与搜索匹配的转录内容。</value>
+  </data>
+  <data name="History_TranscribedIn" xml:space="preserve">
+    <value>转录用时 {0:F1} 秒</value>
+  </data>
+  <data name="HotKey_Placeholder" xml:space="preserve">
+    <value>按下组合键…</value>
+  </data>
+  <data name="HotKey_Box_ToolTip" xml:space="preserve">
+    <value>单击后按下一个键或组合键。</value>
+  </data>
+  <data name="HotKey_Consume" xml:space="preserve">
+    <value>拦截按键</value>
+  </data>
+  <data name="HotKey_Consume_ToolTip" xml:space="preserve">
+    <value>按住期间，其他应用不会收到该按键。</value>
+  </data>
+  <data name="HotKey_Reset" xml:space="preserve">
+    <value>重置为默认值</value>
+  </data>
+  <data name="HotKey_Problem" xml:space="preserve">
+    <value>按一个键。</value>
+  </data>
+  <data name="Languages_Search" xml:space="preserve">
+    <value>搜索语言</value>
+  </data>
+  <data name="Languages_NoMatches" xml:space="preserve">
+    <value>没有匹配的语言。</value>
+  </data>
+  <data name="Log_CopyAll" xml:space="preserve">
+    <value>全部复制</value>
+  </data>
+  <data name="Log_Copied" xml:space="preserve">
+    <value>已复制</value>
+  </data>
+  <data name="Log_CopyFailed" xml:space="preserve">
+    <value>复制失败</value>
+  </data>
+  <data name="Models_Search" xml:space="preserve">
+    <value>搜索模型</value>
+  </data>
+  <data name="Models_Hardware_ToolTip" xml:space="preserve">
+    <value>GPU 显示已在 GPU 上运行过的模型。</value>
+  </data>
+  <data name="Models_AllHardware" xml:space="preserve">
+    <value>所有硬件</value>
+  </data>
+  <data name="Models_CpuOnly" xml:space="preserve">
+    <value>仅 CPU</value>
+  </data>
+  <data name="Models_AllLanguages" xml:space="preserve">
+    <value>所有语言</value>
+  </data>
+  <data name="Models_SortStatus_ToolTip" xml:space="preserve">
+    <value>按已下载排序</value>
+  </data>
+  <data name="Models_SortFavorite_ToolTip" xml:space="preserve">
+    <value>按收藏排序</value>
+  </data>
+  <data name="Models_Favorite_ToolTip" xml:space="preserve">
+    <value>添加到收藏</value>
+  </data>
+  <data name="Models_Unfavorite_ToolTip" xml:space="preserve">
+    <value>从收藏中移除</value>
+  </data>
+  <data name="Models_Header_Name" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="Models_Header_Size" xml:space="preserve">
+    <value>大小</value>
+  </data>
+  <data name="Models_Header_Speed" xml:space="preserve">
+    <value>速度</value>
+  </data>
+  <data name="Models_Header_Accuracy" xml:space="preserve">
+    <value>EN</value>
+  </data>
+  <data name="Models_Accuracy_ToolTip" xml:space="preserve">
+    <value>英语准确率</value>
+  </data>
+  <data name="Models_NoMatches" xml:space="preserve">
+    <value>没有与筛选条件匹配的模型。</value>
+  </data>
+  <data name="Models_Loading" xml:space="preserve">
+    <value>正在加载</value>
+  </data>
+  <data name="Models_RunsOnGpu" xml:space="preserve">
+    <value>在 GPU 上运行</value>
+  </data>
+  <data name="Models_CancelDownload" xml:space="preserve">
+    <value>取消下载</value>
+  </data>
+  <data name="Models_Multilingual" xml:space="preserve">
+    <value>多语言</value>
+  </data>
+  <data name="Models_OnlyLanguage" xml:space="preserve">
+    <value>仅{0}</value>
+  </data>
+  <data name="Models_Speed" xml:space="preserve">
+    <value>速度 {0}/100</value>
+  </data>
+  <data name="Models_Accuracy" xml:space="preserve">
+    <value>准确率 {0}/100</value>
+  </data>
+  <data name="Models_Download" xml:space="preserve">
+    <value>下载</value>
+  </data>
+  <data name="Models_Resume" xml:space="preserve">
+    <value>继续</value>
+  </data>
+  <data name="Models_Retry" xml:space="preserve">
+    <value>重试</value>
+  </data>
+  <data name="Models_DownloadCorrupted" xml:space="preserve">
+    <value>下载文件已损坏。</value>
+  </data>
+  <data name="Models_DownloadFailed" xml:space="preserve">
+    <value>下载失败。</value>
+  </data>
+  <data name="Models_FileInUse" xml:space="preserve">
+    <value>无法删除：文件正在使用中。</value>
+  </data>
+  <data name="Settings_Language" xml:space="preserve">
+    <value>听写语言</value>
+  </data>
+  <data name="Settings_Language_ToolTip" xml:space="preserve">
+    <value>你说话使用的语言。列出当前模型支持的语言。</value>
+  </data>
+  <data name="Settings_LanguageAuto" xml:space="preserve">
+    <value>自动检测</value>
+  </data>
+  <data name="Settings_Language_OnlyOne" xml:space="preserve">
+    <value>此模型仅转写{0}。</value>
+  </data>
+  <data name="Settings_Microphone" xml:space="preserve">
+    <value>麦克风</value>
+  </data>
+  <data name="Settings_Microphone_ToolTip" xml:space="preserve">
+    <value>“Windows 默认”会跟随 Windows 声音设置中选择的麦克风。</value>
+  </data>
+  <data name="Settings_WindowsDefault" xml:space="preserve">
+    <value>Windows 默认</value>
+  </data>
+  <data name="Settings_WindowsDefaultNamed" xml:space="preserve">
+    <value>Windows 默认（{0}）</value>
+  </data>
+  <data name="Settings_NotConnected" xml:space="preserve">
+    <value>未连接</value>
+  </data>
+  <data name="Settings_UseGpu" xml:space="preserve">
+    <value>使用 GPU</value>
+  </data>
+  <data name="Settings_UseGpu_ToolTip" xml:space="preserve">
+    <value>在显卡上运行语音模型。速度快得多。没有显卡时使用处理器。</value>
+  </data>
+  <data name="Settings_SkipSilence" xml:space="preserve">
+    <value>跳过静音</value>
+  </data>
+  <data name="Settings_SkipSilence_ToolTip" xml:space="preserve">
+    <value>去掉说话前后的静音。文字会更快出来。没有语音的录音会被忽略。</value>
+  </data>
+  <data name="Settings_TranscribeWhileSpeaking" xml:space="preserve">
+    <value>边说边转录</value>
+  </data>
+  <data name="Settings_TranscribeWhileSpeaking_ToolTip" xml:space="preserve">
+    <value>说话时就开始把长录音转成文字。松开快捷键后文字更快出来。</value>
+  </data>
+  <data name="Settings_ShowTextWhileSpeaking" xml:space="preserve">
+    <value>边说边显示文本</value>
+  </data>
+  <data name="Settings_ShowTextWhileSpeaking_ToolTip" xml:space="preserve">
+    <value>说话时在录音条上方显示你说的话。这会占用更多算力。大型模型可能变慢。</value>
+  </data>
+  <data name="Settings_PasteText" xml:space="preserve">
+    <value>自动粘贴文本</value>
+  </data>
+  <data name="Settings_PasteText_ToolTip" xml:space="preserve">
+    <value>文字准备好后粘贴到你正在输入的位置。文字也会复制到剪贴板。</value>
+  </data>
+  <data name="Settings_PasteWhereStarted" xml:space="preserve">
+    <value>粘贴到开始录音的应用</value>
+  </data>
+  <data name="Settings_PasteWhereStarted_ToolTip" xml:space="preserve">
+    <value>粘贴到开始录音时所在的应用。中途切换到其他应用也一样。</value>
+  </data>
+  <data name="Settings_StartWithWindows" xml:space="preserve">
+    <value>开机时启动</value>
+  </data>
+  <data name="Settings_Animations" xml:space="preserve">
+    <value>动画</value>
+  </data>
+  <data name="Settings_Animations_ToolTip" xml:space="preserve">
+    <value>为窗口、页面和按钮添加淡入淡出和滑动效果。</value>
+  </data>
+  <data name="Settings_MinimizeTo" xml:space="preserve">
+    <value>最小化到</value>
+  </data>
+  <data name="Settings_Taskbar" xml:space="preserve">
+    <value>任务栏</value>
+  </data>
+  <data name="Settings_SystemTray" xml:space="preserve">
+    <value>通知区域</value>
+  </data>
+  <data name="Settings_OnStartup" xml:space="preserve">
+    <value>启动时</value>
+  </data>
+  <data name="Settings_OnStartup_ToolTip" xml:space="preserve">
+    <value>最小化后会进入上面所选的通知区域或任务栏。</value>
+  </data>
+  <data name="Settings_Normal" xml:space="preserve">
+    <value>正常</value>
+  </data>
+  <data name="Settings_Minimized" xml:space="preserve">
+    <value>最小化</value>
+  </data>
+  <data name="Settings_DisplayLanguage" xml:space="preserve">
+    <value>应用语言</value>
+  </data>
+  <data name="Settings_DataFolder" xml:space="preserve">
+    <value>数据文件夹</value>
+  </data>
+  <data name="Settings_OpenFolder" xml:space="preserve">
+    <value>打开文件夹</value>
+  </data>
+  <data name="Settings_Reset" xml:space="preserve">
+    <value>重置所有设置</value>
+  </data>
+  <data name="Settings_Reset_ToolTip" xml:space="preserve">
+    <value>把所有设置恢复到最初的样子。模型和历史记录会保留。</value>
+  </data>
+  <data name="Settings_Reset_Confirm" xml:space="preserve">
+    <value>要重置所有设置吗？模型和历史记录会保留。</value>
+  </data>
+  <data name="Settings_Reset_Yes" xml:space="preserve">
+    <value>重置</value>
+  </data>
+  <data name="About_Tagline" xml:space="preserve">
+    <value>本地语音转文本。</value>
+  </data>
+  <data name="About_BuiltWith" xml:space="preserve">
+    <value>构建所用</value>
+  </data>
+  <data name="About_Models" xml:space="preserve">
+    <value>模型</value>
+  </data>
+  <data name="About_Notices" xml:space="preserve">
+    <value>第三方声明</value>
+  </data>
+  <data name="About_Handy" xml:space="preserve">
+    <value>模型列表、评分和创意，来自 CJ Pais</value>
+  </data>
+  <data name="About_SpeechEngine" xml:space="preserve">
+    <value>语音引擎</value>
+  </data>
+  <data name="About_TensorLibrary" xml:space="preserve">
+    <value>张量库</value>
+  </data>
+  <data name="About_VoiceActivity" xml:space="preserve">
+    <value>语音活动检测</value>
+  </data>
+  <data name="About_Recording" xml:space="preserve">
+    <value>麦克风录音</value>
+  </data>
+  <data name="About_AppIcon" xml:space="preserve">
+    <value>应用图标，来自 Microsoft</value>
+  </data>
+  <data name="About_Version" xml:space="preserve">
+    <value>版本 {0}</value>
+  </data>
+  <data name="Update_Button" xml:space="preserve">
+    <value>更新到 {0}</value>
+  </data>
+  <data name="Update_Downloading" xml:space="preserve">
+    <value>正在下载更新… {0}%</value>
+  </data>
+  <data name="Update_Retry" xml:space="preserve">
+    <value>更新失败。重试</value>
+  </data>
+  <data name="Update_ToolTip" xml:space="preserve">
+    <value>下载版本 {0} 并重启 Gumiko Transcribe</value>
+  </data>
+  <data name="App_StartFailed" xml:space="preserve">
+    <value>Gumiko Transcribe 无法启动：{0}
+
+详细信息：{1}</value>
+  </data>
+  <data name="Sounds_Enabled" xml:space="preserve">
+    <value>播放提示音</value>
+  </data>
+  <data name="Sounds_Enabled_ToolTip" xml:space="preserve">
+    <value>一声短促的提示音告诉你应用何时开始和停止聆听。</value>
+  </data>
+  <data name="Sounds_Start" xml:space="preserve">
+    <value>开始提示音</value>
+  </data>
+  <data name="Sounds_Stop" xml:space="preserve">
+    <value>结束提示音</value>
+  </data>
+  <data name="Sounds_Default" xml:space="preserve">
+    <value>默认提示音</value>
+  </data>
+  <data name="Sounds_Play" xml:space="preserve">
+    <value>播放</value>
+  </data>
+  <data name="Sounds_Choose" xml:space="preserve">
+    <value>选择</value>
+  </data>
+  <data name="Sounds_ChooseTitle" xml:space="preserve">
+    <value>选择声音文件</value>
+  </data>
+  <data name="Sounds_UseDefault" xml:space="preserve">
+    <value>使用默认</value>
+  </data>
+  <data name="Sounds_Invalid" xml:space="preserve">
+    <value>无法播放此文件。请选择 WAV 文件。</value>
+  </data>
+  <data name="Sounds_FileType" xml:space="preserve">
+    <value>WAV 文件</value>
+  </data>
+  <data name="Sounds_Volume" xml:space="preserve">
+    <value>音量</value>
+  </data>
+  <data name="Settings_Section_Recording" xml:space="preserve">
+    <value>录音</value>
+  </data>
+  <data name="Settings_Section_Transcription" xml:space="preserve">
+    <value>转写</value>
+  </data>
+  <data name="Settings_Section_Pasting" xml:space="preserve">
+    <value>粘贴</value>
+  </data>
+  <data name="Settings_Section_App" xml:space="preserve">
+    <value>应用</value>
+  </data>
+  <data name="Settings_Section_Sounds" xml:space="preserve">
+    <value>声音</value>
+  </data>
+</root>

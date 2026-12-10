@@ -2,7 +2,7 @@
 
 ## Handy
 
-The model list in `GumiTranscribe/Data/ModelCatalog.cs` (files, pinned revisions, sizes and SHA-256 hashes) and the score formulas in `GumiTranscribe/Data/ModelScores.cs` come from [Handy](https://github.com/cjpais/Handy), under the MIT License.
+The model list in `GumikoTranscribe/Data/ModelCatalog.cs` (files, pinned revisions, sizes and SHA-256 hashes) and the score formulas in `GumikoTranscribe/Data/ModelScores.cs` come from [Handy](https://github.com/cjpais/Handy), under the MIT License.
 
 ```
 MIT License
@@ -30,11 +30,11 @@ SOFTWARE
 
 ## Kenney Interface Sounds
 
-The start and stop sounds in `GumiTranscribe/Data/Sounds` are made from `bong_001` in [Interface Sounds](https://kenney.nl/assets/interface-sounds) by Kenney (www.kenney.nl), under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). No credit is required; it is given here anyway. They were softened, pitched and given an echo tail.
+The start and stop sounds in `GumikoTranscribe/Data/Sounds` are made from `bong_001` in [Interface Sounds](https://kenney.nl/assets/interface-sounds) by Kenney (www.kenney.nl), under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). No credit is required; it is given here anyway. They were softened, pitched and given an echo tail.
 
 ## Fluent Emoji
 
-The app icon (`GumiTranscribe/Assets/parrot.png`, converted to `icon.ico`) is the 3D `Parrot` emoji from [Fluent Emoji](https://github.com/microsoft/fluentui-emoji).
+The app icon (`GumikoTranscribe/Assets/parrot.png`, converted to `icon.ico`) is the 3D `Parrot` emoji from [Fluent Emoji](https://github.com/microsoft/fluentui-emoji).
 
 ```
 MIT License

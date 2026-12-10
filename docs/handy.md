@@ -1,6 +1,6 @@
 # Handy
 
-[Handy](https://github.com/cjpais/Handy) is an open-source app that does what Gumi Transcribe does: press a hotkey, speak, and the text is pasted. It is built with Tauri: Rust for the back end, TypeScript for the UI. We use it as a reference, not as a dependency.
+[Handy](https://github.com/cjpais/Handy) is an open-source app that does what Gumiko Transcribe does: press a hotkey, speak, and the text is pasted. It is built with Tauri: Rust for the back end, TypeScript for the UI. We use it as a reference, not as a dependency.
 
 Notes below were read from its `main` branch on 2026-12-10. Check the source again before relying on a detail.
 
@@ -27,7 +27,7 @@ Notes below were read from its `main` branch on 2026-12-10. Check the source aga
 
 ## Model scores
 
-The speed and accuracy bars come from benchmark results with fixed formulas, which we copied in `GumiTranscribe/Data/ModelScores.cs`:
+The speed and accuracy bars come from benchmark results with fixed formulas, which we copied in `GumikoTranscribe/Data/ModelScores.cs`:
 
 - `speed = round(100 · (1 − e^(−rtf / 8)))`, where `rtf` is the real-time factor
 - `accuracy = round(100 · e^(−wer / 15))`, where `wer` is the word error rate in percent

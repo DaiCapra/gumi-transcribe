@@ -1,0 +1,453 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Window_Minimize" xml:space="preserve">
+    <value>Свернуть</value>
+  </data>
+  <data name="Window_Maximize" xml:space="preserve">
+    <value>Развернуть</value>
+  </data>
+  <data name="Window_Restore" xml:space="preserve">
+    <value>Восстановить</value>
+  </data>
+  <data name="Window_Close" xml:space="preserve">
+    <value>Закрыть</value>
+  </data>
+  <data name="ActiveModel_ToolTip" xml:space="preserve">
+    <value>Активная модель</value>
+  </data>
+  <data name="ActiveModel_None" xml:space="preserve">
+    <value>Нет модели</value>
+  </data>
+  <data name="Tab_Models" xml:space="preserve">
+    <value>Модели</value>
+  </data>
+  <data name="Settings_Hotkey" xml:space="preserve">
+    <value>Сочетание клавиш</value>
+  </data>
+  <data name="Tab_Settings" xml:space="preserve">
+    <value>Параметры</value>
+  </data>
+  <data name="Tab_History" xml:space="preserve">
+    <value>История</value>
+  </data>
+  <data name="Tab_Log" xml:space="preserve">
+    <value>Журнал</value>
+  </data>
+  <data name="Tab_About" xml:space="preserve">
+    <value>О программе</value>
+  </data>
+  <data name="Tray_Open" xml:space="preserve">
+    <value>Открыть</value>
+  </data>
+  <data name="Tray_Exit" xml:space="preserve">
+    <value>Выход</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>Копировать</value>
+  </data>
+  <data name="Clear" xml:space="preserve">
+    <value>Очистить</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="Overlay_Title" xml:space="preserve">
+    <value>Gumiko Transcribe записывает</value>
+  </data>
+  <data name="Overlay_Done" xml:space="preserve">
+    <value>Готово</value>
+  </data>
+  <data name="Status_Listening" xml:space="preserve">
+    <value>Слушаю…</value>
+  </data>
+  <data name="Status_Transcribing" xml:space="preserve">
+    <value>Расшифровываю…</value>
+  </data>
+  <data name="Overlay_LoadingModel" xml:space="preserve">
+    <value>Загружаю модель…</value>
+  </data>
+  <data name="Dictation_NoModel" xml:space="preserve">
+    <value>Сначала скачайте модель.</value>
+  </data>
+  <data name="Dictation_Cancelled" xml:space="preserve">
+    <value>Отменено.</value>
+  </data>
+  <data name="Dictation_TooShort" xml:space="preserve">
+    <value>Слишком коротко.</value>
+  </data>
+  <data name="Dictation_NothingHeard" xml:space="preserve">
+    <value>Ничего не слышно.</value>
+  </data>
+  <data name="Dictation_NoWords" xml:space="preserve">
+    <value>Слова не распознаны.</value>
+  </data>
+  <data name="Dictation_Failed" xml:space="preserve">
+    <value>Не удалось расшифровать: {0}</value>
+  </data>
+  <data name="History_Search" xml:space="preserve">
+    <value>Поиск в истории</value>
+  </data>
+  <data name="History_Save" xml:space="preserve">
+    <value>Сохранять историю</value>
+  </data>
+  <data name="History_Save_ToolTip" xml:space="preserve">
+    <value>Сохраняет расшифровки в папке данных, только на этом компьютере.</value>
+  </data>
+  <data name="History_Keep" xml:space="preserve">
+    <value>Хранить</value>
+  </data>
+  <data name="History_KeepLastN" xml:space="preserve">
+    <value>Последние {0} расшифровок</value>
+  </data>
+  <data name="History_KeepAll" xml:space="preserve">
+    <value>Все расшифровки</value>
+  </data>
+  <data name="History_Limit_ToolTip" xml:space="preserve">
+    <value>Старые расшифровки удаляются при сохранении новых.</value>
+  </data>
+  <data name="History_NoMatches" xml:space="preserve">
+    <value>Нет расшифровок, подходящих под запрос.</value>
+  </data>
+  <data name="History_TranscribedIn" xml:space="preserve">
+    <value>время расшифровки: {0:F1} с</value>
+  </data>
+  <data name="HotKey_Placeholder" xml:space="preserve">
+    <value>Нажмите сочетание клавиш…</value>
+  </data>
+  <data name="HotKey_Box_ToolTip" xml:space="preserve">
+    <value>Щёлкните и нажмите клавишу или сочетание.</value>
+  </data>
+  <data name="HotKey_Consume" xml:space="preserve">
+    <value>Блокировать нажатие клавиши</value>
+  </data>
+  <data name="HotKey_Consume_ToolTip" xml:space="preserve">
+    <value>Другие приложения не получают клавишу, пока вы её удерживаете.</value>
+  </data>
+  <data name="HotKey_Reset" xml:space="preserve">
+    <value>Сбросить по умолчанию</value>
+  </data>
+  <data name="HotKey_Problem" xml:space="preserve">
+    <value>Нажмите клавишу.</value>
+  </data>
+  <data name="Languages_Search" xml:space="preserve">
+    <value>Поиск языков</value>
+  </data>
+  <data name="Languages_NoMatches" xml:space="preserve">
+    <value>Нет подходящих языков.</value>
+  </data>
+  <data name="Log_CopyAll" xml:space="preserve">
+    <value>Копировать всё</value>
+  </data>
+  <data name="Log_Copied" xml:space="preserve">
+    <value>Скопировано</value>
+  </data>
+  <data name="Log_CopyFailed" xml:space="preserve">
+    <value>Не удалось скопировать</value>
+  </data>
+  <data name="Models_Search" xml:space="preserve">
+    <value>Поиск моделей</value>
+  </data>
+  <data name="Models_Hardware_ToolTip" xml:space="preserve">
+    <value>GPU показывает модели, которые запускались на вашем GPU.</value>
+  </data>
+  <data name="Models_AllHardware" xml:space="preserve">
+    <value>Всё оборудование</value>
+  </data>
+  <data name="Models_CpuOnly" xml:space="preserve">
+    <value>Только CPU</value>
+  </data>
+  <data name="Models_AllLanguages" xml:space="preserve">
+    <value>Все языки</value>
+  </data>
+  <data name="Models_SortStatus_ToolTip" xml:space="preserve">
+    <value>Сортировать по скачанным</value>
+  </data>
+  <data name="Models_SortFavorite_ToolTip" xml:space="preserve">
+    <value>Сортировать по избранному</value>
+  </data>
+  <data name="Models_Favorite_ToolTip" xml:space="preserve">
+    <value>Добавить в избранное</value>
+  </data>
+  <data name="Models_Unfavorite_ToolTip" xml:space="preserve">
+    <value>Удалить из избранного</value>
+  </data>
+  <data name="Models_Header_Name" xml:space="preserve">
+    <value>НАЗВАНИЕ</value>
+  </data>
+  <data name="Models_Header_Size" xml:space="preserve">
+    <value>РАЗМЕР</value>
+  </data>
+  <data name="Models_Header_Speed" xml:space="preserve">
+    <value>СКОРОСТЬ</value>
+  </data>
+  <data name="Models_Header_Accuracy" xml:space="preserve">
+    <value>EN</value>
+  </data>
+  <data name="Models_Accuracy_ToolTip" xml:space="preserve">
+    <value>Точность для английского</value>
+  </data>
+  <data name="Models_NoMatches" xml:space="preserve">
+    <value>Нет моделей, подходящих под фильтры.</value>
+  </data>
+  <data name="Models_Loading" xml:space="preserve">
+    <value>Загрузка</value>
+  </data>
+  <data name="Models_RunsOnGpu" xml:space="preserve">
+    <value>Работает на вашем GPU</value>
+  </data>
+  <data name="Models_CancelDownload" xml:space="preserve">
+    <value>Отменить скачивание</value>
+  </data>
+  <data name="Models_Multilingual" xml:space="preserve">
+    <value>Многоязычная</value>
+  </data>
+  <data name="Models_OnlyLanguage" xml:space="preserve">
+    <value>Только: {0}</value>
+  </data>
+  <data name="Models_Speed" xml:space="preserve">
+    <value>Скорость: {0}/100</value>
+  </data>
+  <data name="Models_Accuracy" xml:space="preserve">
+    <value>Точность: {0}/100</value>
+  </data>
+  <data name="Models_Download" xml:space="preserve">
+    <value>Скачать</value>
+  </data>
+  <data name="Models_Resume" xml:space="preserve">
+    <value>Возобновить</value>
+  </data>
+  <data name="Models_Retry" xml:space="preserve">
+    <value>Повторить</value>
+  </data>
+  <data name="Models_DownloadCorrupted" xml:space="preserve">
+    <value>Загрузка повреждена.</value>
+  </data>
+  <data name="Models_DownloadFailed" xml:space="preserve">
+    <value>Не удалось скачать.</value>
+  </data>
+  <data name="Models_FileInUse" xml:space="preserve">
+    <value>Не удалось удалить: файл используется.</value>
+  </data>
+  <data name="Settings_Language" xml:space="preserve">
+    <value>Язык диктовки</value>
+  </data>
+  <data name="Settings_Language_ToolTip" xml:space="preserve">
+    <value>Язык, на котором вы говорите. Показаны языки активной модели.</value>
+  </data>
+  <data name="Settings_LanguageAuto" xml:space="preserve">
+    <value>Определять автоматически</value>
+  </data>
+  <data name="Settings_Language_OnlyOne" xml:space="preserve">
+    <value>Эта модель распознаёт только {0}.</value>
+  </data>
+  <data name="Settings_Microphone" xml:space="preserve">
+    <value>Микрофон</value>
+  </data>
+  <data name="Settings_Microphone_ToolTip" xml:space="preserve">
+    <value>Windows по умолчанию использует микрофон, выбранный в параметрах звука Windows.</value>
+  </data>
+  <data name="Settings_WindowsDefault" xml:space="preserve">
+    <value>Windows по умолчанию</value>
+  </data>
+  <data name="Settings_WindowsDefaultNamed" xml:space="preserve">
+    <value>Windows по умолчанию ({0})</value>
+  </data>
+  <data name="Settings_NotConnected" xml:space="preserve">
+    <value>Не подключён</value>
+  </data>
+  <data name="Settings_UseGpu" xml:space="preserve">
+    <value>Использовать GPU</value>
+  </data>
+  <data name="Settings_UseGpu_ToolTip" xml:space="preserve">
+    <value>Запускает речевую модель на видеокарте. Так намного быстрее. Без видеокарты используется процессор.</value>
+  </data>
+  <data name="Settings_SkipSilence" xml:space="preserve">
+    <value>Пропускать тишину</value>
+  </data>
+  <data name="Settings_SkipSilence_ToolTip" xml:space="preserve">
+    <value>Обрезает тишину до и после речи. Так текст готов быстрее. Записи без речи пропускаются.</value>
+  </data>
+  <data name="Settings_TranscribeWhileSpeaking" xml:space="preserve">
+    <value>Расшифровывать во время речи</value>
+  </data>
+  <data name="Settings_TranscribeWhileSpeaking_ToolTip" xml:space="preserve">
+    <value>Начинает превращать длинные записи в текст ещё во время речи. После отпускания сочетания клавиш текст готов быстрее.</value>
+  </data>
+  <data name="Settings_ShowTextWhileSpeaking" xml:space="preserve">
+    <value>Показывать текст во время речи</value>
+  </data>
+  <data name="Settings_ShowTextWhileSpeaking_ToolTip" xml:space="preserve">
+    <value>Показывает ваши слова над полосой записи во время речи. Это требует больше ресурсов. Большие модели могут работать медленнее.</value>
+  </data>
+  <data name="Settings_PasteText" xml:space="preserve">
+    <value>Вставлять текст автоматически</value>
+  </data>
+  <data name="Settings_PasteText_ToolTip" xml:space="preserve">
+    <value>Вставляет готовый текст туда, где вы печатаете. Текст также копируется в буфер обмена.</value>
+  </data>
+  <data name="Settings_PasteWhereStarted" xml:space="preserve">
+    <value>Вставлять в исходное приложение</value>
+  </data>
+  <data name="Settings_PasteWhereStarted_ToolTip" xml:space="preserve">
+    <value>Вставляет текст в приложение, где началась запись. Это работает и после переключения на другое приложение.</value>
+  </data>
+  <data name="Settings_StartWithWindows" xml:space="preserve">
+    <value>Запускать вместе с Windows</value>
+  </data>
+  <data name="Settings_Animations" xml:space="preserve">
+    <value>Анимация</value>
+  </data>
+  <data name="Settings_Animations_ToolTip" xml:space="preserve">
+    <value>Добавляет эффекты появления и сдвига для окон, страниц и кнопок.</value>
+  </data>
+  <data name="Settings_MinimizeTo" xml:space="preserve">
+    <value>Сворачивать в</value>
+  </data>
+  <data name="Settings_Taskbar" xml:space="preserve">
+    <value>Панель задач</value>
+  </data>
+  <data name="Settings_SystemTray" xml:space="preserve">
+    <value>Область уведомлений</value>
+  </data>
+  <data name="Settings_OnStartup" xml:space="preserve">
+    <value>При запуске</value>
+  </data>
+  <data name="Settings_OnStartup_ToolTip" xml:space="preserve">
+    <value>Свёрнутое окно уходит в область уведомлений или на панель задач, как выбрано выше.</value>
+  </data>
+  <data name="Settings_Normal" xml:space="preserve">
+    <value>Обычное</value>
+  </data>
+  <data name="Settings_Minimized" xml:space="preserve">
+    <value>Свёрнутое</value>
+  </data>
+  <data name="Settings_DisplayLanguage" xml:space="preserve">
+    <value>Язык приложения</value>
+  </data>
+  <data name="Settings_DataFolder" xml:space="preserve">
+    <value>Папка данных</value>
+  </data>
+  <data name="Settings_OpenFolder" xml:space="preserve">
+    <value>Открыть папку</value>
+  </data>
+  <data name="Settings_Reset" xml:space="preserve">
+    <value>Сбросить все настройки</value>
+  </data>
+  <data name="Settings_Reset_ToolTip" xml:space="preserve">
+    <value>Возвращает все настройки к началу. Модели и история останутся.</value>
+  </data>
+  <data name="Settings_Reset_Confirm" xml:space="preserve">
+    <value>Сбросить все настройки? Модели и история останутся.</value>
+  </data>
+  <data name="Settings_Reset_Yes" xml:space="preserve">
+    <value>Сбросить</value>
+  </data>
+  <data name="About_Tagline" xml:space="preserve">
+    <value>Локальное преобразование речи в текст.</value>
+  </data>
+  <data name="About_BuiltWith" xml:space="preserve">
+    <value>СОЗДАНО С ПОМОЩЬЮ</value>
+  </data>
+  <data name="About_Models" xml:space="preserve">
+    <value>МОДЕЛИ</value>
+  </data>
+  <data name="About_Notices" xml:space="preserve">
+    <value>Уведомления о стороннем ПО</value>
+  </data>
+  <data name="About_Handy" xml:space="preserve">
+    <value>Список моделей, оценки и идея — CJ Pais</value>
+  </data>
+  <data name="About_SpeechEngine" xml:space="preserve">
+    <value>Движок распознавания речи</value>
+  </data>
+  <data name="About_TensorLibrary" xml:space="preserve">
+    <value>Тензорная библиотека</value>
+  </data>
+  <data name="About_VoiceActivity" xml:space="preserve">
+    <value>Определение речевой активности</value>
+  </data>
+  <data name="About_Recording" xml:space="preserve">
+    <value>Запись с микрофона</value>
+  </data>
+  <data name="About_AppIcon" xml:space="preserve">
+    <value>Значок приложения — Microsoft</value>
+  </data>
+  <data name="About_Version" xml:space="preserve">
+    <value>Версия {0}</value>
+  </data>
+  <data name="Update_Button" xml:space="preserve">
+    <value>Обновить до {0}</value>
+  </data>
+  <data name="Update_Downloading" xml:space="preserve">
+    <value>Загрузка обновления… {0}%</value>
+  </data>
+  <data name="Update_Retry" xml:space="preserve">
+    <value>Не удалось обновить. Повторить</value>
+  </data>
+  <data name="Update_ToolTip" xml:space="preserve">
+    <value>Скачать версию {0} и перезапустить Gumiko Transcribe</value>
+  </data>
+  <data name="App_StartFailed" xml:space="preserve">
+    <value>Не удалось запустить Gumiko Transcribe: {0}
+
+Подробности: {1}</value>
+  </data>
+  <data name="Sounds_Enabled" xml:space="preserve">
+    <value>Воспроизводить звуки</value>
+  </data>
+  <data name="Sounds_Enabled_ToolTip" xml:space="preserve">
+    <value>Короткий звук сообщает, когда приложение начинает и перестаёт слушать.</value>
+  </data>
+  <data name="Sounds_Start" xml:space="preserve">
+    <value>Звук начала</value>
+  </data>
+  <data name="Sounds_Stop" xml:space="preserve">
+    <value>Звук конца</value>
+  </data>
+  <data name="Sounds_Default" xml:space="preserve">
+    <value>Звук по умолчанию</value>
+  </data>
+  <data name="Sounds_Play" xml:space="preserve">
+    <value>Воспроизвести</value>
+  </data>
+  <data name="Sounds_Choose" xml:space="preserve">
+    <value>Выбрать</value>
+  </data>
+  <data name="Sounds_ChooseTitle" xml:space="preserve">
+    <value>Выберите звуковой файл</value>
+  </data>
+  <data name="Sounds_UseDefault" xml:space="preserve">
+    <value>По умолчанию</value>
+  </data>
+  <data name="Sounds_Invalid" xml:space="preserve">
+    <value>Этот файл не удаётся воспроизвести. Выберите файл WAV.</value>
+  </data>
+  <data name="Sounds_FileType" xml:space="preserve">
+    <value>Файлы WAV</value>
+  </data>
+  <data name="Sounds_Volume" xml:space="preserve">
+    <value>Громкость</value>
+  </data>
+  <data name="Settings_Section_Recording" xml:space="preserve">
+    <value>Запись</value>
+  </data>
+  <data name="Settings_Section_Transcription" xml:space="preserve">
+    <value>Распознавание</value>
+  </data>
+  <data name="Settings_Section_Pasting" xml:space="preserve">
+    <value>Вставка</value>
+  </data>
+  <data name="Settings_Section_App" xml:space="preserve">
+    <value>Приложение</value>
+  </data>
+  <data name="Settings_Section_Sounds" xml:space="preserve">
+    <value>Звуки</value>
+  </data>
+</root>

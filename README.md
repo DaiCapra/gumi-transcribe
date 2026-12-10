@@ -1,6 +1,6 @@
-# Gumi Transcribe
+# Gumiko Transcribe
 
-[![Tests](https://github.com/DaiCapra/gumi-transcribe/actions/workflows/tests.yml/badge.svg?branch=master)](https://github.com/DaiCapra/gumi-transcribe/actions/workflows/tests.yml)
+[![Tests](https://github.com/DaiCapra/gumiko-transcribe/actions/workflows/tests.yml/badge.svg?branch=master)](https://github.com/DaiCapra/gumiko-transcribe/actions/workflows/tests.yml)
 
 A Windows app that types what you say when you press a hotkey. Everything runs on your computer.
 

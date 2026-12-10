@@ -1,0 +1,453 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Window_Minimize" xml:space="preserve">
+    <value>Minimaliseren</value>
+  </data>
+  <data name="Window_Maximize" xml:space="preserve">
+    <value>Maximaliseren</value>
+  </data>
+  <data name="Window_Restore" xml:space="preserve">
+    <value>Herstellen</value>
+  </data>
+  <data name="Window_Close" xml:space="preserve">
+    <value>Sluiten</value>
+  </data>
+  <data name="ActiveModel_ToolTip" xml:space="preserve">
+    <value>Actief model</value>
+  </data>
+  <data name="ActiveModel_None" xml:space="preserve">
+    <value>Geen model</value>
+  </data>
+  <data name="Tab_Models" xml:space="preserve">
+    <value>Modellen</value>
+  </data>
+  <data name="Settings_Hotkey" xml:space="preserve">
+    <value>Sneltoets</value>
+  </data>
+  <data name="Tab_Settings" xml:space="preserve">
+    <value>Instellingen</value>
+  </data>
+  <data name="Tab_History" xml:space="preserve">
+    <value>Geschiedenis</value>
+  </data>
+  <data name="Tab_Log" xml:space="preserve">
+    <value>Logboek</value>
+  </data>
+  <data name="Tab_About" xml:space="preserve">
+    <value>Info</value>
+  </data>
+  <data name="Tray_Open" xml:space="preserve">
+    <value>Openen</value>
+  </data>
+  <data name="Tray_Exit" xml:space="preserve">
+    <value>Afsluiten</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>Kopiëren</value>
+  </data>
+  <data name="Clear" xml:space="preserve">
+    <value>Wissen</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Verwijderen</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+  </data>
+  <data name="Overlay_Title" xml:space="preserve">
+    <value>Gumiko Transcribe-opname</value>
+  </data>
+  <data name="Overlay_Done" xml:space="preserve">
+    <value>Klaar</value>
+  </data>
+  <data name="Status_Listening" xml:space="preserve">
+    <value>Luisteren…</value>
+  </data>
+  <data name="Status_Transcribing" xml:space="preserve">
+    <value>Transcriberen…</value>
+  </data>
+  <data name="Overlay_LoadingModel" xml:space="preserve">
+    <value>Model laden…</value>
+  </data>
+  <data name="Dictation_NoModel" xml:space="preserve">
+    <value>Download eerst een model.</value>
+  </data>
+  <data name="Dictation_Cancelled" xml:space="preserve">
+    <value>Geannuleerd.</value>
+  </data>
+  <data name="Dictation_TooShort" xml:space="preserve">
+    <value>Te kort.</value>
+  </data>
+  <data name="Dictation_NothingHeard" xml:space="preserve">
+    <value>Niets gehoord.</value>
+  </data>
+  <data name="Dictation_NoWords" xml:space="preserve">
+    <value>Geen woorden herkend.</value>
+  </data>
+  <data name="Dictation_Failed" xml:space="preserve">
+    <value>Transcriptie mislukt: {0}</value>
+  </data>
+  <data name="History_Search" xml:space="preserve">
+    <value>Geschiedenis doorzoeken</value>
+  </data>
+  <data name="History_Save" xml:space="preserve">
+    <value>Geschiedenis opslaan</value>
+  </data>
+  <data name="History_Save_ToolTip" xml:space="preserve">
+    <value>Slaat uw transcripties op in de gegevensmap, alleen op deze computer.</value>
+  </data>
+  <data name="History_Keep" xml:space="preserve">
+    <value>Bewaren</value>
+  </data>
+  <data name="History_KeepLastN" xml:space="preserve">
+    <value>Laatste {0} transcripties</value>
+  </data>
+  <data name="History_KeepAll" xml:space="preserve">
+    <value>Alle transcripties</value>
+  </data>
+  <data name="History_Limit_ToolTip" xml:space="preserve">
+    <value>Oudere transcripties worden verwijderd als er nieuwe worden opgeslagen.</value>
+  </data>
+  <data name="History_NoMatches" xml:space="preserve">
+    <value>Geen transcripties komen overeen met uw zoekopdracht.</value>
+  </data>
+  <data name="History_TranscribedIn" xml:space="preserve">
+    <value>getranscribeerd in {0:F1} s</value>
+  </data>
+  <data name="HotKey_Placeholder" xml:space="preserve">
+    <value>Druk op een toetscombinatie…</value>
+  </data>
+  <data name="HotKey_Box_ToolTip" xml:space="preserve">
+    <value>Klik en druk op een toets of combinatie.</value>
+  </data>
+  <data name="HotKey_Consume" xml:space="preserve">
+    <value>Toetsaanslag blokkeren</value>
+  </data>
+  <data name="HotKey_Consume_ToolTip" xml:space="preserve">
+    <value>Andere apps ontvangen de toets niet zolang u deze ingedrukt houdt.</value>
+  </data>
+  <data name="HotKey_Reset" xml:space="preserve">
+    <value>Standaard herstellen</value>
+  </data>
+  <data name="HotKey_Problem" xml:space="preserve">
+    <value>Druk op een toets.</value>
+  </data>
+  <data name="Languages_Search" xml:space="preserve">
+    <value>Talen zoeken</value>
+  </data>
+  <data name="Languages_NoMatches" xml:space="preserve">
+    <value>Geen talen gevonden.</value>
+  </data>
+  <data name="Log_CopyAll" xml:space="preserve">
+    <value>Alles kopiëren</value>
+  </data>
+  <data name="Log_Copied" xml:space="preserve">
+    <value>Gekopieerd</value>
+  </data>
+  <data name="Log_CopyFailed" xml:space="preserve">
+    <value>Kopiëren mislukt</value>
+  </data>
+  <data name="Models_Search" xml:space="preserve">
+    <value>Modellen zoeken</value>
+  </data>
+  <data name="Models_Hardware_ToolTip" xml:space="preserve">
+    <value>GPU toont de modellen die op uw GPU hebben gedraaid.</value>
+  </data>
+  <data name="Models_AllHardware" xml:space="preserve">
+    <value>Alle hardware</value>
+  </data>
+  <data name="Models_CpuOnly" xml:space="preserve">
+    <value>Alleen CPU</value>
+  </data>
+  <data name="Models_AllLanguages" xml:space="preserve">
+    <value>Alle talen</value>
+  </data>
+  <data name="Models_SortStatus_ToolTip" xml:space="preserve">
+    <value>Sorteren op gedownload</value>
+  </data>
+  <data name="Models_SortFavorite_ToolTip" xml:space="preserve">
+    <value>Sorteren op favoriet</value>
+  </data>
+  <data name="Models_Favorite_ToolTip" xml:space="preserve">
+    <value>Toevoegen aan favorieten</value>
+  </data>
+  <data name="Models_Unfavorite_ToolTip" xml:space="preserve">
+    <value>Verwijderen uit favorieten</value>
+  </data>
+  <data name="Models_Header_Name" xml:space="preserve">
+    <value>NAAM</value>
+  </data>
+  <data name="Models_Header_Size" xml:space="preserve">
+    <value>GROOTTE</value>
+  </data>
+  <data name="Models_Header_Speed" xml:space="preserve">
+    <value>SNELHEID</value>
+  </data>
+  <data name="Models_Header_Accuracy" xml:space="preserve">
+    <value>EN</value>
+  </data>
+  <data name="Models_Accuracy_ToolTip" xml:space="preserve">
+    <value>Nauwkeurigheid in het Engels</value>
+  </data>
+  <data name="Models_NoMatches" xml:space="preserve">
+    <value>Geen modellen komen overeen met uw filters.</value>
+  </data>
+  <data name="Models_Loading" xml:space="preserve">
+    <value>Laden</value>
+  </data>
+  <data name="Models_RunsOnGpu" xml:space="preserve">
+    <value>Draait op uw GPU</value>
+  </data>
+  <data name="Models_CancelDownload" xml:space="preserve">
+    <value>Download annuleren</value>
+  </data>
+  <data name="Models_Multilingual" xml:space="preserve">
+    <value>Meertalig</value>
+  </data>
+  <data name="Models_OnlyLanguage" xml:space="preserve">
+    <value>Alleen {0}</value>
+  </data>
+  <data name="Models_Speed" xml:space="preserve">
+    <value>Snelheid {0} van 100</value>
+  </data>
+  <data name="Models_Accuracy" xml:space="preserve">
+    <value>Nauwkeurigheid {0} van 100</value>
+  </data>
+  <data name="Models_Download" xml:space="preserve">
+    <value>Downloaden</value>
+  </data>
+  <data name="Models_Resume" xml:space="preserve">
+    <value>Hervatten</value>
+  </data>
+  <data name="Models_Retry" xml:space="preserve">
+    <value>Opnieuw proberen</value>
+  </data>
+  <data name="Models_DownloadCorrupted" xml:space="preserve">
+    <value>Download beschadigd.</value>
+  </data>
+  <data name="Models_DownloadFailed" xml:space="preserve">
+    <value>Download mislukt.</value>
+  </data>
+  <data name="Models_FileInUse" xml:space="preserve">
+    <value>Kan niet verwijderen: het bestand is in gebruik.</value>
+  </data>
+  <data name="Settings_Language" xml:space="preserve">
+    <value>Dicteertaal</value>
+  </data>
+  <data name="Settings_Language_ToolTip" xml:space="preserve">
+    <value>De taal die u spreekt. Toont de talen van het actieve model.</value>
+  </data>
+  <data name="Settings_LanguageAuto" xml:space="preserve">
+    <value>Automatisch herkennen</value>
+  </data>
+  <data name="Settings_Language_OnlyOne" xml:space="preserve">
+    <value>Dit model transcribeert alleen {0}.</value>
+  </data>
+  <data name="Settings_Microphone" xml:space="preserve">
+    <value>Microfoon</value>
+  </data>
+  <data name="Settings_Microphone_ToolTip" xml:space="preserve">
+    <value>Windows-standaard volgt de microfoon die is gekozen in de geluidsinstellingen van Windows.</value>
+  </data>
+  <data name="Settings_WindowsDefault" xml:space="preserve">
+    <value>Windows-standaard</value>
+  </data>
+  <data name="Settings_WindowsDefaultNamed" xml:space="preserve">
+    <value>Windows-standaard ({0})</value>
+  </data>
+  <data name="Settings_NotConnected" xml:space="preserve">
+    <value>Niet verbonden</value>
+  </data>
+  <data name="Settings_UseGpu" xml:space="preserve">
+    <value>GPU gebruiken</value>
+  </data>
+  <data name="Settings_UseGpu_ToolTip" xml:space="preserve">
+    <value>Voert het spraakmodel uit op de videokaart. Dat is veel sneller. Zonder videokaart wordt de processor gebruikt.</value>
+  </data>
+  <data name="Settings_SkipSilence" xml:space="preserve">
+    <value>Stilte overslaan</value>
+  </data>
+  <data name="Settings_SkipSilence_ToolTip" xml:space="preserve">
+    <value>Knipt de stilte voor en na het spreken weg. Zo is de tekst sneller klaar. Opnamen zonder spraak worden genegeerd.</value>
+  </data>
+  <data name="Settings_TranscribeWhileSpeaking" xml:space="preserve">
+    <value>Transcriberen terwijl ik spreek</value>
+  </data>
+  <data name="Settings_TranscribeWhileSpeaking_ToolTip" xml:space="preserve">
+    <value>Zet lange opnamen al om in tekst terwijl u nog spreekt. De tekst is sneller klaar als u de sneltoets loslaat.</value>
+  </data>
+  <data name="Settings_ShowTextWhileSpeaking" xml:space="preserve">
+    <value>Tekst tonen terwijl ik spreek</value>
+  </data>
+  <data name="Settings_ShowTextWhileSpeaking_ToolTip" xml:space="preserve">
+    <value>Toont uw woorden boven de opnamebalk terwijl u spreekt. Dit kost meer rekenkracht. Grote modellen kunnen trager worden.</value>
+  </data>
+  <data name="Settings_PasteText" xml:space="preserve">
+    <value>Tekst automatisch plakken</value>
+  </data>
+  <data name="Settings_PasteText_ToolTip" xml:space="preserve">
+    <value>Plakt de tekst waar u typt zodra deze klaar is. De tekst wordt ook naar het klembord gekopieerd.</value>
+  </data>
+  <data name="Settings_PasteWhereStarted" xml:space="preserve">
+    <value>Plakken in de app waar ik begon</value>
+  </data>
+  <data name="Settings_PasteWhereStarted_ToolTip" xml:space="preserve">
+    <value>Plakt in de app waarin u de opname begon. Dat werkt ook als u eerder naar een andere app gaat.</value>
+  </data>
+  <data name="Settings_StartWithWindows" xml:space="preserve">
+    <value>Met Windows starten</value>
+  </data>
+  <data name="Settings_Animations" xml:space="preserve">
+    <value>Animaties</value>
+  </data>
+  <data name="Settings_Animations_ToolTip" xml:space="preserve">
+    <value>Voegt vervaag- en schuifeffecten toe aan vensters, pagina's en knoppen.</value>
+  </data>
+  <data name="Settings_MinimizeTo" xml:space="preserve">
+    <value>Minimaliseren naar</value>
+  </data>
+  <data name="Settings_Taskbar" xml:space="preserve">
+    <value>Taakbalk</value>
+  </data>
+  <data name="Settings_SystemTray" xml:space="preserve">
+    <value>Systeemvak</value>
+  </data>
+  <data name="Settings_OnStartup" xml:space="preserve">
+    <value>Bij opstarten</value>
+  </data>
+  <data name="Settings_OnStartup_ToolTip" xml:space="preserve">
+    <value>Geminimaliseerd gaat naar het systeemvak of de taakbalk, zoals hierboven gekozen.</value>
+  </data>
+  <data name="Settings_Normal" xml:space="preserve">
+    <value>Normaal</value>
+  </data>
+  <data name="Settings_Minimized" xml:space="preserve">
+    <value>Geminimaliseerd</value>
+  </data>
+  <data name="Settings_DisplayLanguage" xml:space="preserve">
+    <value>App-taal</value>
+  </data>
+  <data name="Settings_DataFolder" xml:space="preserve">
+    <value>Gegevensmap</value>
+  </data>
+  <data name="Settings_OpenFolder" xml:space="preserve">
+    <value>Map openen</value>
+  </data>
+  <data name="Settings_Reset" xml:space="preserve">
+    <value>Alle instellingen herstellen</value>
+  </data>
+  <data name="Settings_Reset_ToolTip" xml:space="preserve">
+    <value>Zet alle instellingen terug zoals ze in het begin waren. Uw modellen en geschiedenis blijven.</value>
+  </data>
+  <data name="Settings_Reset_Confirm" xml:space="preserve">
+    <value>Alle instellingen herstellen? Uw modellen en geschiedenis blijven.</value>
+  </data>
+  <data name="Settings_Reset_Yes" xml:space="preserve">
+    <value>Herstellen</value>
+  </data>
+  <data name="About_Tagline" xml:space="preserve">
+    <value>Lokale spraak-naar-tekst.</value>
+  </data>
+  <data name="About_BuiltWith" xml:space="preserve">
+    <value>GEBOUWD MET</value>
+  </data>
+  <data name="About_Models" xml:space="preserve">
+    <value>MODELLEN</value>
+  </data>
+  <data name="About_Notices" xml:space="preserve">
+    <value>Kennisgevingen van derden</value>
+  </data>
+  <data name="About_Handy" xml:space="preserve">
+    <value>Modellijst, scores en het idee, door CJ Pais</value>
+  </data>
+  <data name="About_SpeechEngine" xml:space="preserve">
+    <value>Spraakengine</value>
+  </data>
+  <data name="About_TensorLibrary" xml:space="preserve">
+    <value>Tensorbibliotheek</value>
+  </data>
+  <data name="About_VoiceActivity" xml:space="preserve">
+    <value>Spraakactiviteitsdetectie</value>
+  </data>
+  <data name="About_Recording" xml:space="preserve">
+    <value>Microfoonopname</value>
+  </data>
+  <data name="About_AppIcon" xml:space="preserve">
+    <value>App-pictogram, door Microsoft</value>
+  </data>
+  <data name="About_Version" xml:space="preserve">
+    <value>Versie {0}</value>
+  </data>
+  <data name="Update_Button" xml:space="preserve">
+    <value>Bijwerken naar {0}</value>
+  </data>
+  <data name="Update_Downloading" xml:space="preserve">
+    <value>Update downloaden… {0}%</value>
+  </data>
+  <data name="Update_Retry" xml:space="preserve">
+    <value>Bijwerken mislukt. Opnieuw proberen</value>
+  </data>
+  <data name="Update_ToolTip" xml:space="preserve">
+    <value>Versie {0} downloaden en Gumiko Transcribe opnieuw starten</value>
+  </data>
+  <data name="App_StartFailed" xml:space="preserve">
+    <value>Gumiko Transcribe kan niet starten: {0}
+
+Details: {1}</value>
+  </data>
+  <data name="Sounds_Enabled" xml:space="preserve">
+    <value>Geluiden afspelen</value>
+  </data>
+  <data name="Sounds_Enabled_ToolTip" xml:space="preserve">
+    <value>Een kort geluid laat u weten wanneer de app begint en stopt met luisteren.</value>
+  </data>
+  <data name="Sounds_Start" xml:space="preserve">
+    <value>Startgeluid</value>
+  </data>
+  <data name="Sounds_Stop" xml:space="preserve">
+    <value>Stopgeluid</value>
+  </data>
+  <data name="Sounds_Default" xml:space="preserve">
+    <value>Standaardgeluid</value>
+  </data>
+  <data name="Sounds_Play" xml:space="preserve">
+    <value>Afspelen</value>
+  </data>
+  <data name="Sounds_Choose" xml:space="preserve">
+    <value>Kiezen</value>
+  </data>
+  <data name="Sounds_ChooseTitle" xml:space="preserve">
+    <value>Kies een geluidsbestand</value>
+  </data>
+  <data name="Sounds_UseDefault" xml:space="preserve">
+    <value>Standaard gebruiken</value>
+  </data>
+  <data name="Sounds_Invalid" xml:space="preserve">
+    <value>Dit bestand kan niet worden afgespeeld. Kies een WAV-bestand.</value>
+  </data>
+  <data name="Sounds_FileType" xml:space="preserve">
+    <value>WAV-bestanden</value>
+  </data>
+  <data name="Sounds_Volume" xml:space="preserve">
+    <value>Volume</value>
+  </data>
+  <data name="Settings_Section_Recording" xml:space="preserve">
+    <value>Opnemen</value>
+  </data>
+  <data name="Settings_Section_Transcription" xml:space="preserve">
+    <value>Transcriptie</value>
+  </data>
+  <data name="Settings_Section_Pasting" xml:space="preserve">
+    <value>Plakken</value>
+  </data>
+  <data name="Settings_Section_App" xml:space="preserve">
+    <value>App</value>
+  </data>
+  <data name="Settings_Section_Sounds" xml:space="preserve">
+    <value>Geluiden</value>
+  </data>
+</root>

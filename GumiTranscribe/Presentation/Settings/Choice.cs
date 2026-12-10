@@ -1,4 +1,0 @@
-namespace GumiTranscribe.Presentation.Settings;
-
-/// <summary>A named choice in a drop-down that sets an on/off setting.</summary>
-public sealed record Choice(bool Value, string Name);

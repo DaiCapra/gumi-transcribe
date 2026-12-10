@@ -2,10 +2,10 @@
 
 A running copy keeps the old build, so after any change to the app:
 
-1. Kill the running app: `taskkill /F /IM GumiTranscribe.exe` (ignore "not found").
-2. Rebuild: `dotnet build GumiTranscribe/GumiTranscribe.csproj -c Release`
-3. Start it again: `start "" GumiTranscribe/bin/Release/net10.0-windows/GumiTranscribe.exe`
-4. Check it is still running a few seconds later, and that `%LOCALAPPDATA%\GumiTranscribe\logs\crash.log` has no new entry.
+1. Kill the running app: `taskkill /F /IM GumikoTranscribe.exe` (ignore "not found").
+2. Rebuild: `dotnet build GumikoTranscribe/GumikoTranscribe.csproj -c Release`
+3. Start it again: `start "" GumikoTranscribe/bin/Release/net10.0-windows/GumikoTranscribe.exe`
+4. Check it is still running a few seconds later, and that `%LOCALAPPDATA%\GumikoTranscribe\logs\crash.log` has no new entry.
 
 # Layers
 

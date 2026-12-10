@@ -28,20 +28,20 @@ jobs:
 
       # No package cache: a cache written by another run could slip changed packages into the release.
 
-      - run: dotnet test GumiTranscribe.Tests/GumiTranscribe.Tests.csproj --configuration Release
+      - run: dotnet test GumikoTranscribe.Tests/GumikoTranscribe.Tests.csproj --configuration Release
 
       # Self-contained, so users don't need the .NET runtime installed.
       - name: Publish
         shell: pwsh
         run: |
           $version = $env:TAG.TrimStart('v')
-          dotnet publish GumiTranscribe/GumiTranscribe.csproj -c Release -r win-x64 --self-contained `
-            -p:Version=$version -p:DebugType=None -o publish/GumiTranscribe
+          dotnet publish GumikoTranscribe/GumikoTranscribe.csproj -c Release -r win-x64 --self-contained `
+            -p:Version=$version -p:DebugType=None -o publish/GumikoTranscribe
 
       # Velopack makes the installer, a portable zip, and the package and releases.win.json that installed
       # copies read to update themselves. vpk is installed at the Velopack package's version in the csproj, so
       # the two always match.
-      # The pack id names the install folder, %LOCALAPPDATA%\GumiTranscribe.App: not GumiTranscribe, which
+      # The pack id names the install folder, %LOCALAPPDATA%\GumikoTranscribe.App: not GumikoTranscribe, which
       # holds the user's settings and models, and which uninstalling would delete.
       # With the SIGNING_CERTIFICATE (a base64 .pfx) and SIGNING_PASSWORD secrets set, vpk signs the exe and
       # installer. Without them the release is unsigned.
@@ -52,7 +52,7 @@ jobs:
           SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
         run: |
           $version = $env:TAG.TrimStart('v')
-          $velopack = (Select-Xml -Path GumiTranscribe/GumiTranscribe.csproj -XPath "//PackageReference[@Include='Velopack']").Node.Version
+          $velopack = (Select-Xml -Path GumikoTranscribe/GumikoTranscribe.csproj -XPath "//PackageReference[@Include='Velopack']").Node.Version
           dotnet tool install -g vpk --version $velopack
 
           $sign = @()
@@ -63,9 +63,9 @@ jobs:
           }
 
           try {
-            vpk pack --packId GumiTranscribe.App --packTitle "Gumi Transcribe" --packVersion $version `
-              --packDir publish/GumiTranscribe --mainExe GumiTranscribe.exe `
-              --icon GumiTranscribe/Assets/icon.ico --outputDir releases @sign
+            vpk pack --packId GumikoTranscribe.App --packTitle "Gumiko Transcribe" --packVersion $version `
+              --packDir publish/GumikoTranscribe --mainExe GumikoTranscribe.exe `
+              --icon GumikoTranscribe/Assets/icon.ico --outputDir releases @sign
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
           finally {
@@ -76,4 +76,4 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create $env:TAG (Get-ChildItem releases -File) --title "Gumi Transcribe $env:TAG" --generate-notes --repo '${{ github.repository }}'
+        run: gh release create $env:TAG (Get-ChildItem releases -File) --title "Gumiko Transcribe $env:TAG" --generate-notes --repo '${{ github.repository }}'

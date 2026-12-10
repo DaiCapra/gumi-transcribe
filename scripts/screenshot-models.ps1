@@ -13,7 +13,7 @@ public static class W {
 }
 "@
 [W]::SetProcessDPIAware() | Out-Null
-$p = Get-Process GumiTranscribe | Select-Object -First 1
+$p = Get-Process GumikoTranscribe | Select-Object -First 1
 $root = [System.Windows.Automation.AutomationElement]::RootElement
 $cond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ProcessIdProperty, $p.Id)
 $win = $root.FindFirst([System.Windows.Automation.TreeScope]::Children, $cond)
