@@ -102,19 +102,7 @@ public sealed record AppSettings
 
     /// <summary>The Models tab's hardware filter by name, such as "Gpu", or null for all hardware.</summary>
     public string? ModelsHardware { get; init; }
-
-    /// <summary>
-    /// Names and terms the model should spell this way, such as "GitHub", most important first. Passed to models
-    /// that take a word list; the others ignore it.
-    /// </summary>
-    public IReadOnlyList<string> Vocabulary { get; init; } = [];
-
-    /// <summary>Phrases the model keeps getting wrong, and what to write instead. Applied to each transcript in order.</summary>
-    public IReadOnlyList<Replacement> Replacements { get; init; } = [];
 }
-
-/// <summary>Writes <paramref name="Written"/> wherever a transcript has <paramref name="Heard"/> as whole words, in any case.</summary>
-public sealed record Replacement(string Heard, string Written);
 
 public interface ISettingsStore
 {

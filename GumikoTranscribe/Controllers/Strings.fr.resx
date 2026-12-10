@@ -418,6 +418,9 @@
   <data name="Update_Latest" xml:space="preserve">
     <value>Vous avez la dernière version.</value>
   </data>
+  <data name="Update_Available" xml:space="preserve">
+    <value>La version {0} est disponible.</value>
+  </data>
   <data name="Update_CheckFailed" xml:space="preserve">
     <value>Impossible de rechercher des mises à jour.</value>
   </data>

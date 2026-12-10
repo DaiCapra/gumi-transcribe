@@ -35,24 +35,12 @@ public interface ITranscriber
 
     /// <summary>Transcribes a clip with the loaded model.</summary>
     /// <param name="language">A code the model lists, such as "en", or null to let the model detect it.</param>
-    /// <param name="vocabulary">
-    /// Terms the model should spell this way, most important first, or null for none. Models that take no word
-    /// list ignore it.
-    /// </param>
     /// <exception cref="InvalidOperationException">No model is loaded, or the model failed.</exception>
-    Task<string> TranscribeAsync(
-        float[] samples,
-        string? language = null,
-        IReadOnlyList<string>? vocabulary = null,
-        CancellationToken cancellationToken = default);
+    Task<string> TranscribeAsync(float[] samples, string? language = null, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Like <see cref="TranscribeAsync"/>, but any other call waiting for the model goes first, such as a clip's
     /// own pieces ahead of a preview. One already running still finishes.
     /// </summary>
-    Task<string> TranscribeInBackgroundAsync(
-        float[] samples,
-        string? language = null,
-        IReadOnlyList<string>? vocabulary = null,
-        CancellationToken cancellationToken = default);
+    Task<string> TranscribeInBackgroundAsync(float[] samples, string? language = null, CancellationToken cancellationToken = default);
 }

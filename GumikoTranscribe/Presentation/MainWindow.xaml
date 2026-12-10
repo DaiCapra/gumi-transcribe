@@ -8,7 +8,6 @@
         xmlns:models="clr-namespace:GumikoTranscribe.Presentation.Models"
         xmlns:presentation="clr-namespace:GumikoTranscribe.Presentation"
         xmlns:settings="clr-namespace:GumikoTranscribe.Presentation.Settings"
-        xmlns:words="clr-namespace:GumikoTranscribe.Presentation.Words"
         Title="Gumiko Transcribe"
         UseLayoutRounding="True"
         Icon="/Assets/icon.ico"
@@ -62,10 +61,6 @@
                                Height="18"
                                RenderOptions.BitmapScalingMode="HighQuality" />
                         <TextBlock Text="Gumiko Transcribe" VerticalAlignment="Center" Margin="8,0,0,0" />
-                        <TextBlock x:Name="VersionText"
-                                   Foreground="{DynamicResource MutedTextBrush}"
-                                   VerticalAlignment="Center"
-                                   Margin="8,0,0,0" />
                     </StackPanel>
 
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
@@ -248,9 +243,6 @@
                 </TabItem>
                 <TabItem Header="{loc:Text Tab_Settings}" presentation:ControlIcon.Glyph="{StaticResource SlidersIcon}">
                     <settings:SettingsView x:Name="SettingsPanel" />
-                </TabItem>
-                <TabItem Header="{loc:Text Tab_Words}" presentation:ControlIcon.Glyph="{StaticResource BookIcon}">
-                    <words:WordsView x:Name="WordsPanel" />
                 </TabItem>
                 <TabItem Header="{loc:Text Tab_History}" presentation:ControlIcon.Glyph="{StaticResource ClockIcon}">
                     <history:HistoryView x:Name="HistoryPanel" />

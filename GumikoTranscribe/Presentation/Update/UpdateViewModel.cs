@@ -42,10 +42,7 @@ public sealed partial class UpdateViewModel : ObservableObject
     [ObservableProperty]
     public partial string? ToolTip { get; private set; }
 
-    /// <summary>
-    /// What the last check from the About page found, or why it can't check. Nothing when a version is found:
-    /// the update button beside it names it.
-    /// </summary>
+    /// <summary>What the last check from the About page found, or why it can't check.</summary>
     [ObservableProperty]
     public partial string? CheckResult { get; private set; }
 
@@ -108,11 +105,14 @@ public sealed partial class UpdateViewModel : ObservableObject
             return;
         }
 
+        var version = _controller.State.Version;
+
         CheckResult = !_controller.CanUpdate
             ? Strings.Update_NotInstalled
             : _lastCheck switch
             {
                 UpdateCheck.UpToDate => Strings.Update_Latest,
+                UpdateCheck.Available => string.Format(Strings.Update_Available, version),
                 UpdateCheck.Failed => Strings.Update_CheckFailed,
                 _ => null,
             };

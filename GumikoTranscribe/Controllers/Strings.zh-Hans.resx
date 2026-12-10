@@ -418,6 +418,9 @@
   <data name="Update_Latest" xml:space="preserve">
     <value>已是最新版本。</value>
   </data>
+  <data name="Update_Available" xml:space="preserve">
+    <value>版本 {0} 可用。</value>
+  </data>
   <data name="Update_CheckFailed" xml:space="preserve">
     <value>无法检查更新。</value>
   </data>

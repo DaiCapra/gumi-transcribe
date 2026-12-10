@@ -99,14 +99,6 @@
                             <Button Content="{loc:Text Update_Check}"
                                     presentation:ControlIcon.Glyph="{StaticResource RetryIcon}"
                                     Command="{Binding CheckCommand}" />
-                            <!-- The same button as the header's: shown when a new version is out. -->
-                            <Button Style="{StaticResource AccentButton}"
-                                    Command="{Binding UpdateCommand}"
-                                    Content="{Binding Text}"
-                                    ToolTip="{Binding ToolTip}"
-                                    Visibility="{Binding IsVisible, Converter={StaticResource BoolToVisibility}}"
-                                    presentation:ControlIcon.Glyph="{StaticResource DownloadIcon}"
-                                    Margin="10,0,0,0" />
                             <TextBlock Text="{Binding CheckResult}"
                                        Style="{StaticResource SecondaryText}"
                                        TextWrapping="Wrap"

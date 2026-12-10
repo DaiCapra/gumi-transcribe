@@ -418,6 +418,9 @@
   <data name="Update_Latest" xml:space="preserve">
     <value>Du har den senaste versionen.</value>
   </data>
+  <data name="Update_Available" xml:space="preserve">
+    <value>Version {0} finns.</value>
+  </data>
   <data name="Update_CheckFailed" xml:space="preserve">
     <value>Det gick inte att söka efter uppdateringar.</value>
   </data>

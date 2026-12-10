@@ -446,6 +446,9 @@
   <data name="Update_Latest" xml:space="preserve">
     <value>You have the latest version.</value>
   </data>
+  <data name="Update_Available" xml:space="preserve">
+    <value>Version {0} is available.</value>
+  </data>
   <data name="Update_CheckFailed" xml:space="preserve">
     <value>Could not check for updates.</value>
   </data>

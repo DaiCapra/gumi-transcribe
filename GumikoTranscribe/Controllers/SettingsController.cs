@@ -185,8 +185,6 @@ public sealed class SettingsController : ISettingsController
             DownloadingModelIds = current.DownloadingModelIds,
             HistoryEnabled = current.HistoryEnabled,
             HistoryLimit = current.HistoryLimit,
-            Vocabulary = current.Vocabulary,
-            Replacements = current.Replacements,
         }));
         await SetStartWithWindowsAsync(true);
         _log.Write("Settings reset to their defaults");
