@@ -1,6 +1,6 @@
 # Handy
 
-[Handy](https://github.com/cjpais/Handy) is an open-source app that does what Parrot STT does: press a hotkey, speak, and the text is pasted. It is built with Tauri: Rust for the back end, TypeScript for the UI. We use it as a reference, not as a dependency.
+[Handy](https://github.com/cjpais/Handy) is an open-source app that does what Gumi Transcribe does: press a hotkey, speak, and the text is pasted. It is built with Tauri: Rust for the back end, TypeScript for the UI. We use it as a reference, not as a dependency.
 
 Notes below were read from its `main` branch on 2026-12-10. Check the source again before relying on a detail.
 
@@ -21,11 +21,13 @@ Notes below were read from its `main` branch on 2026-12-10. Check the source aga
 - Parakeet V3 is described as "CPU-optimized". Parakeet Unified EN 0.6B is a single Q8_0 GGUF file of 731 MB.
 - Handy hosts model files on its own mirror (`blob.handy.computer`). We don't use it; see `plans/models.md`.
 - Handy's model list is `src-tauri/src/catalog/catalog.json`. Each model names a Hugging Face repo under `handy-computer` (about 85 public `*-gguf` repos), a pinned revision, and a size and SHA-256 for every quant. It also holds Handy's benchmark results.
+- 30 of the 84 catalog entries are marked `curated`: those are the ones Handy's app lists. Each has a `quant` field naming the file Handy downloads (Q8_0 for all of them). `capabilities.languageDetection` says whether the model can tell the language itself; `maxAudioSeconds` and `longFormStrategy` say how it handles long audio.
+- We copied seven curated models into `ModelCatalog.cs`: Parakeet Unified English, Parakeet TDT v3, Parakeet Ultra, Cohere Transcribe 2 Nano, Canary 180M Flash, Parakeet TDT-CTC 110M and Qwen3-ASR 1.7B. They all use the Q8_0 file Handy picked.
 - `transcribe-cpp` wraps [transcribe.cpp](https://github.com/handy-computer/transcribe.cpp) (MIT), which has a C API (`include/transcribe.h`) and prebuilt Windows CPU + Vulkan builds. It also loads whisper.cpp `.bin` files. See `plans/transcribe-cpp.md`.
 
 ## Model scores
 
-The speed and accuracy bars come from benchmark results with fixed formulas, which we copied in `ParrotStt/Data/ModelScores.cs`:
+The speed and accuracy bars come from benchmark results with fixed formulas, which we copied in `GumiTranscribe/Data/ModelScores.cs`:
 
 - `speed = round(100 · (1 − e^(−rtf / 8)))`, where `rtf` is the real-time factor
 - `accuracy = round(100 · e^(−wer / 15))`, where `wer` is the word error rate in percent

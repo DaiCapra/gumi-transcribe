@@ -1,0 +1,56 @@
+namespace GumiTranscribe.Controllers;
+
+public enum DictationStatus
+{
+    Idle,
+    Recording,
+    Transcribing,
+}
+
+/// <param name="Message">Why the last clip produced no text, such as an error or a clip that was too short. Null otherwise.</param>
+public sealed record DictationState(DictationStatus Status, string? Message = null);
+
+/// <param name="Duration">Length of the recorded clip.</param>
+/// <param name="ProcessingTime">How long the model took to transcribe it.</param>
+/// <param name="UsedGpu">True when it ran on a GPU, false on the CPU.</param>
+public sealed record Transcript(
+    string Text,
+    DateTimeOffset RecordedAt,
+    TimeSpan Duration,
+    string ModelId,
+    string ModelName,
+    TimeSpan ProcessingTime,
+    bool UsedGpu);
+
+/// <summary>
+/// Hold the hotkey (or call <see cref="PressAsync"/>) to record; let go to transcribe.
+/// Device and model work runs off the caller's thread, so the UI can call these directly.
+/// </summary>
+public interface IDictationController
+{
+    DictationState State { get; }
+
+    /// <summary>May be raised on any thread.</summary>
+    event Action<DictationState>? StateChanged;
+
+    /// <summary>Microphone loudness, 0 to 1, while recording. Raised often, on the capture thread.</summary>
+    event Action<float>? LevelChanged;
+
+    /// <summary>A clip was transcribed into non-empty text. May be raised on any thread.</summary>
+    event Action<Transcript>? Transcribed;
+
+    /// <summary>Id of the model being loaded after a switch, or null when none is.</summary>
+    string? LoadingModelId { get; }
+
+    /// <summary><see cref="LoadingModelId"/> changed. May be raised on any thread.</summary>
+    event Action? LoadingChanged;
+
+    /// <summary>Starts listening for the hotkey and loads the active model. Call once, on the UI thread.</summary>
+    void Start();
+
+    /// <summary>Starts recording, unless already busy. The state is Recording at once; completes once the microphone is open.</summary>
+    Task PressAsync();
+
+    /// <summary>Stops recording and transcribes the clip. Completes when the clip is done, however it ends.</summary>
+    Task ReleaseAsync();
+}

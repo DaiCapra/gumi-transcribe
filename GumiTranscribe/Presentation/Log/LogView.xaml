@@ -1,0 +1,74 @@
+<presentation:LoadingView x:Class="GumiTranscribe.Presentation.Log.LogView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:presentation="clr-namespace:GumiTranscribe.Presentation"
+             xmlns:local="clr-namespace:GumiTranscribe.Presentation.Log"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=local:LogViewModel}">
+    <presentation:LoadingView.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+    </presentation:LoadingView.Resources>
+
+    <Grid>
+    <Control Style="{StaticResource Spinner}"
+             Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibility}}" />
+
+    <Grid Visibility="{Binding IsLoaded, Converter={StaticResource BoolToVisibility}}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Margin="0,0,0,12">
+            <TextBlock Text="Log" FontSize="20" />
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom">
+                <Button x:Name="CopyButton" Content="Copy all" MinWidth="80" Click="OnCopyAllClick" />
+                <Button Content="Clear" Margin="8,0,0,0" Command="{Binding ClearCommand}" />
+            </StackPanel>
+        </Grid>
+
+        <Border Grid.Row="1"
+                Background="{DynamicResource InsetBrush}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1"
+                CornerRadius="4"
+                Padding="4">
+            <!-- Virtualized: only the visible lines have controls, however many lines the log holds. -->
+            <ListBox x:Name="LineList"
+                     ItemsSource="{Binding Lines}"
+                     Background="Transparent"
+                     BorderThickness="0"
+                     Foreground="{DynamicResource TextBrush}"
+                     FontFamily="Cascadia Mono, Consolas"
+                     FontSize="12"
+                     Focusable="False"
+                     VirtualizingPanel.IsVirtualizing="True"
+                     VirtualizingPanel.VirtualizationMode="Recycling"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     ScrollViewer.VerticalScrollBarVisibility="Auto"
+                     ScrollViewer.ScrollChanged="OnScrollChanged">
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Focusable" Value="False" />
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <ContentPresenter Margin="6,1" />
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Border>
+    </Grid>
+    </Grid>
+</presentation:LoadingView>

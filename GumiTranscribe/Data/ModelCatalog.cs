@@ -1,0 +1,224 @@
+namespace GumiTranscribe.Data;
+
+public sealed class ModelCatalog(IModelBenchmarks benchmarks) : IModelCatalog
+{
+    public IReadOnlyList<ModelInfo> Models => _files.Select(WithScores).ToList();
+
+    // A result measured on a different file, such as an older upload, does not count.
+    private ModelInfo WithScores(ModelInfo model)
+    {
+        var result = benchmarks.Find(model.Id);
+
+        return result is null || !string.Equals(result.Sha256, model.Sha256, StringComparison.OrdinalIgnoreCase)
+            ? model
+            : model with
+            {
+                SpeedScore = ModelScores.Speed(result.RealTimeFactor),
+                AccuracyScore = ModelScores.Accuracy(result.WordErrorRate),
+            };
+    }
+
+    // The multilingual Whisper models' languages, as transcribe.cpp names them. Large v3 added Cantonese.
+    // Declared before _files: static fields are set in order.
+    private static readonly string[] _whisperLanguages =
+    [
+        "af", "am", "ar", "as", "az", "ba", "be", "bg", "bn", "bo", "br", "bs", "ca", "cs", "cy", "da", "de", "el",
+        "en", "es", "et", "eu", "fa", "fi", "fo", "fr", "gl", "gu", "haw", "ha", "he", "hi", "hr", "ht", "hu", "hy",
+        "id", "is", "it", "ja", "jw", "ka", "kk", "km", "kn", "ko", "la", "lb", "ln", "lo", "lt", "lv", "mg", "mi",
+        "mk", "ml", "mn", "mr", "ms", "mt", "my", "ne", "nl", "nn", "no", "oc", "pa", "pl", "ps", "pt", "ro", "ru",
+        "sa", "sd", "si", "sk", "sl", "sn", "so", "sq", "sr", "su", "sv", "sw", "ta", "te", "tg", "th", "tk", "tl",
+        "tr", "tt", "uk", "ur", "uz", "vi", "yi", "yo", "zh",
+    ];
+
+    private static readonly string[] _largeV3Languages = [.. _whisperLanguages, "yue"];
+
+    // Parakeet v3 and Ultra's languages.
+    private static readonly string[] _europeanLanguages =
+    [
+        "en", "bg", "hr", "cs", "da", "nl", "et", "fi", "fr", "de", "el", "hu", "it", "lv", "lt", "mt", "pl", "pt", "ro",
+        "ru", "sk", "sl", "es", "sv", "uk",
+    ];
+
+    // Speed and accuracy come from benchmarks.json, written by the GumiTranscribe.Benchmark tool.
+    private static readonly ModelInfo[] _files =
+    [
+        Create(
+            "tiny",
+            "Tiny",
+            "Fastest and smallest, but the least accurate.",
+            "ggml-tiny.bin",
+            77691713,
+            "be07e048e1e599ad46341c8d2a135645097a538221678b7acdd1b1919c6e1b21"),
+        Create(
+            "base",
+            "Base",
+            "Fast and light, a little more accurate than Tiny.",
+            "ggml-base.bin",
+            147951465,
+            "60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe"),
+        Create(
+            "small",
+            "Small",
+            "A good balance of speed and accuracy.",
+            "ggml-small.bin",
+            487601967,
+            "1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b"),
+        Create(
+            "medium-q5",
+            "Medium (compressed)",
+            "More accurate than Small, but slower.",
+            "ggml-medium-q5_0.bin",
+            539212467,
+            "19fea4b380c3a618ec4723c3eef2eb785ffba0d0538cf43f8f235e7b3b34220f"),
+        Create(
+            "turbo-q5",
+            "Large v3 Turbo (compressed)",
+            "Near-best accuracy at a reasonable speed.",
+            "ggml-large-v3-turbo-q5_0.bin",
+            574041195,
+            "394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2",
+            _largeV3Languages),
+        Create(
+            "turbo",
+            "Large v3 Turbo",
+            "Most accurate, but the largest and slowest.",
+            "ggml-large-v3-turbo.bin",
+            1624555275,
+            "1fc70f774d38eb169993ac391eea357ef47c88757ef72ee5943879b7e8e2bc69",
+            _largeV3Languages),
+
+        // Handy's pick of the quants, from its catalog (src-tauri/src/catalog/catalog.json).
+        new(
+            "cohere",
+            "Cohere Transcribe",
+            "Very accurate in 14 languages. Pick the language in Settings.",
+            "cohere-transcribe-03-2026-Q8_0.gguf",
+            ModelRepository.FileUrl(
+                ModelRepository.CohereTranscribe,
+                ModelRepository.CohereTranscribeRevision,
+                "cohere-transcribe-03-2026-Q8_0.gguf"),
+            2410655232,
+            "931916663432fd895423a4291a8400221802b288967ca2d435fc5e3141c9e71e")
+        {
+            Languages = ["en", "fr", "de", "es", "it", "pt", "nl", "pl", "el", "ar", "ja", "zh", "vi", "ko"],
+        },
+        FromHandy(
+            "parakeet-en",
+            "Parakeet English",
+            "Fast and accurate English. Runs well on any hardware.",
+            ModelRepository.ParakeetUnifiedEn,
+            ModelRepository.ParakeetUnifiedEnRevision,
+            "parakeet-unified-en-0.6b-Q8_0.gguf",
+            731357568,
+            "4b50b6dd862bf6e346929aaf4f5eaacec003bfa3f56462d6c874b41ef2f38795",
+            ["en"],
+            detectsLanguage: false),
+        FromHandy(
+            "parakeet-v3",
+            "Parakeet v3",
+            "Fast and accurate in 25 European languages.",
+            ModelRepository.ParakeetTdtV3,
+            ModelRepository.ParakeetTdtV3Revision,
+            "parakeet-tdt-0.6b-v3-Q8_0.gguf",
+            739508576,
+            "5859f77944efcd8eafa23a6350731960b2b55b2203df51f319665c807d802cc7",
+            _europeanLanguages,
+            detectsLanguage: true),
+        FromHandy(
+            "parakeet-ultra",
+            "Parakeet Ultra",
+            "The most accurate Parakeet for 25 European languages.",
+            ModelRepository.ParakeetUltra,
+            ModelRepository.ParakeetUltraRevision,
+            "parakeet-ultra-Q8_0.gguf",
+            740363168,
+            "007a59761e9258779f189df396b50d12b83bb5b79e66df4b955c230d2f2a0a59",
+            _europeanLanguages,
+            detectsLanguage: true),
+        FromHandy(
+            "cohere-2-nano",
+            "Cohere Transcribe 2 Nano",
+            "Fast and accurate in 14 languages on any hardware.",
+            ModelRepository.CohereTranscribe2Nano,
+            ModelRepository.CohereTranscribe2NanoRevision,
+            "cohere-transcribe-2.0-nano-Q8_0.gguf",
+            527797280,
+            "2afb16bce03e75f2c25aefc3dbc0eaba8734a98a6ddb3bba50147d6b6fcbcd89",
+            ["en", "fr", "de", "it", "es", "pt", "el", "nl", "pl", "zh", "ja", "ko", "vi", "ar"],
+            detectsLanguage: true),
+        FromHandy(
+            "canary-flash",
+            "Canary Flash",
+            "Tiny and fast, in English, German, Spanish and French.",
+            ModelRepository.Canary180MFlash,
+            ModelRepository.Canary180MFlashRevision,
+            "canary-180m-flash-Q8_0.gguf",
+            218447648,
+            "f942ab746040b531a29ab78ca3afc8dc9564efd8e4c942b5541e53644be9c408",
+            ["en", "de", "es", "fr"],
+            detectsLanguage: false),
+        FromHandy(
+            "parakeet-110m",
+            "Parakeet Tiny",
+            "Tiny English model, nearly instant even on a CPU.",
+            ModelRepository.ParakeetTdtCtc110M,
+            ModelRepository.ParakeetTdtCtc110MRevision,
+            "parakeet-tdt_ctc-110m-Q8_0.gguf",
+            135373280,
+            "7dd44c74a331d788a4e5f8b16913b3feb29ced22cf5613aad0e0f6cd30516296",
+            ["en"],
+            detectsLanguage: false),
+        FromHandy(
+            "qwen3-asr",
+            "Qwen3-ASR 1.7B",
+            "Top accuracy in 30 languages. Slow without a GPU.",
+            ModelRepository.Qwen3Asr17B,
+            ModelRepository.Qwen3Asr17BRevision,
+            "Qwen3-ASR-1.7B-Q8_0.gguf",
+            2185030624,
+            "9a0d81792dfea2d5f278b8a63deb3ea6e02139ce42c2301f32ea19c4f77526b7",
+            [
+                "zh", "en", "yue", "ar", "de", "fr", "es", "pt", "id", "it", "ko", "ru", "th", "vi", "ja", "tr", "hi", "ms",
+                "nl", "sv", "da", "fi", "pl", "cs", "fil", "fa", "el", "ro", "hu", "mk",
+            ],
+            detectsLanguage: true),
+    ];
+
+    private static ModelInfo FromHandy(
+        string id,
+        string name,
+        string description,
+        string repository,
+        string revision,
+        string fileName,
+        long sizeBytes,
+        string sha256,
+        IReadOnlyList<string> languages,
+        bool detectsLanguage) =>
+        new(id, name, description, fileName, ModelRepository.FileUrl(repository, revision, fileName), sizeBytes, sha256)
+        {
+            Languages = languages,
+            DetectsLanguage = detectsLanguage,
+        };
+
+    private static ModelInfo Create(
+        string id,
+        string name,
+        string description,
+        string fileName,
+        long sizeBytes,
+        string sha256,
+        IReadOnlyList<string>? languages = null) =>
+        new(
+            id,
+            name,
+            description,
+            fileName,
+            ModelRepository.FileUrl(ModelRepository.WhisperCpp, ModelRepository.WhisperCppRevision, fileName),
+            sizeBytes,
+            sha256)
+        {
+            Languages = languages ?? _whisperLanguages,
+            DetectsLanguage = true,
+        };
+}

@@ -2,7 +2,7 @@
 
 ## Fluent Emoji
 
-The app icon (`ParrotStt/Assets/parrot.png`, converted to `icon.ico`) is the 3D `Parrot` emoji from [Fluent Emoji](https://github.com/microsoft/fluentui-emoji).
+The app icon (`GumiTranscribe/Assets/parrot.png`, converted to `icon.ico`) is the 3D `Parrot` emoji from [Fluent Emoji](https://github.com/microsoft/fluentui-emoji).
 
 ```
 MIT License

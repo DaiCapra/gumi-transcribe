@@ -1,0 +1,25 @@
+using Microsoft.Extensions.DependencyInjection;
+using GumiTranscribe.Presentation.History;
+using GumiTranscribe.Presentation.HotKey;
+using GumiTranscribe.Presentation.Log;
+using GumiTranscribe.Presentation.Models;
+using GumiTranscribe.Presentation.Settings;
+
+namespace GumiTranscribe.Presentation;
+
+public static class PresentationServices
+{
+    /// <summary>Windows, views and themes.</summary>
+    public static IServiceCollection AddPresentation(this IServiceCollection services)
+    {
+        services.AddSingleton<MainWindow>();
+        services.AddSingleton<HistoryViewModel>();
+        services.AddSingleton<ModelsViewModel>();
+        services.AddSingleton<ActiveModelViewModel>();
+        services.AddSingleton<HotKeyViewModel>();
+        services.AddSingleton<SettingsViewModel>();
+        services.AddSingleton<LogViewModel>();
+
+        return services;
+    }
+}

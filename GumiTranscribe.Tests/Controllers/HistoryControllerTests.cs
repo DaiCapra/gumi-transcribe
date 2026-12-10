@@ -1,0 +1,75 @@
+using NSubstitute;
+using GumiTranscribe.Controllers;
+using GumiTranscribe.Data;
+
+namespace GumiTranscribe.Tests.Controllers;
+
+public class HistoryControllerTests
+{
+    private readonly IHistoryStore _store = Substitute.For<IHistoryStore>();
+    private readonly ISettingsStore _settings = Substitute.For<ISettingsStore>();
+    private readonly IDictationController _dictation = Substitute.For<IDictationController>();
+    private readonly IAppLog _log = Substitute.For<IAppLog>();
+    private readonly HistoryController _controller;
+    private AppSettings _saved = new();
+
+    public HistoryControllerTests()
+    {
+        _settings.Load().Returns(_ => _saved);
+        _settings.Update(Arg.Any<Func<AppSettings, AppSettings>>())
+            .Returns(call => _saved = call.Arg<Func<AppSettings, AppSettings>>()(_saved));
+        _controller = new HistoryController(_store, _settings, _dictation, _log);
+    }
+
+    [Fact]
+    public void Skips_Save_When_Off()
+    {
+        _dictation.Transcribed += Raise.Event<Action<Transcript>>(Transcript());
+
+        _store.DidNotReceive().Add(Arg.Any<HistoryEntry>());
+    }
+
+    [Fact]
+    public void Saves_When_On()
+    {
+        _saved = _saved with { HistoryEnabled = true };
+        var changed = 0;
+        _controller.Changed += () => changed++;
+
+        _dictation.Transcribed += Raise.Event<Action<Transcript>>(Transcript());
+
+        _store.Received(1).Add(Arg.Is<HistoryEntry>(e => e.Text == "Hello" && e.ModelId == "tiny"));
+        Assert.Equal(1, changed);
+    }
+
+    [Fact]
+    public void Logs_Failed_Save_Without_Text()
+    {
+        _saved = _saved with { HistoryEnabled = true };
+        _store.When(s => s.Add(Arg.Any<HistoryEntry>())).Do(_ => throw new IOException("Disk full"));
+
+        _dictation.Transcribed += Raise.Event<Action<Transcript>>(Transcript());
+
+        _log.Received(1).Write(Arg.Is<string>(m => m.Contains("Disk full") && !m.Contains("Hello")));
+    }
+
+    [Fact]
+    public async Task Turns_On()
+    {
+        await _controller.SetEnabledAsync(true);
+
+        Assert.True(_saved.HistoryEnabled);
+        Assert.True((await _controller.GetAsync()).Enabled);
+    }
+
+    [Fact]
+    public async Task Clears()
+    {
+        await _controller.ClearAsync();
+
+        _store.Received(1).Clear();
+    }
+
+    private static Transcript Transcript() => new(
+        "Hello", DateTimeOffset.Now, TimeSpan.FromSeconds(2), "tiny", "Tiny", TimeSpan.FromSeconds(0.3), UsedGpu: false);
+}

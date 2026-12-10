@@ -1,0 +1,45 @@
+namespace GumiTranscribe.Data;
+
+/// <summary>Everything saved in settings.json. Add a property here to persist a new setting.</summary>
+public sealed record AppSettings
+{
+    public string? ActiveModelId { get; init; }
+
+    /// <summary>
+    /// Language to transcribe, such as "de", or null for automatic: models that detect the language do,
+    /// the others use English.
+    /// </summary>
+    public string? Language { get; init; }
+
+    /// <summary>The combination held to record.</summary>
+    public HotKey HotKey { get; init; } = HotKey.Default;
+
+    /// <summary>Endpoint id of the microphone to record from, or null for the Windows default.</summary>
+    public string? MicrophoneId { get; init; }
+
+    /// <summary>Run the model on the GPU when there is one. The CPU is used otherwise.</summary>
+    public bool UseGpu { get; init; } = true;
+
+    /// <summary>Save each transcript to the history folder. Off by default, so nothing is written until asked.</summary>
+    public bool HistoryEnabled { get; init; }
+
+    /// <summary>Minimizing hides the window to the system tray instead of the taskbar.</summary>
+    public bool MinimizeToTray { get; init; }
+}
+
+public interface ISettingsStore
+{
+    /// <summary>Raised with the new settings after each save, on the thread that saved.</summary>
+    event Action<AppSettings>? Changed;
+
+    /// <summary>Returns the saved settings, or defaults when the file is missing or unreadable.</summary>
+    AppSettings Load();
+
+    void Save(AppSettings settings);
+
+    /// <summary>
+    /// Changes the settings in one step and saves them. Use this instead of Load then Save,
+    /// so two changes made at the same time cannot overwrite each other.
+    /// </summary>
+    AppSettings Update(Func<AppSettings, AppSettings> change);
+}

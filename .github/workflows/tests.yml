@@ -25,4 +25,4 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-nuget-
 
-      - run: dotnet test ParrotStt.Tests/ParrotStt.Tests.csproj --configuration Release --logger "console;verbosity=normal"
+      - run: dotnet test GumiTranscribe.Tests/GumiTranscribe.Tests.csproj --configuration Release --logger "console;verbosity=normal"
