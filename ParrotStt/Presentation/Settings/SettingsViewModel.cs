@@ -8,6 +8,7 @@ public sealed partial class SettingsViewModel : LoadableViewModel
 {
     private readonly ISettingsController _controller;
     private string _defaultRepository = "";
+    private string _savedRepository = "";
 
     public SettingsViewModel(ISettingsController controller)
     {
@@ -25,29 +26,29 @@ public sealed partial class SettingsViewModel : LoadableViewModel
         var state = await _controller.GetSettingsAsync();
 
         _defaultRepository = state.DefaultModelRepository;
+        _savedRepository = state.ModelRepository;
         ModelRepository = state.ModelRepository;
         DataFolder = state.DataFolder;
     }
 
     [ObservableProperty]
-    public partial string? Message { get; private set; }
-
-    [ObservableProperty]
     public partial string? Error { get; private set; }
 
-    partial void OnModelRepositoryChanged(string value)
-    {
-        Message = null;
-        Error = null;
-    }
+    partial void OnModelRepositoryChanged(string value) => Error = null;
 
+    /// <summary>Saves the repository if it changed. Runs on Enter and when the box loses focus.</summary>
     [RelayCommand]
     private async Task Save()
     {
+        if (ModelRepository.Trim() == _savedRepository)
+        {
+            return;
+        }
+
         if (await _controller.TrySetModelRepositoryAsync(ModelRepository))
         {
-            ModelRepository = (await _controller.GetSettingsAsync()).ModelRepository;
-            Message = "Saved.";
+            _savedRepository = (await _controller.GetSettingsAsync()).ModelRepository;
+            ModelRepository = _savedRepository;
         }
         else
         {

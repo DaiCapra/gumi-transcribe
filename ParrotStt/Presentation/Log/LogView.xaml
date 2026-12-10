@@ -22,12 +22,7 @@
         </Grid.RowDefinitions>
 
         <Grid Margin="0,0,0,12">
-            <StackPanel>
-                <TextBlock Text="Log" FontSize="20" />
-                <TextBlock Text="What the app has done since it started."
-                           Foreground="{DynamicResource MutedTextBrush}"
-                           Margin="0,4,0,0" />
-            </StackPanel>
+            <TextBlock Text="Log" FontSize="20" />
 
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom">
                 <Button x:Name="CopyButton" Content="Copy all" MinWidth="80" Click="OnCopyAllClick" />

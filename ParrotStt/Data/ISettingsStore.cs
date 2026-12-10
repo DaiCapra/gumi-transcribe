@@ -7,6 +7,12 @@ public sealed record AppSettings
 
     /// <summary>Hugging Face repository the model files are downloaded from, as "owner/name".</summary>
     public string ModelRepository { get; init; } = Data.ModelRepository.Default;
+
+    /// <summary>The combination held to record.</summary>
+    public HotKey HotKey { get; init; } = HotKey.Default;
+
+    /// <summary>Endpoint id of the microphone to record from, or null for the Windows default.</summary>
+    public string? MicrophoneId { get; init; }
 }
 
 public interface ISettingsStore

@@ -10,6 +10,8 @@ public static class ControllersServices
         services.AddSingleton<IModelsController, ModelsController>();
         services.AddSingleton<ISettingsController, SettingsController>();
         services.AddSingleton<ILogController, LogController>();
+        services.AddSingleton<IHotKeyController, HotKeyController>();
+        services.AddSingleton<IDictationController, DictationController>();
 
         return services;
     }

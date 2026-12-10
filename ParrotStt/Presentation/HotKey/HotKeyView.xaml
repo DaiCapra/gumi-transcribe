@@ -1,0 +1,64 @@
+<presentation:LoadingView x:Class="ParrotStt.Presentation.HotKey.HotKeyView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:presentation="clr-namespace:ParrotStt.Presentation"
+             xmlns:local="clr-namespace:ParrotStt.Presentation.HotKey"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=local:HotKeyViewModel}">
+    <presentation:LoadingView.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+        <Style x:Key="HiddenWhenNoError" TargetType="TextBlock">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Error}" Value="{x:Null}">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </presentation:LoadingView.Resources>
+
+    <Grid>
+    <Control Style="{StaticResource Spinner}"
+             Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibility}}" />
+
+    <StackPanel MaxWidth="520"
+                HorizontalAlignment="Left"
+                Visibility="{Binding IsLoaded, Converter={StaticResource BoolToVisibility}}">
+        <TextBlock Text="Hotkey" FontSize="20" Margin="0,0,0,20" />
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="ShortcutBox"
+                     Text="{Binding BoxText, Mode=OneWay}"
+                     ToolTip="Click and press a key or combination."
+                     IsReadOnly="True"
+                     IsReadOnlyCaretVisible="False"
+                     FontSize="16"
+                     GotKeyboardFocus="OnShortcutFocus"
+                     LostKeyboardFocus="OnShortcutBlur"
+                     PreviewKeyDown="OnShortcutKeyDown"
+                     PreviewKeyUp="OnShortcutKeyUp" />
+            <Button Grid.Column="1"
+                    Content="Reset to default"
+                    Margin="8,0,0,0"
+                    Command="{Binding ResetCommand}" />
+        </Grid>
+        <TextBlock Text="{Binding Error}"
+                   Style="{StaticResource HiddenWhenNoError}"
+                   Foreground="{DynamicResource ErrorTextBrush}"
+                   FontSize="12"
+                   TextWrapping="Wrap"
+                   Margin="0,6,0,0" />
+
+        <CheckBox IsChecked="{Binding Consume}"
+                  ToolTip="Other apps don't get the key while you hold it."
+                  Margin="0,20,0,0">
+            <TextBlock Text="Consume the key press" />
+        </CheckBox>
+    </StackPanel>
+    </Grid>
+</presentation:LoadingView>

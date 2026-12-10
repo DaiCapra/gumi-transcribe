@@ -17,6 +17,10 @@ public static class DataServices
         services.AddSingleton<ISettingsStore, SettingsStore>();
         services.AddSingleton<IAppLog>(_ => new AppLog());
         services.AddSingleton<IFolderOpener, FolderOpener>();
+        services.AddSingleton<IAudioDevices, AudioDevices>();
+        services.AddSingleton<IAudioRecorder, AudioRecorder>();
+        services.AddSingleton<ITranscriber, Transcriber>();
+        services.AddSingleton<IKeyboardHook, KeyboardHook>();
         services.AddSingleton<ICrashLog>(provider => new CrashLog(provider.GetRequiredService<AppPaths>()));
 
         return services;

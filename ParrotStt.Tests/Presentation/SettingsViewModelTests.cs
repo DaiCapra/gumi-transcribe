@@ -27,21 +27,30 @@ public class SettingsViewModelTests
     [Fact]
     public void Saves_Repository()
     {
+        _viewModel.ModelRepository = "other/mirror";
+
         _viewModel.SaveCommand.Execute(null);
 
-        _controller.Received(1).TrySetModelRepositoryAsync("me/mirror");
-        Assert.Equal("Saved.", _viewModel.Message);
+        _controller.Received(1).TrySetModelRepositoryAsync("other/mirror");
+    }
+
+    [Fact]
+    public void Skips_Unchanged_Repository()
+    {
+        _viewModel.SaveCommand.Execute(null);
+
+        _controller.DidNotReceive().TrySetModelRepositoryAsync(Arg.Any<string>());
     }
 
     [Fact]
     public void Shows_Error()
     {
         _controller.TrySetModelRepositoryAsync(Arg.Any<string>()).Returns(false);
+        _viewModel.ModelRepository = "not a repo";
 
         _viewModel.SaveCommand.Execute(null);
 
         Assert.NotNull(_viewModel.Error);
-        Assert.Null(_viewModel.Message);
     }
 
     [Fact]

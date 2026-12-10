@@ -1,4 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
+using ParrotStt.Presentation.History;
+using ParrotStt.Presentation.HotKey;
 using ParrotStt.Presentation.Log;
 using ParrotStt.Presentation.Models;
 using ParrotStt.Presentation.Settings;
@@ -11,7 +13,9 @@ public static class PresentationServices
     public static IServiceCollection AddPresentation(this IServiceCollection services)
     {
         services.AddSingleton<MainWindow>();
+        services.AddSingleton<HistoryViewModel>();
         services.AddSingleton<ModelsViewModel>();
+        services.AddSingleton<HotKeyViewModel>();
         services.AddSingleton<SettingsViewModel>();
         services.AddSingleton<LogViewModel>();
 

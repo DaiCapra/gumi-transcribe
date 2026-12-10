@@ -55,6 +55,33 @@ public class SettingsStoreTests : IDisposable
     }
 
     [Fact]
+    public void Saves_Hot_Key_And_Microphone()
+    {
+        var hotKey = new HotKey(HotKeyModifiers.Ctrl | HotKeyModifiers.Shift, 0x7B);
+
+        _store.Save(new AppSettings { HotKey = hotKey, MicrophoneId = "mic-1" });
+
+        var saved = new SettingsStore(_paths).Load();
+        Assert.Equal(hotKey, saved.HotKey);
+        Assert.Equal("mic-1", saved.MicrophoneId);
+    }
+
+    [Fact]
+    public void Defaults_Hot_Key()
+    {
+        Assert.Equal(HotKey.Default, _store.Load().HotKey);
+    }
+
+    [Fact]
+    public void Consumes_When_Not_Saved()
+    {
+        Directory.CreateDirectory(_paths.Root);
+        File.WriteAllText(_paths.SettingsFile, """{ "HotKey": { "Modifiers": 3, "VirtualKey": 32 } }""");
+
+        Assert.True(_store.Load().HotKey.Consume);
+    }
+
+    [Fact]
     public void Defaults_When_Missing()
     {
         Assert.Null(_store.Load().ActiveModelId);

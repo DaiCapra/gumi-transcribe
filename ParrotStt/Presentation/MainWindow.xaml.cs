@@ -1,5 +1,7 @@
 ﻿using System.Windows;
 using System.Windows.Input;
+using ParrotStt.Presentation.History;
+using ParrotStt.Presentation.HotKey;
 using ParrotStt.Presentation.Log;
 using ParrotStt.Presentation.Models;
 using ParrotStt.Presentation.Settings;
@@ -11,11 +13,18 @@ public partial class MainWindow : Window
     private const string MaximizeGlyph = "\uE922";
     private const string RestoreGlyph = "\uE923";
 
-    public MainWindow(ModelsViewModel models, SettingsViewModel settings, LogViewModel log)
+    public MainWindow(
+        HistoryViewModel history,
+        ModelsViewModel models,
+        HotKeyViewModel hotKey,
+        SettingsViewModel settings,
+        LogViewModel log)
     {
         InitializeComponent();
 
+        HistoryPanel.DataContext = history;
         ModelsPanel.DataContext = models;
+        HotKeyPanel.DataContext = hotKey;
         SettingsPanel.DataContext = settings;
         LogPanel.DataContext = log;
 

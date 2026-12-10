@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Threading;
 using Microsoft.Extensions.DependencyInjection;
+using ParrotStt.Controllers;
 using ParrotStt.Data;
 using ParrotStt.Presentation;
 
@@ -35,6 +36,9 @@ public partial class App : Application
 
             _services.GetRequiredService<IAppLog>().Write("Parrot STT started");
             _services.GetRequiredService<MainWindow>().Show();
+
+            // After the window, on the UI thread: the keyboard hook needs this thread's message loop.
+            _services.GetRequiredService<IDictationController>().Start();
         }
         catch (Exception ex)
         {

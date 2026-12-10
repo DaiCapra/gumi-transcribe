@@ -1,6 +1,8 @@
 ﻿<Window x:Class="ParrotStt.Presentation.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:history="clr-namespace:ParrotStt.Presentation.History"
+        xmlns:hotkey="clr-namespace:ParrotStt.Presentation.HotKey"
         xmlns:log="clr-namespace:ParrotStt.Presentation.Log"
         xmlns:models="clr-namespace:ParrotStt.Presentation.Models"
         xmlns:settings="clr-namespace:ParrotStt.Presentation.Settings"
@@ -80,8 +82,14 @@
             <TabControl Grid.Row="1"
                         Style="{StaticResource SideTabControl}"
                         ItemContainerStyle="{StaticResource SideTabItem}">
+                <TabItem Header="History">
+                    <history:HistoryView x:Name="HistoryPanel" />
+                </TabItem>
                 <TabItem Header="Models">
                     <models:ModelsView x:Name="ModelsPanel" />
+                </TabItem>
+                <TabItem Header="Hotkey">
+                    <hotkey:HotKeyView x:Name="HotKeyPanel" />
                 </TabItem>
                 <TabItem Header="Settings">
                     <settings:SettingsView x:Name="SettingsPanel" />

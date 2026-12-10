@@ -18,18 +18,28 @@
     <StackPanel MaxWidth="520"
                 HorizontalAlignment="Left"
                 Visibility="{Binding IsLoaded, Converter={StaticResource BoolToVisibility}}">
-        <TextBlock Text="Settings" FontSize="20" />
-        <TextBlock Text="Saved to settings.json in the data folder."
-                   Foreground="{DynamicResource MutedTextBrush}"
-                   Margin="0,4,0,20" />
+        <TextBlock Text="Settings" FontSize="20" Margin="0,0,0,20" />
 
         <TextBlock Text="Model repository" Margin="0,0,0,6" />
-        <TextBox Text="{Binding ModelRepository, UpdateSourceTrigger=PropertyChanged}" />
-        <TextBlock Text="The Hugging Face repository models are downloaded from, as owner/name. A different repository must host the same files."
-                   Foreground="{DynamicResource MutedTextBrush}"
-                   FontSize="12"
-                   TextWrapping="Wrap"
-                   Margin="0,6,0,0" />
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Saved on Enter and when the box loses focus. -->
+            <TextBox Text="{Binding ModelRepository, UpdateSourceTrigger=PropertyChanged}"
+                     ToolTip="Hugging Face repository the models are downloaded from, as owner/name."
+                     LostKeyboardFocus="OnRepositoryLostFocus">
+                <TextBox.InputBindings>
+                    <KeyBinding Key="Enter" Command="{Binding SaveCommand}" />
+                </TextBox.InputBindings>
+            </TextBox>
+            <Button Grid.Column="1"
+                    Content="Reset to default"
+                    Margin="8,0,0,0"
+                    Command="{Binding ResetCommand}" />
+        </Grid>
         <TextBlock Text="{Binding Error}"
                    Foreground="{DynamicResource ErrorTextBrush}"
                    FontSize="12"
@@ -46,16 +56,7 @@
             </TextBlock.Style>
         </TextBlock>
 
-        <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
-            <Button Content="Save" IsDefault="True" MinWidth="80" Command="{Binding SaveCommand}" />
-            <Button Content="Reset to default" Margin="8,0,0,0" Command="{Binding ResetCommand}" />
-            <TextBlock Text="{Binding Message}"
-                       Foreground="{DynamicResource MutedTextBrush}"
-                       VerticalAlignment="Center"
-                       Margin="12,0,0,0" />
-        </StackPanel>
-
-        <TextBlock Text="Data folder" Margin="0,28,0,6" />
+        <TextBlock Text="Data folder" Margin="0,24,0,6" />
         <Grid>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
@@ -68,10 +69,6 @@
                     Margin="8,0,0,0"
                     Command="{Binding OpenDataFolderCommand}" />
         </Grid>
-        <TextBlock Text="Downloaded models and settings.json are kept here."
-                   Foreground="{DynamicResource MutedTextBrush}"
-                   FontSize="12"
-                   Margin="0,6,0,0" />
     </StackPanel>
     </Grid>
 </presentation:LoadingView>

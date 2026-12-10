@@ -1,0 +1,37 @@
+using NAudio.CoreAudioApi;
+
+namespace ParrotStt.Data;
+
+public sealed class AudioDevices : IAudioDevices
+{
+    public IReadOnlyList<AudioDevice> List()
+    {
+        using var enumerator = new MMDeviceEnumerator();
+        var devices = new List<AudioDevice>();
+
+        foreach (var device in enumerator.EnumerateAudioEndPoints(DataFlow.Capture, DeviceState.Active))
+        {
+            using (device)
+            {
+                devices.Add(new AudioDevice(device.ID, device.FriendlyName));
+            }
+        }
+
+        return devices;
+    }
+
+    public AudioDevice? Default()
+    {
+        using var enumerator = new MMDeviceEnumerator();
+
+        if (!enumerator.TryGetDefaultAudioEndpoint(DataFlow.Capture, Role.Multimedia, out var device) || device is null)
+        {
+            return null;
+        }
+
+        using (device)
+        {
+            return new AudioDevice(device.ID, device.FriendlyName);
+        }
+    }
+}
