@@ -25,20 +25,22 @@ public sealed class UpdateController : IUpdateController, IDisposable
 
     public UpdateState State { get; private set; } = new(UpdateStatus.UpToDate);
 
+    public bool CanUpdate => _updater.IsInstalled;
+
     public void StartChecking() => _ = CheckRegularlyAsync(_stop.Token);
 
-    public async Task CheckAsync()
+    public async Task<UpdateCheck> CheckAsync()
     {
         if (!_updater.IsInstalled)
         {
             _log.Write("Not checking for updates: this copy was not installed with the setup");
-            return;
+            return UpdateCheck.NotInstalled;
         }
 
         // A check mid-download would replace the version being downloaded.
         if (State.Status == UpdateStatus.Downloading)
         {
-            return;
+            return UpdateCheck.Busy;
         }
 
         try
@@ -48,15 +50,17 @@ public sealed class UpdateController : IUpdateController, IDisposable
             if (version is null)
             {
                 _log.Write($"Gumiko Transcribe {_updater.CurrentVersion} is up to date");
-                return;
+                return UpdateCheck.UpToDate;
             }
 
             _log.Write($"Gumiko Transcribe {version} is available");
             Set(new UpdateState(UpdateStatus.Available, version));
+            return UpdateCheck.Available;
         }
         catch (Exception ex)
         {
             _log.Write($"Could not check for updates: {ex.Message}");
+            return UpdateCheck.Failed;
         }
     }
 

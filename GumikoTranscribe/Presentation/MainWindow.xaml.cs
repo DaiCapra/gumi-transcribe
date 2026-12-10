@@ -57,6 +57,7 @@ public partial class MainWindow : Window
         LogPanel.DataContext = log;
         AboutPanel.ShowModels(modelsController.GetCredits());
         AboutPanel.ShowVersion(update.CurrentVersion);
+        AboutPanel.UpdatePanel.DataContext = update;
         UpdateButton.DataContext = update;
         update.RestartRequested += () => Application.Current.Shutdown();
 

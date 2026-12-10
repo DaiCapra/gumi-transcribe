@@ -409,6 +409,24 @@
   <data name="Update_ToolTip" xml:space="preserve">
     <value>バージョン {0} をダウンロードして Gumiko Transcribe を再起動</value>
   </data>
+  <data name="Update_Check" xml:space="preserve">
+    <value>更新を確認</value>
+  </data>
+  <data name="Update_Checking" xml:space="preserve">
+    <value>確認しています…</value>
+  </data>
+  <data name="Update_Latest" xml:space="preserve">
+    <value>最新バージョンです。</value>
+  </data>
+  <data name="Update_Available" xml:space="preserve">
+    <value>バージョン {0} を利用できます。</value>
+  </data>
+  <data name="Update_CheckFailed" xml:space="preserve">
+    <value>更新を確認できませんでした。</value>
+  </data>
+  <data name="Update_NotInstalled" xml:space="preserve">
+    <value>更新できるのはインストールしたアプリだけです。</value>
+  </data>
   <data name="App_StartFailed" xml:space="preserve">
     <value>Gumiko Transcribe を起動できませんでした：{0}
 

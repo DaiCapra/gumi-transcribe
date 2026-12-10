@@ -409,6 +409,24 @@
   <data name="Update_ToolTip" xml:space="preserve">
     <value>Scarica la versione {0} e riavvia Gumiko Transcribe</value>
   </data>
+  <data name="Update_Check" xml:space="preserve">
+    <value>Cerca aggiornamenti</value>
+  </data>
+  <data name="Update_Checking" xml:space="preserve">
+    <value>Ricerca in corso…</value>
+  </data>
+  <data name="Update_Latest" xml:space="preserve">
+    <value>Hai la versione più recente.</value>
+  </data>
+  <data name="Update_Available" xml:space="preserve">
+    <value>È disponibile la versione {0}.</value>
+  </data>
+  <data name="Update_CheckFailed" xml:space="preserve">
+    <value>Impossibile cercare aggiornamenti.</value>
+  </data>
+  <data name="Update_NotInstalled" xml:space="preserve">
+    <value>Solo l'app installata può aggiornarsi.</value>
+  </data>
   <data name="App_StartFailed" xml:space="preserve">
     <value>Impossibile avviare Gumiko Transcribe: {0}
 

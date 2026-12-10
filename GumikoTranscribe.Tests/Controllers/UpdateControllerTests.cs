@@ -49,6 +49,22 @@ public class UpdateControllerTests
     }
 
     [Fact]
+    public async Task Reports_Up_To_Date()
+    {
+        _updater.CheckAsync().Returns((string?)null);
+
+        Assert.Equal(UpdateCheck.UpToDate, await _controller.CheckAsync());
+    }
+
+    [Fact]
+    public async Task Reports_Failed_Check()
+    {
+        _updater.CheckAsync().ThrowsAsync(new HttpRequestException("offline"));
+
+        Assert.Equal(UpdateCheck.Failed, await _controller.CheckAsync());
+    }
+
+    [Fact]
     public async Task Survives_Failed_Check()
     {
         _updater.CheckAsync().ThrowsAsync(new HttpRequestException("offline"));

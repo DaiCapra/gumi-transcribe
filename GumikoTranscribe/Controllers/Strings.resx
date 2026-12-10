@@ -437,6 +437,24 @@
     <value>Download version {0} and restart Gumiko Transcribe</value>
     <comment>{0} is the new version number.</comment>
   </data>
+  <data name="Update_Check" xml:space="preserve">
+    <value>Check for updates</value>
+  </data>
+  <data name="Update_Checking" xml:space="preserve">
+    <value>Checking…</value>
+  </data>
+  <data name="Update_Latest" xml:space="preserve">
+    <value>You have the latest version.</value>
+  </data>
+  <data name="Update_Available" xml:space="preserve">
+    <value>Version {0} is available.</value>
+  </data>
+  <data name="Update_CheckFailed" xml:space="preserve">
+    <value>Could not check for updates.</value>
+  </data>
+  <data name="Update_NotInstalled" xml:space="preserve">
+    <value>Only the installed app can update.</value>
+  </data>
   <data name="App_StartFailed" xml:space="preserve">
     <value>Gumiko Transcribe could not start: {0}
 

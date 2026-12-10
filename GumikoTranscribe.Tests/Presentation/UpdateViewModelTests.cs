@@ -11,6 +11,27 @@ public class UpdateViewModelTests
     public UpdateViewModelTests() => _controller.State.Returns(new UpdateState(UpdateStatus.UpToDate));
 
     [Fact]
+    public async Task Says_Latest_Version()
+    {
+        _controller.CanUpdate.Returns(true);
+        _controller.CheckAsync().Returns(UpdateCheck.UpToDate);
+        var viewModel = new UpdateViewModel(_controller);
+
+        await viewModel.CheckCommand.ExecuteAsync(null);
+
+        Assert.Equal(Strings.Update_Latest, viewModel.CheckResult);
+    }
+
+    [Fact]
+    public void Cannot_Check_Uninstalled()
+    {
+        var viewModel = new UpdateViewModel(_controller);
+
+        Assert.False(viewModel.CheckCommand.CanExecute(null));
+        Assert.Equal(Strings.Update_NotInstalled, viewModel.CheckResult);
+    }
+
+    [Fact]
     public void Hidden_When_Up_To_Date()
     {
         var viewModel = new UpdateViewModel(_controller);

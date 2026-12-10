@@ -409,6 +409,24 @@
   <data name="Update_ToolTip" xml:space="preserve">
     <value>下载版本 {0} 并重启 Gumiko Transcribe</value>
   </data>
+  <data name="Update_Check" xml:space="preserve">
+    <value>检查更新</value>
+  </data>
+  <data name="Update_Checking" xml:space="preserve">
+    <value>正在检查…</value>
+  </data>
+  <data name="Update_Latest" xml:space="preserve">
+    <value>已是最新版本。</value>
+  </data>
+  <data name="Update_Available" xml:space="preserve">
+    <value>版本 {0} 可用。</value>
+  </data>
+  <data name="Update_CheckFailed" xml:space="preserve">
+    <value>无法检查更新。</value>
+  </data>
+  <data name="Update_NotInstalled" xml:space="preserve">
+    <value>只有安装版应用才能更新。</value>
+  </data>
   <data name="App_StartFailed" xml:space="preserve">
     <value>Gumiko Transcribe 无法启动：{0}
 

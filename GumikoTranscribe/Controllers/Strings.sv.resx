@@ -409,6 +409,24 @@
   <data name="Update_ToolTip" xml:space="preserve">
     <value>Ladda ned version {0} och starta om Gumiko Transcribe</value>
   </data>
+  <data name="Update_Check" xml:space="preserve">
+    <value>Sök efter uppdateringar</value>
+  </data>
+  <data name="Update_Checking" xml:space="preserve">
+    <value>Söker…</value>
+  </data>
+  <data name="Update_Latest" xml:space="preserve">
+    <value>Du har den senaste versionen.</value>
+  </data>
+  <data name="Update_Available" xml:space="preserve">
+    <value>Version {0} finns.</value>
+  </data>
+  <data name="Update_CheckFailed" xml:space="preserve">
+    <value>Det gick inte att söka efter uppdateringar.</value>
+  </data>
+  <data name="Update_NotInstalled" xml:space="preserve">
+    <value>Bara den installerade appen kan uppdateras.</value>
+  </data>
   <data name="App_StartFailed" xml:space="preserve">
     <value>Gumiko Transcribe kunde inte starta: {0}
 
