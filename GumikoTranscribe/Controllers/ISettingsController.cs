@@ -124,7 +124,7 @@ public interface ISettingsController
 
     /// <summary>
     /// Puts every setting back to its default, the hotkey included, and stops starting with Windows. Keeps the
-    /// active model, the models that ran on the GPU, and the history settings.
+    /// active model, the models that ran on the GPU, the history settings, and the user's words.
     /// </summary>
     Task ResetAsync();
 

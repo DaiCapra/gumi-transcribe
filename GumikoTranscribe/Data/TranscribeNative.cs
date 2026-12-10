@@ -14,6 +14,12 @@ internal static unsafe partial class TranscribeNative
 
     private const string Library = "transcribe";
 
+    /// <summary>Optional abilities a model may have; only those the app uses.</summary>
+    public enum Feature
+    {
+        Vocabulary = 7,
+    }
+
     public enum Status
     {
         Ok = 0,
@@ -239,6 +245,10 @@ internal static unsafe partial class TranscribeNative
 
     [LibraryImport(Library, EntryPoint = "transcribe_get_model")]
     public static partial nint GetModel(nint session);
+
+    [LibraryImport(Library, EntryPoint = "transcribe_model_supports")]
+    [return: MarshalAs(UnmanagedType.U1)]
+    public static partial bool ModelSupports(nint model, Feature feature);
 
     [LibraryImport(Library, EntryPoint = "transcribe_model_device")]
     public static partial nint ModelDevice(nint model);

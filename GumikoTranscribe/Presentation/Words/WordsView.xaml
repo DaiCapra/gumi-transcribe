@@ -1,0 +1,87 @@
+<presentation:LoadingView x:Class="GumikoTranscribe.Presentation.Words.WordsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:presentation="clr-namespace:GumikoTranscribe.Presentation"
+             xmlns:controls="clr-namespace:GumikoTranscribe.Presentation.Controls"
+             xmlns:local="clr-namespace:GumikoTranscribe.Presentation.Words"
+             xmlns:loc="clr-namespace:GumikoTranscribe.Presentation"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=local:WordsViewModel}">
+    <ContentControl Style="{StaticResource LoadingContent}">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel MaxWidth="520" HorizontalAlignment="Left">
+                <ContentControl Content="{loc:Text Tab_Words}"
+                                Style="{StaticResource PageTitle}"
+                                presentation:ControlIcon.Glyph="{StaticResource BookIcon}" />
+
+                <ContentControl Content="{loc:Text Words_Section_Vocabulary}" Style="{StaticResource SectionHeader}" Margin="0" />
+
+                <TextBlock Text="{loc:Text Words_Vocabulary_Hint}"
+                           Style="{StaticResource SecondaryText}"
+                           TextWrapping="Wrap"
+                           Margin="0,16,0,0" />
+
+                <TextBox Text="{Binding VocabularyText, UpdateSourceTrigger=PropertyChanged}"
+                         AcceptsReturn="True"
+                         TextWrapping="Wrap"
+                         MinLines="6"
+                         VerticalScrollBarVisibility="Auto"
+                         MaxHeight="320"
+                         controls:Placeholder.Text="GitHub"
+                         Margin="0,12,0,0" />
+
+                <ContentControl Content="{loc:Text Words_Section_Replacements}" Style="{StaticResource SectionHeader}" />
+
+                <TextBlock Text="{loc:Text Words_Replacements_Hint}"
+                           Style="{StaticResource SecondaryText}"
+                           TextWrapping="Wrap"
+                           Margin="0,16,0,0" />
+
+                <Grid Margin="0,16,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="40" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{loc:Text Words_Heard}" />
+                    <TextBlock Grid.Column="1" Text="{loc:Text Words_Written}" Margin="8,0,0,0" />
+                </Grid>
+
+                <ItemsControl ItemsSource="{Binding Replacements}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type local:ReplacementRowViewModel}">
+                            <Grid Margin="0,6,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="40" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox Text="{Binding Heard, UpdateSourceTrigger=PropertyChanged}"
+                                         controls:Placeholder.Text="get hub" />
+                                <TextBox Grid.Column="1"
+                                         Text="{Binding Written, UpdateSourceTrigger=PropertyChanged}"
+                                         controls:Placeholder.Text="GitHub"
+                                         Margin="8,0,0,0" />
+                                <Button Grid.Column="2"
+                                        Style="{StaticResource DangerIconButton}"
+                                        Content="{StaticResource TrashIcon}"
+                                        ToolTip="{loc:Text Delete}"
+                                        HorizontalAlignment="Right"
+                                        Command="{Binding DataContext.RemoveReplacementCommand, RelativeSource={RelativeSource AncestorType={x:Type local:WordsView}}}"
+                                        CommandParameter="{Binding}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <Button Content="{loc:Text Words_AddReplacement}"
+                        presentation:ControlIcon.Glyph="{StaticResource AddIcon}"
+                        HorizontalAlignment="Left"
+                        Margin="0,12,0,0"
+                        Command="{Binding AddReplacementCommand}" />
+            </StackPanel>
+        </ScrollViewer>
+    </ContentControl>
+</presentation:LoadingView>

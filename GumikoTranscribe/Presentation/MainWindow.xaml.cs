@@ -9,6 +9,7 @@ using GumikoTranscribe.Presentation.Log;
 using GumikoTranscribe.Presentation.Models;
 using GumikoTranscribe.Presentation.Settings;
 using GumikoTranscribe.Presentation.Update;
+using GumikoTranscribe.Presentation.Words;
 
 namespace GumikoTranscribe.Presentation;
 
@@ -29,6 +30,7 @@ public partial class MainWindow : Window
         HotKeyViewModel hotKey,
         SettingsViewModel settings,
         SoundsViewModel sounds,
+        WordsViewModel words,
         LogViewModel log,
         UpdateViewModel update,
         ISettingsController settingsController,
@@ -54,9 +56,11 @@ public partial class MainWindow : Window
         SettingsPanel.HotKeyPanel.DataContext = hotKey;
         SettingsPanel.DataContext = settings;
         SettingsPanel.SoundsPanel.DataContext = sounds;
+        WordsPanel.DataContext = words;
         LogPanel.DataContext = log;
         AboutPanel.ShowModels(modelsController.GetCredits());
         AboutPanel.ShowVersion(update.CurrentVersion);
+        VersionText.Text = update.CurrentVersion;
         AboutPanel.UpdatePanel.DataContext = update;
         UpdateButton.DataContext = update;
         update.RestartRequested += () => Application.Current.Shutdown();
