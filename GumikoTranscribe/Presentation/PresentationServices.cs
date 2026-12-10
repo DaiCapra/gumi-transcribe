@@ -6,6 +6,7 @@ using GumikoTranscribe.Presentation.Models;
 using GumikoTranscribe.Presentation.Overlay;
 using GumikoTranscribe.Presentation.Settings;
 using GumikoTranscribe.Presentation.Update;
+using GumikoTranscribe.Presentation.Words;
 
 namespace GumikoTranscribe.Presentation;
 
@@ -27,6 +28,7 @@ public static class PresentationServices
         services.AddSingleton<RecordingOverlay>();
         services.AddSingleton<RecordingOverlayViewModel>();
         services.AddSingleton<UpdateViewModel>();
+        services.AddSingleton<WordsViewModel>();
 
         return services;
     }

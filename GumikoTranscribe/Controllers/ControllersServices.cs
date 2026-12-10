@@ -15,6 +15,7 @@ public static class ControllersServices
         services.AddSingleton<ISoundsController, SoundsController>();
         services.AddSingleton<IHistoryController, HistoryController>();
         services.AddSingleton<IUpdateController, UpdateController>();
+        services.AddSingleton<IWordsController, WordsController>();
 
         return services;
     }

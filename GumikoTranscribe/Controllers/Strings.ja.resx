@@ -418,9 +418,6 @@
   <data name="Update_Latest" xml:space="preserve">
     <value>最新バージョンです。</value>
   </data>
-  <data name="Update_Available" xml:space="preserve">
-    <value>バージョン {0} を利用できます。</value>
-  </data>
   <data name="Update_CheckFailed" xml:space="preserve">
     <value>更新を確認できませんでした。</value>
   </data>

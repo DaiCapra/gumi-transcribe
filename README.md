@@ -6,6 +6,8 @@ A Windows app that types what you say when you press a hotkey. Everything runs o
 
 ![The models list](docs/models.png)
 
+![Live text while recording](docs/voice.png)
+
 ## Features
 
 - Hold a hotkey to record. Let go and the text is pasted where you're typing.
