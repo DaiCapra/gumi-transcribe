@@ -197,6 +197,14 @@ public class SettingsViewModelTests
     }
 
     [Fact]
+    public void Saves_Close_Choice()
+    {
+        _viewModel.CloseToTray = false;
+
+        _controller.Received(1).SetCloseToTrayAsync(false);
+    }
+
+    [Fact]
     public void Saves_Animations()
     {
         _viewModel.Animations = false;

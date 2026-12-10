@@ -76,6 +76,12 @@ public sealed record AppSettings
     /// <summary>Start minimized, to the tray or the taskbar as <see cref="MinimizeToTray"/> says. On by default.</summary>
     public bool StartMinimized { get; init; } = true;
 
+    /// <summary>The window's close button hides it to the system tray instead of quitting. On by default.</summary>
+    public bool CloseToTray { get; init; } = true;
+
+    /// <summary>The tray has told the user once that closing the window keeps the app running.</summary>
+    public bool CloseToTrayHintShown { get; init; }
+
     /// <summary>Play a short sound when recording starts and stops. Off by default.</summary>
     public bool PlaySounds { get; init; }
 

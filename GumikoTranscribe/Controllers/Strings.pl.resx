@@ -46,6 +46,9 @@
   <data name="Tray_Exit" xml:space="preserve">
     <value>Zakończ</value>
   </data>
+  <data name="Tray_StillRunning" xml:space="preserve">
+    <value>Nadal działa w obszarze powiadomień. Kliknij ikonę prawym przyciskiem, aby zakończyć.</value>
+  </data>
   <data name="Copy" xml:space="preserve">
     <value>Kopiuj</value>
   </data>
@@ -315,6 +318,18 @@
   </data>
   <data name="Settings_SystemTray" xml:space="preserve">
     <value>Obszaru powiadomień</value>
+  </data>
+  <data name="Settings_CloseButton" xml:space="preserve">
+    <value>Przycisk Zamknij</value>
+  </data>
+  <data name="Settings_CloseButton_ToolTip" xml:space="preserve">
+    <value>Zakończ w menu ikony i Alt+F4 zawsze zamykają aplikację.</value>
+  </data>
+  <data name="Settings_HideToTray" xml:space="preserve">
+    <value>Ukryj w obszarze powiadomień</value>
+  </data>
+  <data name="Settings_Quit" xml:space="preserve">
+    <value>Zakończ</value>
   </data>
   <data name="Settings_OnStartup" xml:space="preserve">
     <value>Przy uruchomieniu</value>

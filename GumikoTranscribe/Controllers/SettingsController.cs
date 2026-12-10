@@ -38,6 +38,8 @@ public sealed class SettingsController : ISettingsController
         _activeModelId = current.ActiveModelId;
         MinimizeToTray = current.MinimizeToTray;
         StartMinimized = current.StartMinimized;
+        CloseToTray = current.CloseToTray;
+        CloseToTrayHintShown = current.CloseToTrayHintShown;
         Animations = current.Animations;
         _settings.Changed += OnSettingsChanged;
     }
@@ -49,6 +51,10 @@ public sealed class SettingsController : ISettingsController
     public bool MinimizeToTray { get; private set; }
 
     public bool StartMinimized { get; private set; }
+
+    public bool CloseToTray { get; private set; }
+
+    public bool CloseToTrayHintShown { get; private set; }
 
     public bool Animations { get; private set; }
 
@@ -65,6 +71,7 @@ public sealed class SettingsController : ISettingsController
             _startup.IsEnabled,
             current.MinimizeToTray,
             current.StartMinimized,
+            current.CloseToTray,
             current.PasteText,
             current.PasteWhereStarted,
             current.MicrophoneId,
@@ -149,6 +156,18 @@ public sealed class SettingsController : ISettingsController
     public Task SetStartMinimizedAsync(bool minimized) => SaveAsync(
         current => current with { StartMinimized = minimized },
         minimized ? "Starting minimized" : "Starting with the window open");
+
+    public Task SetCloseToTrayAsync(bool toTray) => SaveAsync(
+        current => current with { CloseToTray = toTray },
+        toTray ? "Closing the window hides it to the system tray" : "Closing the window quits the app");
+
+    public Task SetCloseToTrayHintShownAsync()
+    {
+        // Set at once, so a second close before the save finishes doesn't show the hint again.
+        CloseToTrayHintShown = true;
+
+        return SaveAsync(current => current with { CloseToTrayHintShown = true }, "Told that the app keeps running in the tray");
+    }
 
     public Task SetAnimationsAsync(bool enabled) => SaveAsync(
         current => current with { Animations = enabled },
@@ -258,6 +277,8 @@ public sealed class SettingsController : ISettingsController
     {
         MinimizeToTray = settings.MinimizeToTray;
         StartMinimized = settings.StartMinimized;
+        CloseToTray = settings.CloseToTray;
+        CloseToTrayHintShown = settings.CloseToTrayHintShown;
         Animations = settings.Animations;
 
         lock (_lock)

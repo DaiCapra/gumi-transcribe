@@ -111,7 +111,28 @@ public partial class MainWindow : Window
         }
     }
 
-    private void OnCloseClick(object sender, RoutedEventArgs e) => SystemCommands.CloseWindow(this);
+    /// <summary>
+    /// Hides the window to the tray, so the hotkey keeps working, or quits when the settings say so. Only the
+    /// button does this: Alt+F4, the taskbar and the tray's Exit close the window and quit.
+    /// </summary>
+    // async void: an event handler. A failure reaches the app's UI-thread error handler.
+    private async void OnCloseClick(object sender, RoutedEventArgs e)
+    {
+        if (!_settings.CloseToTray)
+        {
+            SystemCommands.CloseWindow(this);
+            return;
+        }
+
+        _tray.Visible = true;
+        Hide();
+
+        if (!_settings.CloseToTrayHintShown)
+        {
+            _tray.ShowMessage(Strings.Tray_StillRunning);
+            await _settings.SetCloseToTrayHintShownAsync();
+        }
+    }
 
     private void OnStateChanged()
     {

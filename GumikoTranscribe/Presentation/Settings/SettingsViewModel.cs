@@ -76,6 +76,12 @@ public sealed partial class SettingsViewModel : LoadableViewModel
     public partial bool StartMinimized { get; set; }
 
     [ObservableProperty]
+    public partial IReadOnlyList<Choice> CloseOptions { get; private set; } = CloseChoices();
+
+    [ObservableProperty]
+    public partial bool CloseToTray { get; set; }
+
+    [ObservableProperty]
     public partial bool Animations { get; set; }
 
     /// <summary>Following Windows first, then the languages the app is translated to.</summary>
@@ -121,6 +127,8 @@ public sealed partial class SettingsViewModel : LoadableViewModel
     partial void OnMinimizeToTrayChanged(bool value) => Save(() => _controller.SetMinimizeToTrayAsync(value));
 
     partial void OnStartMinimizedChanged(bool value) => Save(() => _controller.SetStartMinimizedAsync(value));
+
+    partial void OnCloseToTrayChanged(bool value) => Save(() => _controller.SetCloseToTrayAsync(value));
 
     partial void OnAnimationsChanged(bool value) => Save(() => _controller.SetAnimationsAsync(value));
 
@@ -181,6 +189,7 @@ public sealed partial class SettingsViewModel : LoadableViewModel
             StartWithWindows = state.StartWithWindows;
             MinimizeToTray = state.MinimizeToTray;
             StartMinimized = state.StartMinimized;
+            CloseToTray = state.CloseToTray;
             Animations = state.Animations;
             DisplayLanguages = state.DisplayLanguages ?? [];
             DisplayLanguage = DisplayLanguages.FirstOrDefault(option => option.Code == state.DisplayLanguage)
@@ -205,10 +214,12 @@ public sealed partial class SettingsViewModel : LoadableViewModel
         {
             MinimizeOptions = MinimizeChoices();
             StartupOptions = StartupChoices();
+            CloseOptions = CloseChoices();
 
             // A new list clears a drop-down's choice; show the settings again.
             OnPropertyChanged(nameof(MinimizeToTray));
             OnPropertyChanged(nameof(StartMinimized));
+            OnPropertyChanged(nameof(CloseToTray));
         });
 
         RefreshWhenLoaded(RefreshAsync);
@@ -219,4 +230,7 @@ public sealed partial class SettingsViewModel : LoadableViewModel
 
     private static IReadOnlyList<Choice> StartupChoices() =>
         [new(false, Strings.Settings_Normal), new(true, Strings.Settings_Minimized)];
+
+    private static IReadOnlyList<Choice> CloseChoices() =>
+        [new(true, Strings.Settings_HideToTray), new(false, Strings.Settings_Quit)];
 }

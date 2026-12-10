@@ -46,6 +46,9 @@
   <data name="Tray_Exit" xml:space="preserve">
     <value>退出</value>
   </data>
+  <data name="Tray_StillRunning" xml:space="preserve">
+    <value>仍在通知区域运行。右键单击图标即可退出。</value>
+  </data>
   <data name="Copy" xml:space="preserve">
     <value>复制</value>
   </data>
@@ -315,6 +318,18 @@
   </data>
   <data name="Settings_SystemTray" xml:space="preserve">
     <value>通知区域</value>
+  </data>
+  <data name="Settings_CloseButton" xml:space="preserve">
+    <value>关闭按钮</value>
+  </data>
+  <data name="Settings_CloseButton_ToolTip" xml:space="preserve">
+    <value>通知区域菜单中的“退出”和 Alt+F4 始终会退出应用。</value>
+  </data>
+  <data name="Settings_HideToTray" xml:space="preserve">
+    <value>隐藏到通知区域</value>
+  </data>
+  <data name="Settings_Quit" xml:space="preserve">
+    <value>退出</value>
   </data>
   <data name="Settings_OnStartup" xml:space="preserve">
     <value>启动时</value>

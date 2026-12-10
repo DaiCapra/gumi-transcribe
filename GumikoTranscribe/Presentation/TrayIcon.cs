@@ -39,6 +39,9 @@ public sealed class TrayIcon : IDisposable
         set => _icon.Visible = value;
     }
 
+    /// <summary>Shows a short notification from the tray icon, which must be visible.</summary>
+    public void ShowMessage(string text) => _icon.ShowBalloonTip(5000, "Gumiko Transcribe", text, Forms.ToolTipIcon.None);
+
     public void Dispose()
     {
         Translator.Instance.LanguageChanged -= OnLanguageChanged;

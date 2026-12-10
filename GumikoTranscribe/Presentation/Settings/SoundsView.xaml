@@ -108,7 +108,7 @@
                     </HeaderedContentControl>
                 </ContentControl>
 
-                <ContentControl Style="{StaticResource SubSetting}" Margin="0,12,0,0">
+                <ContentControl Style="{StaticResource SubSetting}" Margin="0,20,0,0">
                     <HeaderedContentControl Header="{loc:Text Sounds_Start}" Style="{StaticResource Field}" Margin="0">
                         <ContentControl Style="{StaticResource SoundFile}"
                                         Content="{Binding StartFileName}"
@@ -116,7 +116,7 @@
                     </HeaderedContentControl>
                 </ContentControl>
 
-                <ContentControl Style="{StaticResource SubSetting}" Margin="0,12,0,0">
+                <ContentControl Style="{StaticResource SubSetting}" Margin="0,20,0,0">
                     <HeaderedContentControl Header="{loc:Text Sounds_Stop}" Style="{StaticResource Field}" Margin="0">
                         <ContentControl Style="{StaticResource SoundFile}"
                                         Content="{Binding StopFileName}"

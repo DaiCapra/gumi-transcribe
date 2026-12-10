@@ -229,6 +229,25 @@ public class SettingsControllerTests
     }
 
     [Fact]
+    public async Task Saves_Close_To_Quit()
+    {
+        await _controller.SetCloseToTrayAsync(false);
+        _settings.RaiseChanged();
+
+        Assert.False(_settings.Saved.CloseToTray);
+        Assert.False(_controller.CloseToTray);
+    }
+
+    [Fact]
+    public async Task Remembers_Close_Hint()
+    {
+        await _controller.SetCloseToTrayHintShownAsync();
+
+        Assert.True(_settings.Saved.CloseToTrayHintShown);
+        Assert.True(_controller.CloseToTrayHintShown);
+    }
+
+    [Fact]
     public async Task Saves_Start_Normal()
     {
         await _controller.SetStartMinimizedAsync(false);

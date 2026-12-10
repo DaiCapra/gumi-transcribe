@@ -109,6 +109,12 @@ public class SettingsStoreTests : IDisposable
     }
 
     [Fact]
+    public void Closes_To_Tray_By_Default()
+    {
+        Assert.True(_store.Load().CloseToTray);
+    }
+
+    [Fact]
     public void Defaults_To_Start_Minimized()
     {
         Assert.True(_store.Load().StartMinimized);

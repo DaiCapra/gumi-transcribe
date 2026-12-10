@@ -28,6 +28,7 @@ public sealed record SettingsState(
     bool StartWithWindows = false,
     bool MinimizeToTray = true,
     bool StartMinimized = true,
+    bool CloseToTray = true,
     bool PasteText = true,
     bool PasteWhereStarted = true,
     string? Microphone = null,
@@ -50,6 +51,12 @@ public interface ISettingsController
 
     /// <summary>Whether the app starts minimized. Read from memory, so cheap on any thread.</summary>
     bool StartMinimized { get; }
+
+    /// <summary>Whether the close button hides the window to the tray. Read from memory, so cheap on any thread.</summary>
+    bool CloseToTray { get; }
+
+    /// <summary>Whether the user was told once that closing to the tray keeps the app running. Read from memory.</summary>
+    bool CloseToTrayHintShown { get; }
 
     /// <summary>Whether the app animates. Read from memory, so cheap on any thread.</summary>
     bool Animations { get; }
@@ -105,6 +112,12 @@ public interface ISettingsController
 
     /// <summary>Starts the app minimized instead of with its window open.</summary>
     Task SetStartMinimizedAsync(bool minimized);
+
+    /// <summary>Makes the close button hide the window to the system tray instead of quitting.</summary>
+    Task SetCloseToTrayAsync(bool toTray);
+
+    /// <summary>Remembers that the user was told closing to the tray keeps the app running.</summary>
+    Task SetCloseToTrayHintShownAsync();
 
     /// <summary>Turns the app's animations on or off. Takes effect at once.</summary>
     Task SetAnimationsAsync(bool enabled);

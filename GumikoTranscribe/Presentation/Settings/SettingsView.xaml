@@ -112,6 +112,15 @@
                               SelectedValue="{Binding MinimizeToTray}" />
                 </HeaderedContentControl>
 
+                <HeaderedContentControl Header="{loc:Text Settings_CloseButton}" Style="{StaticResource Field}">
+                    <ComboBox ItemsSource="{Binding CloseOptions}"
+                              presentation:ControlIcon.Glyph="{StaticResource CrossIcon}"
+                              DisplayMemberPath="Name"
+                              SelectedValuePath="Value"
+                              SelectedValue="{Binding CloseToTray}"
+                              ToolTip="{loc:Text Settings_CloseButton_ToolTip}" />
+                </HeaderedContentControl>
+
                 <HeaderedContentControl Header="{loc:Text Settings_DataFolder}" Style="{StaticResource Field}">
                     <Grid>
                         <Grid.ColumnDefinitions>

@@ -54,6 +54,10 @@
     <value>Exit</value>
     <comment>Tray icon menu.</comment>
   </data>
+  <data name="Tray_StillRunning" xml:space="preserve">
+    <value>Still running in the tray. Right-click the icon to quit.</value>
+    <comment>Tray notification, shown once after the close button hides the window.</comment>
+  </data>
   <data name="Copy" xml:space="preserve">
     <value>Copy</value>
   </data>
@@ -335,6 +339,18 @@
   </data>
   <data name="Settings_SystemTray" xml:space="preserve">
     <value>System tray</value>
+  </data>
+  <data name="Settings_CloseButton" xml:space="preserve">
+    <value>Close button</value>
+  </data>
+  <data name="Settings_CloseButton_ToolTip" xml:space="preserve">
+    <value>Exit in the tray menu and Alt+F4 always quit.</value>
+  </data>
+  <data name="Settings_HideToTray" xml:space="preserve">
+    <value>Hide to tray</value>
+  </data>
+  <data name="Settings_Quit" xml:space="preserve">
+    <value>Quit</value>
   </data>
   <data name="Settings_OnStartup" xml:space="preserve">
     <value>On startup</value>

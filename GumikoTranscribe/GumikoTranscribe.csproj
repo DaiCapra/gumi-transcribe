@@ -8,6 +8,10 @@
     <UseWPF>true</UseWPF>
     <!-- Only for the tray icon (Presentation/TrayIcon.cs). -->
     <UseWindowsForms>true</UseWindowsForms>
+    <!-- The exe's description and product name, which Windows shows for a pinned taskbar item, in the tray
+         icon settings and in Task Manager. Without them it shows the assembly name, "GumikoTranscribe". -->
+    <AssemblyTitle>Gumiko Transcribe</AssemblyTitle>
+    <Product>Gumiko Transcribe</Product>
     <Authors>Daniel Artmann</Authors>
     <Copyright>© 2026 Daniel Artmann</Copyright>
     <ApplicationIcon>Assets\icon.ico</ApplicationIcon>
