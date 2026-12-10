@@ -15,6 +15,7 @@ public enum ModelStatus
 /// <param name="AccuracyScore">Rough accuracy, 0 to 100, higher is more accurate.</param>
 /// <param name="RanOnGpu">True when the model has loaded on the GPU on this machine.</param>
 /// <param name="IsFavorite">True when the model is starred as a favorite.</param>
+/// <param name="RunsOnGpu">True when the model can run on a GPU, as measured by the benchmark.</param>
 public sealed record ModelState(
     string Id,
     string Name,
@@ -27,7 +28,8 @@ public sealed record ModelState(
     int AccuracyScore = 0,
     IReadOnlyList<string>? Languages = null,
     bool RanOnGpu = false,
-    bool IsFavorite = false);
+    bool IsFavorite = false,
+    bool RunsOnGpu = false);
 
 /// <summary>A model family's maker and license, for credits.</summary>
 public sealed record ModelCredit(string Family, string Author, string License, string Url);
@@ -59,6 +61,12 @@ public interface IModelsController
     Task DownloadAsync(string id);
 
     void CancelDownload(string id);
+
+    /// <summary>
+    /// Starts again, in the background, the downloads that were running when the app last closed. Cancelled
+    /// and failed downloads stay as they are.
+    /// </summary>
+    void ResumeDownloads();
 
     /// <summary>Deletes the model's files. Clears the active choice if it was the active model.</summary>
     Task DeleteAsync(string id);

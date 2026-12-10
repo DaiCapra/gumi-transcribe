@@ -15,6 +15,7 @@ public sealed class ModelCatalog(IModelBenchmarks benchmarks) : IModelCatalog
             {
                 SpeedScore = ModelScores.Speed(result.RealTimeFactor),
                 AccuracyScore = ModelScores.Accuracy(result.WordErrorRate),
+                RunsOnGpu = result.RunsOnGpu == true,
             };
     }
 

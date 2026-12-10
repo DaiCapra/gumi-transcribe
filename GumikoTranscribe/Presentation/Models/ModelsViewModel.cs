@@ -196,6 +196,13 @@ public sealed partial class ModelsViewModel : LoadableViewModel
 
     private static bool CanSetActive(ModelRowViewModel? row) => row?.CanSetActive == true;
 
+    // Clicking a row downloads a model that is not on disk yet and makes a downloaded one active.
+    // The click asks CanExecute first, so rows that do neither leave the click to window drag.
+    [RelayCommand(AllowConcurrentExecutions = true, CanExecute = nameof(CanClickRow))]
+    private Task ClickRow(ModelRowViewModel row) => row.CanDownload ? Download(row) : SetActive(row);
+
+    private static bool CanClickRow(ModelRowViewModel? row) => row?.IsClickable == true;
+
     [RelayCommand(AllowConcurrentExecutions = true)]
     private Task Delete(ModelRowViewModel row) => _controller.DeleteAsync(row.Id);
 

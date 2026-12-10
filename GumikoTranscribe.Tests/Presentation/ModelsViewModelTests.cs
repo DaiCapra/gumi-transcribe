@@ -54,6 +54,24 @@ public class ModelsViewModelTests
     }
 
     [Fact]
+    public void Filters_Gpu_Before_Download()
+    {
+        var viewModel = Load(State("tiny"), State("base") with { RunsOnGpu = true });
+
+        viewModel.Hardware = HardwareFilter.Gpu;
+
+        Assert.Equal(["base"], viewModel.Rows.Where(r => r.IsVisible).Select(r => r.Id));
+    }
+
+    [Fact]
+    public void Badges_Gpu_Before_Download()
+    {
+        var viewModel = Load(State("tiny"), State("base") with { RunsOnGpu = true });
+
+        Assert.Equal([false, true], viewModel.Rows.Select(r => r.ShowGpuBadge));
+    }
+
+    [Fact]
     public void Filters_Cpu_Only_Models()
     {
         var viewModel = Load(State("tiny"), State("base") with { RanOnGpu = true });
@@ -209,17 +227,15 @@ public class ModelsViewModelTests
     }
 
     [Theory]
-    [InlineData(0, "—")]
-    [InlineData(100, "A+")]
-    [InlineData(91, "A−")]
-    [InlineData(88, "B+")]
-    [InlineData(65, "D")]
-    [InlineData(40, "F")]
-    public void Grades_Accuracy(int score, string expected)
+    [InlineData(0, 0)]
+    [InlineData(40, 2)]
+    [InlineData(70, 3)]
+    [InlineData(80, 4)]
+    public void Shows_Accuracy_Bars(int score, int expected)
     {
         var row = new ModelRowViewModel(State("base") with { AccuracyScore = score });
 
-        Assert.Equal(expected, row.AccuracyGrade);
+        Assert.Equal(expected, row.AccuracyLevel);
     }
 
     [Theory]
@@ -252,6 +268,26 @@ public class ModelsViewModelTests
     }
 
     [Fact]
+    public void Finds_Language()
+    {
+        var row = new ModelRowViewModel(State("base") with { Languages = ["sv", "en", "jw"] });
+
+        row.LanguageSearch = "sven";
+
+        Assert.Equal(["Svenska"], row.ShownLanguageNames);
+    }
+
+    [Fact]
+    public void Finds_Language_In_English()
+    {
+        var row = new ModelRowViewModel(State("base") with { Languages = ["sv", "en", "jw"] });
+
+        row.LanguageSearch = "javanese";
+
+        Assert.Equal(["Basa Jawa"], row.ShownLanguageNames);
+    }
+
+    [Fact]
     public void Shows_English_Only()
     {
         var row = new ModelRowViewModel(State("base"));
@@ -277,6 +313,34 @@ public class ModelsViewModelTests
         viewModel.SetActiveCommand.Execute(viewModel.Rows[0]);
 
         _controller.Received().SetActiveAsync("base");
+    }
+
+    [Fact]
+    public async Task Row_Click_Downloads()
+    {
+        var viewModel = Load(State("base"));
+
+        await viewModel.ClickRowCommand.ExecuteAsync(viewModel.Rows[0]);
+
+        await _controller.Received().DownloadAsync("base");
+    }
+
+    [Fact]
+    public async Task Row_Click_Activates()
+    {
+        var viewModel = Load(State("base", ModelStatus.Downloaded));
+
+        await viewModel.ClickRowCommand.ExecuteAsync(viewModel.Rows[0]);
+
+        await _controller.Received().SetActiveAsync("base");
+    }
+
+    [Fact]
+    public void Downloading_Row_Ignores_Click()
+    {
+        var viewModel = Load(State("base", ModelStatus.Downloading));
+
+        Assert.False(viewModel.ClickRowCommand.CanExecute(viewModel.Rows[0]));
     }
 
     [Fact]

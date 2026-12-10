@@ -135,6 +135,64 @@ public class ModelsControllerTests
         _store.Received(1).Delete(_tiny);
     }
 
+    [Fact]
+    public async Task Remembers_Running_Download()
+    {
+        var finish = HoldDownload();
+        var download = _controller.DownloadAsync("tiny");
+
+        await WaitUntil(() => _settings.Saved.DownloadingModelIds.Contains("tiny"));
+        finish.SetResult();
+        await download;
+
+        Assert.Empty(_settings.Saved.DownloadingModelIds);
+    }
+
+    [Fact]
+    public async Task Forgets_Cancelled_Download()
+    {
+        HoldDownload();
+        var download = _controller.DownloadAsync("tiny");
+
+        _controller.CancelDownload("tiny");
+        await download;
+
+        Assert.Empty(_settings.Saved.DownloadingModelIds);
+    }
+
+    [Fact]
+    public async Task Resumes_On_Start()
+    {
+        _settings.Saved = new AppSettings { DownloadingModelIds = ["base"] };
+
+        _controller.ResumeDownloads();
+
+        await WaitUntil(() => _settings.Saved.DownloadingModelIds.Count == 0);
+        await _downloader.Received(1).DownloadAsync(_base, Arg.Any<IProgress<DownloadProgress>>(), Arg.Any<CancellationToken>());
+        await _downloader.DidNotReceive().DownloadAsync(_tiny, Arg.Any<IProgress<DownloadProgress>>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public void Drops_Unknown_Resume()
+    {
+        _settings.Saved = new AppSettings { DownloadingModelIds = ["gone"] };
+
+        _controller.ResumeDownloads();
+
+        Assert.Empty(_settings.Saved.DownloadingModelIds);
+    }
+
+    private static async Task WaitUntil(Func<bool> condition)
+    {
+        var deadline = DateTime.UtcNow.AddSeconds(5);
+        while (!condition() && DateTime.UtcNow < deadline)
+        {
+            await Task.Delay(10);
+        }
+
+        Assert.True(condition());
+    }
+
     private TaskCompletionSource HoldDownload()
     {
         var finish = new TaskCompletionSource();

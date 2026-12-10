@@ -16,6 +16,7 @@ public static class PresentationServices
     {
         services.AddSingleton<MainWindow>();
         services.AddSingleton<IDialogs, Dialogs>();
+        services.AddSingleton<StartupPrompt>();
         services.AddSingleton<HistoryViewModel>();
         services.AddSingleton<ModelsViewModel>();
         services.AddSingleton<ActiveModelViewModel>();

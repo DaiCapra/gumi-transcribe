@@ -20,6 +20,9 @@ public sealed record ModelInfo(
     /// <summary>True when it can tell the language itself; otherwise it must be told.</summary>
     public bool DetectsLanguage { get; init; }
 
+    /// <summary>True when the benchmark found it runs on a GPU, so it can on any machine that has one.</summary>
+    public bool RunsOnGpu { get; init; }
+
     /// <summary>Who made it and its license, or null when unknown.</summary>
     public ModelOrigin? Origin { get; init; }
 }

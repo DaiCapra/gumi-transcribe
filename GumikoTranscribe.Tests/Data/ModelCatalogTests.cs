@@ -63,6 +63,15 @@ public class ModelCatalogTests
     }
 
     [Fact]
+    public void Uses_Benchmark_Gpu()
+    {
+        var tiny = _catalog.Models[0];
+        _benchmarks.Find("tiny").Returns(new ModelBenchmark(tiny.Sha256, 0, 1000, new DateOnly(2026, 12, 10), true));
+
+        Assert.True(_catalog.Models[0].RunsOnGpu);
+    }
+
+    [Fact]
     public void Ignores_Other_File()
     {
         _benchmarks.Find("tiny").Returns(new ModelBenchmark("other", 0, 1000, new DateOnly(2026, 12, 10)));

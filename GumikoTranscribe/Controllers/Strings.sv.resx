@@ -188,7 +188,7 @@
     <value>HASTIGHET</value>
   </data>
   <data name="Models_Header_Accuracy" xml:space="preserve">
-    <value>EN</value>
+    <value>NOGGRANNHET</value>
   </data>
   <data name="Models_Accuracy_ToolTip" xml:space="preserve">
     <value>Noggrannhet på engelska</value>
@@ -449,5 +449,16 @@ Detaljer: {1}</value>
   </data>
   <data name="Settings_Section_Sounds" xml:space="preserve">
     <value>Ljud</value>
+  </data>
+  <data name="StartupPrompt_Message" xml:space="preserve">
+    <value>Starta Gumiko Transcribe när du loggar in i Windows? Du kan ändra det senare i Inställningar.</value>
+  </data>
+  <data name="StartupPrompt_Decline" xml:space="preserve">
+    <value>Nej tack</value>
+  </data>
+  <data name="Uninstall_DeleteData" xml:space="preserve">
+    <value>Ta även bort dina inställningar, din transkriptionshistorik och nedladdade modeller?
+
+Välj Nej för att behålla dem till en senare installation.</value>
   </data>
 </root>

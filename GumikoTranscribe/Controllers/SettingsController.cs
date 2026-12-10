@@ -163,10 +163,11 @@ public sealed class SettingsController : ISettingsController
             ActiveModelId = current.ActiveModelId,
             GpuModelIds = current.GpuModelIds,
             FavoriteModelIds = current.FavoriteModelIds,
+            DownloadingModelIds = current.DownloadingModelIds,
             HistoryEnabled = current.HistoryEnabled,
             HistoryLimit = current.HistoryLimit,
         }));
-        await SetStartWithWindowsAsync(false);
+        await SetStartWithWindowsAsync(true);
         _log.Write("Settings reset to their defaults");
 
         if (before is not null)

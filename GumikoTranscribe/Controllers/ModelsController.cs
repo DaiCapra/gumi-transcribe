@@ -68,6 +68,26 @@ public sealed class ModelsController : IModelsController
         await Task.Run(() => RunDownloadAsync(model, download));
     }
 
+    public void ResumeDownloads()
+    {
+        var ids = _settings.Load().DownloadingModelIds;
+
+        foreach (var model in _catalog.Models.Where(m => ids.Contains(m.Id)))
+        {
+            _log.Write($"Resuming the download of {model.Name}");
+            _ = DownloadAsync(model.Id);
+        }
+
+        // Ids of models no longer in the catalog would otherwise stay forever.
+        if (ids.Any(id => _catalog.Find(id) is null))
+        {
+            _settings.Update(current => current with
+            {
+                DownloadingModelIds = [.. current.DownloadingModelIds.Where(id => _catalog.Find(id) is not null)],
+            });
+        }
+    }
+
     public void CancelDownload(string id)
     {
         Find(id);
@@ -185,6 +205,7 @@ public sealed class ModelsController : IModelsController
             }
 
             download.DownloadedBytes = _store.GetPartialSize(model);
+            RememberDownloading(model.Id, true);
             _log.Write($"Downloading {model.Name}");
             RaiseChanged();
 
@@ -211,6 +232,8 @@ public sealed class ModelsController : IModelsController
                     _downloads.Remove(model.Id);
                 }
             }
+
+            RememberDownloading(model.Id, false);
 
             if (download.DeleteWhenDone)
             {
@@ -245,7 +268,8 @@ public sealed class ModelsController : IModelsController
             model.AccuracyScore,
             model.Languages,
             current.GpuModelIds.Contains(model.Id),
-            current.FavoriteModelIds.Contains(model.Id));
+            current.FavoriteModelIds.Contains(model.Id),
+            model.RunsOnGpu);
     }
 
     private void OnProgress(string id, RunningDownload download, DownloadProgress progress)
@@ -350,6 +374,17 @@ public sealed class ModelsController : IModelsController
             }
         }
     }
+
+    // Kept in settings so a download the app closed during resumes on the next start.
+    private void RememberDownloading(string id, bool downloading) =>
+        _settings.Update(current =>
+            current.DownloadingModelIds.Contains(id) == downloading ? current
+            : current with
+            {
+                DownloadingModelIds = downloading
+                    ? [.. current.DownloadingModelIds, id]
+                    : [.. current.DownloadingModelIds.Where(other => other != id)],
+            });
 
     private void LogActive(ModelInfo model) => _log.Write($"{model.Name} is now the active model");
 

@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using GumikoTranscribe.Controllers;
 
 namespace GumikoTranscribe.Presentation.Models;
@@ -7,15 +8,6 @@ public sealed partial class ModelRowViewModel : ObservableObject
 {
     private const double BytesPerMegabyte = 1024 * 1024;
     private const double MegabytesPerGigabyte = 1024;
-
-    // Lowest score for each grade, best first.
-    private static readonly (int Min, string Grade)[] _grades =
-    [
-        (97, "A+"), (93, "A"), (90, "A−"),
-        (87, "B+"), (83, "B"), (80, "B−"),
-        (77, "C+"), (73, "C"), (70, "C−"),
-        (60, "D"),
-    ];
 
     public ModelRowViewModel(ModelState state)
     {
@@ -44,19 +36,48 @@ public sealed partial class ModelRowViewModel : ObservableObject
 
     /// <summary>Rough accuracy, 0 to 100, higher is more accurate.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(AccuracyText), nameof(AccuracyGrade), nameof(IsTopGrade))]
+    [NotifyPropertyChangedFor(
+        nameof(AccuracyText), nameof(AccuracyLevel), nameof(HasAccuracyBar1), nameof(HasAccuracyBar2),
+        nameof(HasAccuracyBar3), nameof(HasAccuracyBar4))]
     public partial int AccuracyScore { get; private set; }
 
     /// <summary>Codes of the languages it transcribes, A to Z by English name.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(LanguageNames), nameof(LanguagesText), nameof(IsMultilingual))]
+    [NotifyPropertyChangedFor(nameof(LanguageNames), nameof(ShownLanguageNames), nameof(LanguagesText), nameof(IsMultilingual))]
     public partial IReadOnlyList<string> LanguageCodes { get; private set; } = [];
 
     /// <summary>The languages it transcribes, each in its own name, in the order of <see cref="LanguageCodes"/>.</summary>
     public IReadOnlyList<string> LanguageNames { get; private set; } = [];
 
+    /// <summary>What to look for in the language popup: matches a language's own name or its English one.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShownLanguageNames))]
+    public partial string LanguageSearch { get; set; } = "";
+
+    [RelayCommand]
+    private void ClearLanguageSearch() => LanguageSearch = "";
+
+    /// <summary>The <see cref="LanguageNames"/> that match <see cref="LanguageSearch"/>.</summary>
+    public IReadOnlyList<string> ShownLanguageNames
+    {
+        get
+        {
+            var search = LanguageSearch.Trim();
+
+            return search.Length == 0
+                ? LanguageNames
+                : LanguageCodes
+                    .Select((code, i) => (Name: LanguageNames[i], English: LanguageName.Of(code)))
+                    .Where(language => language.Name.Contains(search, StringComparison.CurrentCultureIgnoreCase)
+                        || language.English.Contains(search, StringComparison.CurrentCultureIgnoreCase))
+                    .Select(language => language.Name)
+                    .ToList();
+        }
+    }
+
     /// <summary>True when the model has loaded on the GPU on this machine.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowGpuBadge))]
     public partial bool RanOnGpu { get; private set; }
 
     [ObservableProperty]
@@ -65,13 +86,21 @@ public sealed partial class ModelRowViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(
-        nameof(CanDownload), nameof(IsDownloading), nameof(CanSetActive), nameof(IsActive), nameof(ShowCheck), nameof(CanDelete),
+        nameof(CanDownload), nameof(IsDownloading), nameof(CanSetActive), nameof(IsClickable), nameof(IsActive), nameof(ShowCheck), nameof(CanDelete),
         nameof(DownloadText), nameof(ShowProgress))]
     public partial ModelStatus Status { get; private set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasError), nameof(DownloadText))]
     public partial string? Error { get; private set; }
+
+    /// <summary>True when the model can run on a GPU, whether or not it is downloaded.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowGpuBadge))]
+    public partial bool RunsOnGpu { get; private set; }
+
+    /// <summary>The GPU badge: shown when the benchmark ran the model on a GPU, or it has loaded on one here.</summary>
+    public bool ShowGpuBadge => RunsOnGpu || RanOnGpu;
 
     /// <summary>True when the model is starred as a favorite.</summary>
     [ObservableProperty]
@@ -101,22 +130,8 @@ public sealed partial class ModelRowViewModel : ObservableObject
         }
     }
 
-    /// <summary>A school grade for the accuracy score, or a dash when it was never measured.</summary>
-    public string AccuracyGrade =>
-        AccuracyScore <= 0 ? "—" : _grades.FirstOrDefault(grade => AccuracyScore >= grade.Min).Grade ?? "F";
-
-    /// <summary>True for the A grades, which get a highlighted badge.</summary>
-    public bool IsTopGrade => AccuracyScore >= 90;
-
     /// <summary>How many of the four speed bars are lit; 0 when speed was never measured.</summary>
-    public int SpeedLevel => SpeedScore switch
-    {
-        <= 0 => 0,
-        >= 75 => 4,
-        >= 50 => 3,
-        >= 25 => 2,
-        _ => 1,
-    };
+    public int SpeedLevel => BarLevel(SpeedScore);
 
     public bool HasSpeedBar1 => SpeedLevel >= 1;
 
@@ -125,6 +140,26 @@ public sealed partial class ModelRowViewModel : ObservableObject
     public bool HasSpeedBar3 => SpeedLevel >= 3;
 
     public bool HasSpeedBar4 => SpeedLevel >= 4;
+
+    /// <summary>How many of the four accuracy bars are lit; 0 when accuracy was never measured.</summary>
+    public int AccuracyLevel => BarLevel(AccuracyScore);
+
+    public bool HasAccuracyBar1 => AccuracyLevel >= 1;
+
+    public bool HasAccuracyBar2 => AccuracyLevel >= 2;
+
+    public bool HasAccuracyBar3 => AccuracyLevel >= 3;
+
+    public bool HasAccuracyBar4 => AccuracyLevel >= 4;
+
+    private static int BarLevel(int score) => score switch
+    {
+        <= 0 => 0,
+        >= 75 => 4,
+        >= 50 => 3,
+        >= 25 => 2,
+        _ => 1,
+    };
 
     public bool IsMultilingual => LanguageCodes.Count > 1;
 
@@ -150,6 +185,9 @@ public sealed partial class ModelRowViewModel : ObservableObject
 
     public bool CanSetActive => Status == ModelStatus.Downloaded;
 
+    /// <summary>True when clicking the row does something: download the model, or make it the active one.</summary>
+    public bool IsClickable => CanDownload || CanSetActive;
+
     public bool IsActive => Status == ModelStatus.Active;
 
     /// <summary>The filled check, which a spinner replaces while the model loads.</summary>
@@ -172,8 +210,8 @@ public sealed partial class ModelRowViewModel : ObservableObject
         var matchesLanguage = language is null || LanguageCodes.Contains(language);
         var matchesHardware = hardware switch
         {
-            HardwareFilter.Gpu => RanOnGpu,
-            HardwareFilter.CpuOnly => !RanOnGpu,
+            HardwareFilter.Gpu => RunsOnGpu || RanOnGpu,
+            HardwareFilter.CpuOnly => !RunsOnGpu && !RanOnGpu,
             _ => true,
         };
 
@@ -203,6 +241,7 @@ public sealed partial class ModelRowViewModel : ObservableObject
             LanguageCodes = codes;
         }
         RanOnGpu = state.RanOnGpu;
+        RunsOnGpu = state.RunsOnGpu;
         IsFavorite = state.IsFavorite;
         DownloadedBytes = state.DownloadedBytes;
         Status = state.Status;

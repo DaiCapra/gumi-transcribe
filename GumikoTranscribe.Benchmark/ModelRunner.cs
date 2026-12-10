@@ -35,6 +35,15 @@ public static class ModelRunner
         return await TimeAsync(clips, audio, samples => transcriber.TranscribeAsync(samples, "en", cancellationToken), onClip);
     }
 
+    /// <summary>Loads the model with the GPU allowed, and says whether it landed there.</summary>
+    public static async Task<bool> RunsOnGpuAsync(string modelPath, CancellationToken cancellationToken)
+    {
+        using var transcriber = new TranscribeCppTranscriber();
+        await transcriber.LoadAsync(modelPath, Accelerator.Gpu, cancellationToken);
+
+        return transcriber.UsesGpu;
+    }
+
     private static async Task<RunResult> TimeAsync(
         IReadOnlyList<FleursClip> clips,
         List<float[]> audio,

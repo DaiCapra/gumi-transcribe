@@ -32,6 +32,12 @@ public sealed record AppSettings
     public IReadOnlyList<string> FavoriteModelIds { get; init; } = [];
 
     /// <summary>
+    /// Ids of the models being downloaded. One ends up here only when the app closed mid-download, and that
+    /// download resumes on the next start.
+    /// </summary>
+    public IReadOnlyList<string> DownloadingModelIds { get; init; } = [];
+
+    /// <summary>
     /// Leave out the quiet before and after speech, found by the speech detector, and skip clips without any,
     /// so the model has less audio to work through. On by default.
     /// </summary>

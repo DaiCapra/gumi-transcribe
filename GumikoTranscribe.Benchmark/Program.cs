@@ -10,6 +10,7 @@ using GumikoTranscribe.Data;
 //     [--threads 8] [--output <path>] [--gpu]
 // The artifacts path builds into its own folder, so a running app, which locks its own bin folder, can't fail the build.
 // Scores are measured on the CPU so they mean the same on every machine; a --gpu run is only printed.
+// Each model is also loaded once on the GPU, to record whether it runs there, which needs a machine with one.
 
 var options = Options.Parse(args);
 
@@ -19,6 +20,14 @@ Console.CancelKeyPress += (_, e) =>
     e.Cancel = true;
     cancellation.Cancel();
 };
+
+// Before any model loads: the library starts once, and a CPU-only start could not try the GPU later.
+var gpuAvailable = TranscribeCppTranscriber.GpuAvailable();
+
+if (!gpuAvailable && !options.Gpu)
+{
+    Console.WriteLine("No GPU found, so whether each model runs on one is not recorded");
+}
 
 var paths = AppPaths.Default;
 using var http = new HttpClient();
@@ -76,15 +85,20 @@ try
         Console.WriteLine();
 
         var wordErrorRate = WordErrorRate.Percent(clips.Zip(run.Transcripts, (clip, text) => (clip.Transcript, text)));
+        bool? runsOnGpu = gpuAvailable && !options.Gpu
+            ? await ModelRunner.RunsOnGpuAsync(store.GetPath(model), cancellation.Token)
+            : null;
         var result = new ModelBenchmark(
             model.Sha256,
             Math.Round(wordErrorRate, 2),
             Math.Round(run.RealTimeFactor, 2),
-            DateOnly.FromDateTime(DateTime.Now));
+            DateOnly.FromDateTime(DateTime.Now),
+            runsOnGpu);
 
         Console.WriteLine(
             $"  {result.WordErrorRate:0.00}% word errors (accuracy {ModelScores.Accuracy(result.WordErrorRate)}), " +
-            $"{result.RealTimeFactor:0.00}x real time (speed {ModelScores.Speed(result.RealTimeFactor)})");
+            $"{result.RealTimeFactor:0.00}x real time (speed {ModelScores.Speed(result.RealTimeFactor)})" +
+            (runsOnGpu is null ? "" : runsOnGpu.Value ? ", runs on the GPU" : ", CPU only"));
 
         if (options.Gpu)
         {

@@ -489,3 +489,6 @@ $RECYCLE.BIN/
 
 # Instructions for Claude Code
 /CLAUDE.md
+
+# Local helper scripts
+/scripts/

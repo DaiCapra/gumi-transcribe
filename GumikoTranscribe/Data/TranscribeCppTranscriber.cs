@@ -142,6 +142,17 @@ public sealed class TranscribeCppTranscriber(IAppLog? log = null, int threads = 
         }
     }
 
+    /// <summary>
+    /// True when transcribe.cpp finds a GPU it can use. Starts the library with the GPU allowed, so call it before
+    /// loading a model; only the benchmark tool does, the app keeps the user's choice.
+    /// </summary>
+    public static bool GpuAvailable()
+    {
+        Initialize(allowGpu: true);
+
+        return BackendAvailable(BackendRequest.Vulkan);
+    }
+
     /// <summary>Opens the model on the GPU when asked and able, otherwise on the CPU.</summary>
     private void Load(string modelPath, Accelerator accelerator)
     {

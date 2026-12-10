@@ -37,6 +37,53 @@ public class ActiveModelViewModelTests
         Assert.True(viewModel.IsSwitching);
     }
 
+    [Fact]
+    public async Task Shows_Download_Progress()
+    {
+        var viewModel = await LoadAsync(Partial("base", ModelStatus.Downloading));
+
+        var download = Assert.Single(viewModel.Downloads);
+        Assert.Equal(25, download.Percent);
+        Assert.True(download.IsRunning);
+    }
+
+    [Fact]
+    public async Task Shows_Stopped_Download()
+    {
+        var viewModel = await LoadAsync(Partial("base", ModelStatus.NotDownloaded));
+
+        Assert.True(Assert.Single(viewModel.Downloads).IsStopped);
+    }
+
+    [Fact]
+    public async Task Hides_Idle_Download()
+    {
+        var viewModel = await LoadAsync(State("base", ModelStatus.Active));
+
+        Assert.Empty(viewModel.Downloads);
+        Assert.False(viewModel.HasDownloads);
+    }
+
+    [Fact]
+    public async Task Stops_Download()
+    {
+        var viewModel = await LoadAsync(Partial("base", ModelStatus.Downloading));
+
+        viewModel.StopCommand.Execute(viewModel.Downloads[0]);
+
+        _models.Received(1).CancelDownload("base");
+    }
+
+    [Fact]
+    public async Task Resumes_Download()
+    {
+        var viewModel = await LoadAsync(Partial("base", ModelStatus.NotDownloaded));
+
+        await viewModel.ResumeCommand.ExecuteAsync(viewModel.Downloads[0]);
+
+        await _models.Received(1).DownloadAsync("base");
+    }
+
     private async Task<ActiveModelViewModel> LoadAsync(params ModelState[] states)
     {
         _models.GetModelsAsync().Returns(states);
@@ -47,4 +94,6 @@ public class ActiveModelViewModelTests
     }
 
     private static ModelState State(string id, ModelStatus status) => new(id, id, "", 1, status, 0, null);
+
+    private static ModelState Partial(string id, ModelStatus status) => new(id, id, "", 200, status, 50, null);
 }

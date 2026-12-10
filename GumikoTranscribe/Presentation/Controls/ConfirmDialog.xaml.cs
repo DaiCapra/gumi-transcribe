@@ -7,12 +7,18 @@ namespace GumikoTranscribe.Presentation.Controls;
 /// <summary>A small themed window that asks a yes or no question over the main window.</summary>
 public partial class ConfirmDialog : Window
 {
-    public ConfirmDialog(string message, string confirm)
+    public ConfirmDialog(string message, string confirm, string? cancel = null)
     {
         InitializeComponent();
 
         MessageText.Text = message;
         ConfirmButton.Content = confirm;
+
+        if (cancel is not null)
+        {
+            CancelButton.Content = cancel;
+        }
+
         AutomationProperties.SetHelpText(this, message);
         Loaded += (_, _) => CancelButton.Focus();
     }

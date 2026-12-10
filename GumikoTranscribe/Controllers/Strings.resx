@@ -203,7 +203,7 @@
     <comment>Column header.</comment>
   </data>
   <data name="Models_Header_Accuracy" xml:space="preserve">
-    <value>EN</value>
+    <value>ACCURACY</value>
     <comment>Column header: accuracy on English.</comment>
   </data>
   <data name="Models_Accuracy_ToolTip" xml:space="preserve">
@@ -477,5 +477,17 @@ Details: {1}</value>
   </data>
   <data name="Settings_Section_Sounds" xml:space="preserve">
     <value>Sounds</value>
+  </data>
+  <data name="StartupPrompt_Message" xml:space="preserve">
+    <value>Start Gumiko Transcribe when you sign in to Windows? You can change this later in Settings.</value>
+  </data>
+  <data name="StartupPrompt_Decline" xml:space="preserve">
+    <value>No thanks</value>
+  </data>
+  <data name="Uninstall_DeleteData" xml:space="preserve">
+    <value>Also delete your settings, transcription history and downloaded models?
+
+Choose No to keep them for a later install.</value>
+    <comment>Asked while uninstalling, with Yes and No buttons.</comment>
   </data>
 </root>

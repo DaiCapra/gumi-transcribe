@@ -286,7 +286,7 @@ public class SettingsControllerTests
 
         Assert.True(_settings.Saved.UseGpu);
         Assert.Equal(HotKey.Default, _settings.Saved.HotKey);
-        _startup.Received(1).SetEnabled(false);
+        _startup.Received(1).SetEnabled(true);
     }
 
     [Fact]

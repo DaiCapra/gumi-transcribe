@@ -188,7 +188,7 @@
     <value>속도</value>
   </data>
   <data name="Models_Header_Accuracy" xml:space="preserve">
-    <value>EN</value>
+    <value>정확도</value>
   </data>
   <data name="Models_Accuracy_ToolTip" xml:space="preserve">
     <value>영어 정확도</value>
@@ -449,5 +449,16 @@
   </data>
   <data name="Settings_Section_Sounds" xml:space="preserve">
     <value>소리</value>
+  </data>
+  <data name="StartupPrompt_Message" xml:space="preserve">
+    <value>Windows에 로그인할 때 Gumiko Transcribe를 시작할까요? 나중에 설정에서 바꿀 수 있습니다.</value>
+  </data>
+  <data name="StartupPrompt_Decline" xml:space="preserve">
+    <value>괜찮습니다</value>
+  </data>
+  <data name="Uninstall_DeleteData" xml:space="preserve">
+    <value>설정, 받아쓰기 기록, 다운로드한 모델도 삭제할까요?
+
+나중에 다시 설치할 때 쓰려면 아니요를 선택하세요.</value>
   </data>
 </root>

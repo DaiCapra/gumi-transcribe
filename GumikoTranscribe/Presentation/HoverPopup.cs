@@ -8,7 +8,8 @@ namespace GumikoTranscribe.Presentation;
 
 /// <summary>
 /// Shows <see cref="PopupContent"/> below its content while the mouse is over it. Unlike a tooltip,
-/// the popup stays open while the mouse is over the popup too, so it can hold a list to scroll.
+/// the popup stays open while the mouse is over the popup too, so it can hold a list to scroll, and while
+/// something in it has the keyboard, so it can hold a box to type in.
 /// </summary>
 [TemplatePart(Name = PopupPart, Type = typeof(Popup))]
 public sealed class HoverPopup : ContentControl
@@ -27,10 +28,16 @@ public sealed class HoverPopup : ContentControl
     private readonly DispatcherTimer _closeTimer;
     private Popup? _popup;
 
+    // The window whose clicks close the popup while it is open.
+    private Window? _window;
+
     static HoverPopup()
     {
         DefaultStyleKeyProperty.OverrideMetadata(typeof(HoverPopup), new FrameworkPropertyMetadata(typeof(HoverPopup)));
     }
+
+    /// <summary>Raised when the popup closes, so what was typed in it can be cleared.</summary>
+    public event EventHandler? PopupClosed;
 
     public HoverPopup()
     {
@@ -58,6 +65,10 @@ public sealed class HoverPopup : ContentControl
         if (_popup is not null)
         {
             _popup.MouseLeave -= OnPopupMouseLeave;
+            _popup.LostKeyboardFocus -= OnPopupLostKeyboardFocus;
+            _popup.MouseDown -= OnPopupMouseDown;
+            _popup.Opened -= OnPopupOpened;
+            _popup.Closed -= OnPopupClosed;
         }
 
         _popup = GetTemplateChild(PopupPart) as Popup;
@@ -65,6 +76,10 @@ public sealed class HoverPopup : ContentControl
         if (_popup is not null)
         {
             _popup.MouseLeave += OnPopupMouseLeave;
+            _popup.LostKeyboardFocus += OnPopupLostKeyboardFocus;
+            _popup.MouseDown += OnPopupMouseDown;
+            _popup.Opened += OnPopupOpened;
+            _popup.Closed += OnPopupClosed;
         }
     }
 
@@ -88,13 +103,66 @@ public sealed class HoverPopup : ContentControl
 
     private void OnPopupMouseLeave(object sender, MouseEventArgs e) => _closeTimer.Start();
 
+    private void OnPopupLostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e) => _closeTimer.Start();
+
+    // Clicks in the popup bubble up to the elements around this one; stop them so they don't click those too.
+    private static void OnPopupMouseDown(object sender, MouseButtonEventArgs e) => e.Handled = true;
+
+    // While open, a click elsewhere in the window or switching away closes it, even when it has the keyboard.
+    private void OnPopupOpened(object? sender, EventArgs e)
+    {
+        _window = Window.GetWindow(this);
+        if (_window is not null)
+        {
+            _window.PreviewMouseDown += OnWindowPreviewMouseDown;
+            _window.Deactivated += OnWindowDeactivated;
+        }
+    }
+
+    private void OnPopupClosed(object? sender, EventArgs e)
+    {
+        if (_window is not null)
+        {
+            _window.PreviewMouseDown -= OnWindowPreviewMouseDown;
+            _window.Deactivated -= OnWindowDeactivated;
+            _window = null;
+        }
+
+        // Don't leave the keyboard in a box nobody can see.
+        if (_popup?.Child?.IsKeyboardFocusWithin == true)
+        {
+            Keyboard.ClearFocus();
+        }
+
+        PopupClosed?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void OnWindowPreviewMouseDown(object sender, MouseButtonEventArgs e)
+    {
+        if (!IsMouseOver && _popup?.Child?.IsMouseOver != true)
+        {
+            Close();
+        }
+    }
+
+    private void OnWindowDeactivated(object? sender, EventArgs e) => Close();
+
+    private void Close()
+    {
+        _closeTimer.Stop();
+        if (_popup is not null)
+        {
+            _popup.IsOpen = false;
+        }
+    }
+
     private void CloseUnlessHovered()
     {
         _closeTimer.Stop();
 
-        if (_popup is not null && !IsMouseOver && _popup.Child?.IsMouseOver != true)
+        if (!IsMouseOver && _popup?.Child?.IsMouseOver != true && _popup?.Child?.IsKeyboardFocusWithin != true)
         {
-            _popup.IsOpen = false;
+            Close();
         }
     }
 

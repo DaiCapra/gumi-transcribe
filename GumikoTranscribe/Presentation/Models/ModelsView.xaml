@@ -12,13 +12,13 @@
              d:DataContext="{d:DesignInstance Type=local:ModelsViewModel}">
     <presentation:LoadingView.Resources>
         <GridLength x:Key="CheckColumnWidth">40</GridLength>
-        <GridLength x:Key="FavoriteColumnWidth">36</GridLength>
-        <GridLength x:Key="GradeColumnWidth">64</GridLength>
+        <GridLength x:Key="FavoriteColumnWidth">44</GridLength>
+        <GridLength x:Key="AccuracyColumnWidth">72</GridLength>
         <GridLength x:Key="SpeedColumnWidth">72</GridLength>
         <GridLength x:Key="SizeColumnWidth">72</GridLength>
 
-        <!-- Speed bar: dim, or lit when its row's speed level reaches it. Tag is bound to whether it is lit. -->
-        <Style x:Key="SpeedBar" TargetType="Rectangle">
+        <!-- Speed or accuracy bar: dim, or lit when its row's level reaches it. Tag is bound to whether it is lit. -->
+        <Style x:Key="ScoreBar" TargetType="Rectangle">
             <Setter Property="Width" Value="4" />
             <Setter Property="Margin" Value="0,0,2,0" />
             <Setter Property="RadiusX" Value="1" />
@@ -54,8 +54,8 @@
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
         <!--
-            A model's row. Clicking a downloaded model's row makes it the active model, so those rows show a hand
-            and a hover. The active row is outlined in the accent.
+            A model's row. Clicking a row downloads the model, or makes a downloaded one active, so those rows show
+            a hand and a hover. The active row is outlined in the accent.
         -->
         <Style x:Key="ModelRow" TargetType="Border">
             <Setter Property="BorderThickness" Value="1" />
@@ -65,12 +65,12 @@
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderBrush" Value="Transparent" />
             <Style.Triggers>
-                <DataTrigger Binding="{Binding CanSetActive}" Value="True">
+                <DataTrigger Binding="{Binding IsClickable}" Value="True">
                     <Setter Property="Cursor" Value="Hand" />
                 </DataTrigger>
                 <MultiDataTrigger>
                     <MultiDataTrigger.Conditions>
-                        <Condition Binding="{Binding CanSetActive}" Value="True" />
+                        <Condition Binding="{Binding IsClickable}" Value="True" />
                         <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True" />
                     </MultiDataTrigger.Conditions>
                     <Setter Property="Background" Value="{DynamicResource RowHoverBrush}" />
@@ -82,26 +82,6 @@
             </Style.Triggers>
         </Style>
 
-        <!-- English accuracy grade; A grades get a light badge, and unknown ones none. -->
-        <Style x:Key="GradeBadge" TargetType="Border">
-            <Setter Property="MinWidth" Value="40" />
-            <Setter Property="CornerRadius" Value="5" />
-            <Setter Property="Padding" Value="8,3" />
-            <Setter Property="HorizontalAlignment" Value="Center" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="Background" Value="{DynamicResource ControlHoverBrush}" />
-            <Setter Property="TextElement.Foreground" Value="{DynamicResource TextBrush}" />
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding IsTopGrade}" Value="True">
-                    <Setter Property="Background" Value="{DynamicResource TextBrush}" />
-                    <Setter Property="TextElement.Foreground" Value="{DynamicResource WindowBrush}" />
-                </DataTrigger>
-                <DataTrigger Binding="{Binding AccuracyScore}" Value="0">
-                    <Setter Property="Background" Value="Transparent" />
-                    <Setter Property="TextElement.Foreground" Value="{DynamicResource MutedTextBrush}" />
-                </DataTrigger>
-            </Style.Triggers>
-        </Style>
 
         <!-- Star: an outline to make the model a favorite, filled in the accent once it is one. -->
         <Style x:Key="FavoriteButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
@@ -187,7 +167,7 @@
                         <ColumnDefinition Width="{StaticResource CheckColumnWidth}" />
                         <ColumnDefinition Width="{StaticResource FavoriteColumnWidth}" />
                         <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="{StaticResource GradeColumnWidth}" />
+                        <ColumnDefinition Width="{StaticResource AccuracyColumnWidth}" />
                         <ColumnDefinition Width="{StaticResource SpeedColumnWidth}" />
                         <ColumnDefinition Width="{StaticResource SizeColumnWidth}" />
                         <ColumnDefinition Width="Auto" SharedSizeGroup="Actions" />
@@ -294,13 +274,13 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="{x:Type local:ModelRowViewModel}">
-                                <!-- Clicking a downloaded model's row makes it the active model. Buttons on the row
-                                     handle their own clicks, and other rows let the click through to window drag. -->
+                                <!-- Clicking a row downloads the model, or makes a downloaded one active. Buttons on the
+                                     row handle their own clicks, and other rows let the click through to window drag. -->
                                 <Border Style="{StaticResource ModelRow}"
                                         Visibility="{Binding IsVisible, Converter={StaticResource BoolToVisibility}}">
                                     <Border.InputBindings>
                                         <MouseBinding Gesture="LeftClick"
-                                                      Command="{Binding DataContext.SetActiveCommand, RelativeSource={RelativeSource AncestorType={x:Type local:ModelsView}}}"
+                                                      Command="{Binding DataContext.ClickRowCommand, RelativeSource={RelativeSource AncestorType={x:Type local:ModelsView}}}"
                                                       CommandParameter="{Binding}" />
                                     </Border.InputBindings>
                                     <Grid>
@@ -308,7 +288,7 @@
                                             <ColumnDefinition Width="{StaticResource CheckColumnWidth}" />
                                             <ColumnDefinition Width="{StaticResource FavoriteColumnWidth}" />
                                             <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="{StaticResource GradeColumnWidth}" />
+                                            <ColumnDefinition Width="{StaticResource AccuracyColumnWidth}" />
                                             <ColumnDefinition Width="{StaticResource SpeedColumnWidth}" />
                                             <ColumnDefinition Width="{StaticResource SizeColumnWidth}" />
                                             <ColumnDefinition Width="Auto" SharedSizeGroup="Actions" />
@@ -341,9 +321,12 @@
                                         <StackPanel Grid.Column="2" Margin="0,0,12,0" VerticalAlignment="Center">
                                             <WrapPanel>
                                                 <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Margin="0,0,8,0" />
-                                                <!-- Hovering "Multilingual" opens a scrollable list of the languages.
+                                                <!-- Hovering "Multilingual" would open a scrollable list of the languages, with a box to search it;
+                                                     turned off for now. To bring it back, bind IsPopupEnabled to IsMultilingual and restore
+                                                     the badge's hover trigger below.
                                                      The badges sit at the bottom of the row so their text shares the name's baseline. -->
-                                                <presentation:HoverPopup IsPopupEnabled="{Binding IsMultilingual}"
+                                                <presentation:HoverPopup IsPopupEnabled="False"
+                                                                         PopupClosed="OnLanguagePopupClosed"
                                                                          Margin="-4,0,0,0"
                                                                          VerticalAlignment="Bottom">
                                                     <Border>
@@ -352,37 +335,37 @@
                                                             <TextBlock Text="{Binding LanguagesText}" Style="{StaticResource BadgeText}" />
                                                         </StackPanel>
                                                         <Border.Style>
-                                                            <Style TargetType="Border" BasedOn="{StaticResource Badge}">
-                                                                <Style.Triggers>
-                                                                    <MultiDataTrigger>
-                                                                        <MultiDataTrigger.Conditions>
-                                                                            <Condition Binding="{Binding IsMultilingual}" Value="True" />
-                                                                            <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True" />
-                                                                        </MultiDataTrigger.Conditions>
-                                                                        <Setter Property="Background" Value="{DynamicResource ControlHoverBrush}" />
-                                                                    </MultiDataTrigger>
-                                                                </Style.Triggers>
-                                                            </Style>
+                                                            <Style TargetType="Border" BasedOn="{StaticResource Badge}" />
                                                         </Border.Style>
                                                     </Border>
                                                     <presentation:HoverPopup.PopupContent>
-                                                        <ScrollViewer MaxHeight="240" Width="180" VerticalScrollBarVisibility="Auto">
-                                                            <ItemsControl ItemsSource="{Binding LanguageNames}" Margin="6,2,8,2">
-                                                                <ItemsControl.ItemTemplate>
-                                                                    <DataTemplate>
-                                                                        <TextBlock Text="{Binding}" FontSize="12" Margin="0,2" />
-                                                                    </DataTemplate>
-                                                                </ItemsControl.ItemTemplate>
-                                                            </ItemsControl>
-                                                        </ScrollViewer>
+                                                        <StackPanel Width="200">
+                                                            <TextBox Style="{StaticResource SearchBox}"
+                                                                     Text="{Binding LanguageSearch, UpdateSourceTrigger=PropertyChanged}"
+                                                                     controls:Placeholder.Text="{loc:Text Languages_Search}"
+                                                                     Margin="2,2,2,4">
+                                                                <TextBox.InputBindings>
+                                                                    <KeyBinding Key="Escape" Command="{Binding ClearLanguageSearchCommand}" />
+                                                                </TextBox.InputBindings>
+                                                            </TextBox>
+                                                            <ScrollViewer MaxHeight="240" VerticalScrollBarVisibility="Auto">
+                                                                <ItemsControl ItemsSource="{Binding ShownLanguageNames}" Margin="6,2,8,2">
+                                                                    <ItemsControl.ItemTemplate>
+                                                                        <DataTemplate>
+                                                                            <TextBlock Text="{Binding}" FontSize="12" Margin="0,2" />
+                                                                        </DataTemplate>
+                                                                    </ItemsControl.ItemTemplate>
+                                                                </ItemsControl>
+                                                            </ScrollViewer>
+                                                        </StackPanel>
                                                     </presentation:HoverPopup.PopupContent>
                                                 </presentation:HoverPopup>
-                                                <!-- Shown once the model has loaded on the GPU here. -->
+                                                <!-- Shown when the model can run on a GPU, downloaded or not. -->
                                                 <Border Style="{StaticResource Badge}"
                                                         Margin="4,0,0,0"
                                                         VerticalAlignment="Bottom"
                                                         ToolTip="{loc:Text Models_RunsOnGpu}"
-                                                        Visibility="{Binding RanOnGpu, Converter={StaticResource BoolToVisibility}}">
+                                                        Visibility="{Binding ShowGpuBadge, Converter={StaticResource BoolToVisibility}}">
                                                     <StackPanel Orientation="Horizontal">
                                                         <controls:Icon Style="{StaticResource BadgeIcon}" Glyph="{StaticResource ChipIcon}" />
                                                         <TextBlock Text="GPU" Style="{StaticResource BadgeText}" />
@@ -421,12 +404,18 @@
                                                        Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}" />
                                         </StackPanel>
 
-                                        <!-- English accuracy grade. -->
-                                        <Border Grid.Column="3"
-                                                Style="{StaticResource GradeBadge}"
-                                                ToolTip="{Binding AccuracyText}">
-                                            <TextBlock Text="{Binding AccuracyGrade}" FontWeight="Bold" TextAlignment="Center" />
-                                        </Border>
+                                        <!-- Four signal bars for English accuracy. -->
+                                        <StackPanel Grid.Column="3"
+                                                    Orientation="Horizontal"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center"
+                                                    Background="Transparent"
+                                                    ToolTip="{Binding AccuracyText}">
+                                            <Rectangle Height="7" Style="{StaticResource ScoreBar}" Tag="{Binding HasAccuracyBar1}" />
+                                            <Rectangle Height="11" Style="{StaticResource ScoreBar}" Tag="{Binding HasAccuracyBar2}" />
+                                            <Rectangle Height="15" Style="{StaticResource ScoreBar}" Tag="{Binding HasAccuracyBar3}" />
+                                            <Rectangle Height="19" Margin="0" Style="{StaticResource ScoreBar}" Tag="{Binding HasAccuracyBar4}" />
+                                        </StackPanel>
 
                                         <!-- Four signal bars for speed. -->
                                         <StackPanel Grid.Column="4"
@@ -435,10 +424,10 @@
                                                     VerticalAlignment="Center"
                                                     Background="Transparent"
                                                     ToolTip="{Binding SpeedText}">
-                                            <Rectangle Height="7" Style="{StaticResource SpeedBar}" Tag="{Binding HasSpeedBar1}" />
-                                            <Rectangle Height="11" Style="{StaticResource SpeedBar}" Tag="{Binding HasSpeedBar2}" />
-                                            <Rectangle Height="15" Style="{StaticResource SpeedBar}" Tag="{Binding HasSpeedBar3}" />
-                                            <Rectangle Height="19" Margin="0" Style="{StaticResource SpeedBar}" Tag="{Binding HasSpeedBar4}" />
+                                            <Rectangle Height="7" Style="{StaticResource ScoreBar}" Tag="{Binding HasSpeedBar1}" />
+                                            <Rectangle Height="11" Style="{StaticResource ScoreBar}" Tag="{Binding HasSpeedBar2}" />
+                                            <Rectangle Height="15" Style="{StaticResource ScoreBar}" Tag="{Binding HasSpeedBar3}" />
+                                            <Rectangle Height="19" Margin="0" Style="{StaticResource ScoreBar}" Tag="{Binding HasSpeedBar4}" />
                                         </StackPanel>
 
                                         <TextBlock Grid.Column="5"

@@ -26,4 +26,12 @@ public sealed record BenchmarkMachine(string Cpu, int Threads, string Os);
 /// <param name="Sha256">The model file that was measured.</param>
 /// <param name="WordErrorRate">Percent of reference words wrong, missing or added. Lower is better.</param>
 /// <param name="RealTimeFactor">Seconds of audio transcribed per second of processing. Higher is faster.</param>
-public sealed record ModelBenchmark(string Sha256, double WordErrorRate, double RealTimeFactor, DateOnly Measured);
+/// <param name="RunsOnGpu">
+/// True when it loaded on the GPU, false when it fell back to the CPU, null when the benchmark machine had no GPU.
+/// </param>
+public sealed record ModelBenchmark(
+    string Sha256,
+    double WordErrorRate,
+    double RealTimeFactor,
+    DateOnly Measured,
+    bool? RunsOnGpu = null);

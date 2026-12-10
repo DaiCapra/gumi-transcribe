@@ -98,7 +98,7 @@
                         Grid.Row="1"
                         Style="{StaticResource SideTabControl}"
                         ItemContainerStyle="{StaticResource SideTabItem}">
-                <!-- The model in use, with a spinner while it loads; clicking it opens the Models tab. -->
+                <!-- The model in use, with a spinner while it loads, and downloads with their controls below it; clicking it opens the Models tab. -->
                 <presentation:SideTabs.Footer>
                     <Button x:Name="ActiveModelFooter"
                             Click="OnActiveModelClick"
@@ -123,6 +123,10 @@
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
                             <Grid Width="14" Height="14" Margin="0,0,8,0" VerticalAlignment="Center">
                                 <Control Style="{StaticResource Spinner}"
                                          Width="14"
@@ -149,6 +153,78 @@
                                        FontSize="12"
                                        TextTrimming="CharacterEllipsis"
                                        VerticalAlignment="Center" />
+                            <!-- Each running download, and each stopped part-way, with a button to stop or resume it. -->
+                            <ItemsControl Grid.Row="1"
+                                          Grid.ColumnSpan="2"
+                                          Margin="0,6,0,0"
+                                          ItemsSource="{Binding Downloads}"
+                                          Visibility="{Binding HasDownloads, Converter={StaticResource BoolToVisibility}}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,2,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
+                                            <TextBlock Text="{Binding Name}"
+                                                       ToolTip="{Binding Name}"
+                                                       Style="{StaticResource SecondaryText}"
+                                                       FontSize="11"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1"
+                                                       Text="{Binding PercentText}"
+                                                       Style="{StaticResource SecondaryText}"
+                                                       FontSize="11"
+                                                       Margin="6,0,0,0"
+                                                       VerticalAlignment="Center" />
+                                            <Grid Grid.Row="1" Grid.ColumnSpan="2">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <ProgressBar Minimum="0"
+                                                             Maximum="100"
+                                                             VerticalAlignment="Center"
+                                                             presentation:Motion.SmoothValue="{Binding Percent, Mode=OneWay}" />
+                                                <!-- Running: a cross stops it and keeps what is downloaded. -->
+                                                <Button Grid.Column="1"
+                                                        Style="{StaticResource IconButton}"
+                                                        Padding="4"
+                                                        Margin="4,0,-4,0"
+                                                        Content="{StaticResource CrossIcon}"
+                                                        ToolTip="{loc:Text Models_CancelDownload}"
+                                                        Command="{Binding DataContext.StopCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                        CommandParameter="{Binding}"
+                                                        Visibility="{Binding IsRunning, Converter={StaticResource BoolToVisibility}}" />
+                                                <!-- Stopped: a play triangle resumes it, a circular arrow retries after an error. -->
+                                                <Button Grid.Column="1"
+                                                        Padding="4"
+                                                        Margin="4,0,-4,0"
+                                                        ToolTip="{Binding ResumeText}"
+                                                        Command="{Binding DataContext.ResumeCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                        CommandParameter="{Binding}"
+                                                        Visibility="{Binding IsStopped, Converter={StaticResource BoolToVisibility}}">
+                                                    <Button.Style>
+                                                        <Style TargetType="Button" BasedOn="{StaticResource IconButton}">
+                                                            <Setter Property="Content" Value="{StaticResource PlayIcon}" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding HasError}" Value="True">
+                                                                    <Setter Property="Content" Value="{StaticResource RetryIcon}" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Button.Style>
+                                                </Button>
+                                            </Grid>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                         </Grid>
                     </Button>
                 </presentation:SideTabs.Footer>

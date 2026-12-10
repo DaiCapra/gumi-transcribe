@@ -188,7 +188,7 @@
     <value>速度</value>
   </data>
   <data name="Models_Header_Accuracy" xml:space="preserve">
-    <value>EN</value>
+    <value>准确率</value>
   </data>
   <data name="Models_Accuracy_ToolTip" xml:space="preserve">
     <value>英语准确率</value>
@@ -449,5 +449,16 @@
   </data>
   <data name="Settings_Section_Sounds" xml:space="preserve">
     <value>声音</value>
+  </data>
+  <data name="StartupPrompt_Message" xml:space="preserve">
+    <value>登录 Windows 时启动 Gumiko Transcribe？之后可以在设置中更改。</value>
+  </data>
+  <data name="StartupPrompt_Decline" xml:space="preserve">
+    <value>不用了</value>
+  </data>
+  <data name="Uninstall_DeleteData" xml:space="preserve">
+    <value>同时删除你的设置、转录历史和已下载的模型吗？
+
+选择“否”可保留它们，供以后安装时使用。</value>
   </data>
 </root>

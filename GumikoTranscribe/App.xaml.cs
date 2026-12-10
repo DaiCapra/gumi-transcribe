@@ -21,6 +21,9 @@ public partial class App : Application
     /// <summary>The main window closed and the app is shutting down.</summary>
     public event Action? MainWindowClosed;
 
+    /// <summary>True on the first run after installing, to ask whether to start with Windows.</summary>
+    public bool AskStartWithWindows { get; init; }
+
     public App()
     {
         DispatcherUnhandledException += OnDispatcherUnhandledException;
@@ -57,6 +60,13 @@ public partial class App : Application
             mainWindow.Closed += (_, _) => MainWindowClosed?.Invoke();
             mainWindow.ShowOnStartup();
 
+            // Once the window is up, so the question sits over it rather than appearing on its own.
+            if (AskStartWithWindows)
+            {
+                var prompt = _services.GetRequiredService<StartupPrompt>();
+                Dispatcher.BeginInvoke(() => prompt.AskAsync());
+            }
+
             // Hidden until the hotkey is held; it shows and hides itself.
             _services.GetRequiredService<RecordingOverlay>();
 
@@ -68,6 +78,9 @@ public partial class App : Application
             // update button if a new version is found.
             var updates = _services.GetRequiredService<IUpdateController>();
             _ = Task.Run(updates.StartChecking);
+
+            // Downloads the app closed during carry on where they stopped.
+            _services.GetRequiredService<IModelsController>().ResumeDownloads();
         }
         catch (Exception ex)
         {

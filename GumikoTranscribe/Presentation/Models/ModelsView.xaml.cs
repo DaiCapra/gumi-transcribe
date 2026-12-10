@@ -12,6 +12,15 @@ public partial class ModelsView : LoadingView
         ModelList.Loaded += (_, _) => ShowScrollBarGap();
     }
 
+    // A closed language popup opens next time with the whole list.
+    private void OnLanguagePopupClosed(object? sender, EventArgs e)
+    {
+        if (sender is FrameworkElement { DataContext: ModelRowViewModel row })
+        {
+            row.LanguageSearch = "";
+        }
+    }
+
     // The scroll viewer lives in the list's template, out of reach of an ElementName binding, so the header's gap
     // for the scroll bar is bound to it here.
     private void ShowScrollBarGap()

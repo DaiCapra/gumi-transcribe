@@ -188,7 +188,7 @@
     <value>SNELHEID</value>
   </data>
   <data name="Models_Header_Accuracy" xml:space="preserve">
-    <value>EN</value>
+    <value>NAUWKEURIGHEID</value>
   </data>
   <data name="Models_Accuracy_ToolTip" xml:space="preserve">
     <value>Nauwkeurigheid in het Engels</value>
@@ -449,5 +449,16 @@ Details: {1}</value>
   </data>
   <data name="Settings_Section_Sounds" xml:space="preserve">
     <value>Geluiden</value>
+  </data>
+  <data name="StartupPrompt_Message" xml:space="preserve">
+    <value>Gumiko Transcribe starten wanneer je je aanmeldt bij Windows? Je kunt dit later wijzigen in Instellingen.</value>
+  </data>
+  <data name="StartupPrompt_Decline" xml:space="preserve">
+    <value>Nee, bedankt</value>
+  </data>
+  <data name="Uninstall_DeleteData" xml:space="preserve">
+    <value>Ook je instellingen, transcriptiegeschiedenis en gedownloade modellen verwijderen?
+
+Kies Nee om ze te bewaren voor een latere installatie.</value>
   </data>
 </root>

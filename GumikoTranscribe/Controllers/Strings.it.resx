@@ -188,7 +188,7 @@
     <value>VELOCITÀ</value>
   </data>
   <data name="Models_Header_Accuracy" xml:space="preserve">
-    <value>EN</value>
+    <value>ACCURATEZZA</value>
   </data>
   <data name="Models_Accuracy_ToolTip" xml:space="preserve">
     <value>Accuratezza in inglese</value>
@@ -449,5 +449,16 @@ Dettagli: {1}</value>
   </data>
   <data name="Settings_Section_Sounds" xml:space="preserve">
     <value>Suoni</value>
+  </data>
+  <data name="StartupPrompt_Message" xml:space="preserve">
+    <value>Avviare Gumiko Transcribe all’accesso a Windows? Puoi cambiarlo più tardi nelle impostazioni.</value>
+  </data>
+  <data name="StartupPrompt_Decline" xml:space="preserve">
+    <value>No, grazie</value>
+  </data>
+  <data name="Uninstall_DeleteData" xml:space="preserve">
+    <value>Eliminare anche le impostazioni, la cronologia delle trascrizioni e i modelli scaricati?
+
+Scegli No per conservarli per un’installazione futura.</value>
   </data>
 </root>
