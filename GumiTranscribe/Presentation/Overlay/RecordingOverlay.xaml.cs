@@ -91,7 +91,6 @@ public partial class RecordingOverlay : Window
             case nameof(RecordingOverlayViewModel.Partial):
                 ShowPartial();
                 break;
-
         }
     }
 

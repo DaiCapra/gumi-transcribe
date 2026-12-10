@@ -115,11 +115,11 @@ public sealed class ModelsController : IModelsController
 
         await _settings.SaveAsync(
             _log,
-            current => current with
+            current =>
             {
-                FavoriteModelIds = favorite
-                    ? [.. current.FavoriteModelIds.Where(other => other != id), id]
-                    : [.. current.FavoriteModelIds.Where(other => other != id)],
+                var others = current.FavoriteModelIds.Where(other => other != id);
+
+                return current with { FavoriteModelIds = favorite ? [.. others, id] : [.. others] };
             },
             favorite ? $"{model.Name} is a favorite" : $"{model.Name} is no longer a favorite");
         RaiseChanged();

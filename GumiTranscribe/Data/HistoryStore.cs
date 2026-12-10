@@ -5,6 +5,7 @@ namespace GumiTranscribe.Data;
 /// <summary>
 /// Keeps the history in memory and writes it out a short while after a change, so a burst of changes
 /// is one write. Disposing writes anything still pending, which the app does when it closes.
+/// The file is encrypted for the current Windows user, since transcripts can hold anything the user said.
 /// </summary>
 public sealed class HistoryStore : IHistoryStore, IDisposable
 {
@@ -97,7 +98,8 @@ public sealed class HistoryStore : IHistoryStore, IDisposable
 
             try
             {
-                JsonFile.Write(_paths.HistoryFile, _cached);
+                JsonFile.Write(_paths.HistoryFile, _cached, encrypted: true);
+                JsonFile.Retry(() => File.Delete(_paths.PlainHistoryFile));
                 _dirty = false;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -141,5 +143,17 @@ public sealed class HistoryStore : IHistoryStore, IDisposable
 
     // A file that stays locked throws and nothing is cached, so the next call tries again and no save can
     // replace the real history with an empty one.
-    private List<HistoryEntry> Read() => JsonFile.ReadOrSetAside<List<HistoryEntry>>(_paths.HistoryFile, () => []);
+    private List<HistoryEntry> Read()
+    {
+        if (File.Exists(_paths.HistoryFile) || !File.Exists(_paths.PlainHistoryFile))
+        {
+            return JsonFile.ReadOrSetAside<List<HistoryEntry>>(_paths.HistoryFile, () => [], encrypted: true);
+        }
+
+        // History from an older version, unencrypted. Saving it soon encrypts it and deletes the plain file.
+        var entries = JsonFile.ReadOrSetAside<List<HistoryEntry>>(_paths.PlainHistoryFile, () => []);
+        ScheduleSave();
+
+        return entries;
+    }
 }

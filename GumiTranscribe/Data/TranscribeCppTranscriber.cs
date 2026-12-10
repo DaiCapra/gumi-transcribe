@@ -1,28 +1,22 @@
 using System.IO;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using System.Text;
 using static GumiTranscribe.Data.TranscribeNative;
 
 namespace GumiTranscribe.Data;
 
 /// <summary>Runs speech models with transcribe.cpp. All interop stays in this class and <see cref="TranscribeNative"/>.</summary>
-public sealed class TranscribeCppTranscriber : ITranscriber, IDisposable
+/// <param name="threads">CPU threads to use, or 0 to let the library choose.</param>
+public sealed class TranscribeCppTranscriber(IAppLog? log = null, int threads = 0) : ITranscriber, IDisposable
 {
     private static readonly object _initLock = new();
     private static IAppLog? _nativeLog;
     private static bool _initialized;
 
-    private readonly IAppLog? _log;
-    private readonly int _threads;
     private readonly PriorityGate _gate = new();
     private nint _session;
     private Accelerator _accelerator;
-
-    /// <param name="threads">CPU threads to use, or 0 to let the library choose.</param>
-    public TranscribeCppTranscriber(IAppLog? log = null, int threads = 0)
-    {
-        _log = log;
-        _threads = threads;
-    }
 
     public string? LoadedModelPath { get; private set; }
 
@@ -95,7 +89,7 @@ public sealed class TranscribeCppTranscriber : ITranscriber, IDisposable
                 // The library says a backend error is recoverable in the same process: reload on the CPU and retry.
                 if (status == Status.Backend && UsesGpu)
                 {
-                    _log?.Write("The GPU failed while transcribing, reloading the model on the CPU");
+                    log?.Write("The GPU failed while transcribing, reloading the model on the CPU");
                     var path = LoadedModelPath!;
                     FreeSession();
                     OpenOrThrow(path, BackendRequest.Cpu);
@@ -151,11 +145,11 @@ public sealed class TranscribeCppTranscriber : ITranscriber, IDisposable
     /// <summary>Opens the model on the GPU when asked and able, otherwise on the CPU.</summary>
     private void Load(string modelPath, Accelerator accelerator)
     {
-        Initialize(allowGpu: accelerator == Accelerator.Gpu, _log);
+        Initialize(allowGpu: accelerator == Accelerator.Gpu, log);
 
         if (accelerator == Accelerator.Gpu && (AllowedBackends() & BackendMaskVulkan) == 0)
         {
-            _log?.Write("The app started with the GPU off, so it uses the CPU until it restarts");
+            log?.Write("The app started with the GPU off, so it uses the CPU until it restarts");
         }
         else if (accelerator == Accelerator.Gpu)
         {
@@ -166,7 +160,7 @@ public sealed class TranscribeCppTranscriber : ITranscriber, IDisposable
                 return;
             }
 
-            _log?.Write($"The GPU could not load the model, using the CPU instead: {StatusString(status)}");
+            log?.Write($"The GPU could not load the model, using the CPU instead: {StatusString(status)}");
         }
 
         OpenOrThrow(modelPath, BackendRequest.Cpu);
@@ -190,7 +184,7 @@ public sealed class TranscribeCppTranscriber : ITranscriber, IDisposable
 
         var sessionParams = new SessionParams();
         SessionParamsInit(&sessionParams);
-        sessionParams.Threads = _threads;
+        sessionParams.Threads = threads;
 
         nint session;
         var status = Open(modelPath, &load, &sessionParams, &session);
@@ -284,7 +278,7 @@ public sealed class TranscribeCppTranscriber : ITranscriber, IDisposable
         return text.ToString().Trim();
     }
 
-    [System.Runtime.InteropServices.UnmanagedCallersOnly(CallConvs = [typeof(System.Runtime.CompilerServices.CallConvCdecl)])]
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
     private static unsafe void OnNativeLog(LogLevel level, byte* message, void* userData)
     {
         // Only warnings and errors: the info lines arrive for every clip.
@@ -306,10 +300,7 @@ public sealed class TranscribeCppTranscriber : ITranscriber, IDisposable
         }
     }
 
-    public void Dispose()
-    {
-        UnloadCore();
-    }
+    public void Dispose() => UnloadCore();
 
     private void UnloadCore()
     {

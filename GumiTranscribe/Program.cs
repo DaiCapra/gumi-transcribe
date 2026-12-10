@@ -25,6 +25,10 @@ public static class Program
         var app = new App();
         app.InitializeComponent();
         instance.OnWake(() => app.Dispatcher.BeginInvoke(app.BringToFront));
+
+        // Shutting down can take a while, such as unloading a model. Letting go of the claim as soon as the
+        // window closes means a copy started meanwhile runs, rather than waking this one and exiting.
+        app.MainWindowClosed += instance.Dispose;
         app.Run();
     }
 }

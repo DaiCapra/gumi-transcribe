@@ -18,6 +18,7 @@ public sealed class SingleInstance : IDisposable
     private readonly Mutex _mutex;
     private readonly EventWaitHandle _wake;
     private RegisteredWaitHandle? _waiting;
+    private bool _disposed;
 
     private SingleInstance(Mutex mutex, EventWaitHandle wake)
     {
@@ -68,8 +69,15 @@ public sealed class SingleInstance : IDisposable
         _waiting = ThreadPool.RegisterWaitForSingleObject(_wake, (_, _) => woken(), null, Timeout.Infinite, executeOnlyOnce: false);
     }
 
+    /// <summary>Lets go of the claim, so a new copy can start. Safe to call more than once.</summary>
     public void Dispose()
     {
+        if (_disposed)
+        {
+            return;
+        }
+
+        _disposed = true;
         _waiting?.Unregister(null);
         _wake.Dispose();
 

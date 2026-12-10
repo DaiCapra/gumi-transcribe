@@ -20,6 +20,7 @@ public partial class MainWindow : Window
     private readonly ISettingsController _settings;
     private readonly TrayIcon _tray;
     private WindowState _stateBeforeMinimize = WindowState.Normal;
+    private bool _closed;
 
     public MainWindow(
         HistoryViewModel history,
@@ -39,7 +40,11 @@ public partial class MainWindow : Window
         Motion.IsEnabled = () => _settings.Animations;
         // Exit shuts down rather than closing the window, which may never have been shown when starting in the tray.
         _tray = new TrayIcon(BringToFront, () => Application.Current.Shutdown());
-        Closed += (_, _) => _tray.Dispose();
+        Closed += (_, _) =>
+        {
+            _closed = true;
+            _tray.Dispose();
+        };
 
         HistoryPanel.DataContext = history;
         ModelsPanel.DataContext = models;
@@ -132,6 +137,13 @@ public partial class MainWindow : Window
     /// <summary>Shows the window in front, from the tray, the taskbar or behind other windows.</summary>
     public void BringToFront()
     {
+        // Starting the app again while this copy is shutting down wakes it after the window has closed,
+        // and a closed window can't be shown again.
+        if (_closed)
+        {
+            return;
+        }
+
         Show();
         WindowState = _stateBeforeMinimize;
         Activate();

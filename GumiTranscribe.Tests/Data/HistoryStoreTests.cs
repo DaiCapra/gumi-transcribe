@@ -1,3 +1,4 @@
+using System.Text.Json;
 using NSubstitute;
 using GumiTranscribe.Data;
 
@@ -143,6 +144,28 @@ public class HistoryStoreTests : IDisposable
 
         Assert.Empty(_store.List());
         Assert.True(File.Exists(_paths.HistoryFile + ".unreadable"));
+    }
+
+    [Fact]
+    public void Encrypts_File()
+    {
+        _store.Add(Entry("a"), 0);
+        _store.Flush();
+
+        Assert.DoesNotContain("Text a", File.ReadAllText(_paths.HistoryFile));
+    }
+
+    [Fact]
+    public void Encrypts_Old_Plain_File()
+    {
+        Directory.CreateDirectory(_paths.HistoryFolder);
+        File.WriteAllText(_paths.PlainHistoryFile, JsonSerializer.Serialize(new[] { Entry("a") }));
+
+        Assert.Single(_store.List());
+        _store.Flush();
+
+        Assert.False(File.Exists(_paths.PlainHistoryFile));
+        Assert.Equal(["a"], Reloaded().Select(e => e.Id));
     }
 
     [Fact]

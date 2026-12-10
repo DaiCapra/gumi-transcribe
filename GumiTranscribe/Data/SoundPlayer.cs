@@ -1,9 +1,9 @@
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Security;
 using NAudio.CoreAudioApi;
 using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
-using System.Security;
 
 namespace GumiTranscribe.Data;
 

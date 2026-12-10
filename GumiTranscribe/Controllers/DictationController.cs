@@ -168,12 +168,11 @@ public sealed class DictationController : IDictationController, IDisposable
             }
 
             // Opening the device can take a moment, so it runs off the UI thread. Release waits for it.
-            var started = recording;
             recording.Start = Task.Run(async () =>
             {
                 await discarding;
-                started.Live = StartLive(started, settings);
-                _capturing = started.Live;
+                recording.Live = StartLive(recording, settings);
+                _capturing = recording.Live;
                 _recorder.Start(settings.MicrophoneId);
             });
             _recording = recording;

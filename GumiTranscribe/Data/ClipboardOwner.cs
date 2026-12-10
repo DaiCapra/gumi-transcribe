@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Windows.Interop;
 using System.Windows.Threading;
 
@@ -216,7 +217,7 @@ internal sealed class ClipboardOwner : IDisposable
     private void Render()
     {
         var bytes = new byte[(_text!.Length + 1) * 2];
-        System.Text.Encoding.Unicode.GetBytes(_text, 0, _text.Length, bytes, 0);
+        Encoding.Unicode.GetBytes(_text, 0, _text.Length, bytes, 0);
         SetGlobal(CfUnicodeText, bytes);
         _rendered = true;
     }
@@ -224,13 +225,8 @@ internal sealed class ClipboardOwner : IDisposable
     /// <summary>Another app may have the clipboard open for a moment, so this retries briefly.</summary>
     private bool TryOpen()
     {
-        for (var attempt = 1; ; attempt++)
+        for (var attempt = 1; !OpenClipboard(_window.Handle); attempt++)
         {
-            if (OpenClipboard(_window.Handle))
-            {
-                return true;
-            }
-
             if (attempt == OpenAttempts)
             {
                 return false;
@@ -238,6 +234,8 @@ internal sealed class ClipboardOwner : IDisposable
 
             Thread.Sleep(20);
         }
+
+        return true;
     }
 
     /// <summary>Copies every format on the open clipboard that is held in memory.</summary>

@@ -18,6 +18,9 @@ public partial class App : Application
     private readonly Queue<DateTime> _recentErrors = new();
     private ServiceProvider? _services;
 
+    /// <summary>The main window closed and the app is shutting down.</summary>
+    public event Action? MainWindowClosed;
+
     public App()
     {
         DispatcherUnhandledException += OnDispatcherUnhandledException;
@@ -51,6 +54,7 @@ public partial class App : Application
             // Closing it quits the app (ShutdownMode in App.xaml), even with the hidden overlay still open.
             var mainWindow = _services.GetRequiredService<MainWindow>();
             MainWindow = mainWindow;
+            mainWindow.Closed += (_, _) => MainWindowClosed?.Invoke();
             mainWindow.ShowOnStartup();
 
             // Hidden until the hotkey is held; it shows and hides itself.

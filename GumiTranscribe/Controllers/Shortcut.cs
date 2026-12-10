@@ -22,18 +22,8 @@ public sealed record Shortcut(ShortcutModifiers Modifiers, int VirtualKey)
         string.Join("+", ModifierNames().Append(KeyName(VirtualKey)));
 
     /// <summary>Why this combination can't be used, or null when it can.</summary>
-    public string? Problem
-    {
-        get
-        {
-            if (VirtualKey is <= 0 or > 0xFE || IsModifierKey(VirtualKey))
-            {
-                return Strings.HotKey_Problem;
-            }
-
-            return null;
-        }
-    }
+    public string? Problem =>
+        VirtualKey is <= 0 or > 0xFE || IsModifierKey(VirtualKey) ? Strings.HotKey_Problem : null;
 
     public bool IsValid => Problem is null;
 

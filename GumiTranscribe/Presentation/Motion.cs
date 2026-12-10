@@ -35,7 +35,7 @@ public static partial class Motion
     /// <summary>Whether to animate, asked each time something would. The app's Animations setting.</summary>
     public static Func<bool> IsEnabled { get; set; } = () => true;
 
-    internal static bool IsOn => IsEnabled();
+    private static bool IsOn => IsEnabled();
 
     /// <summary>
     /// On a template's hover layer, drawn in the hover colors: it fades in over the resting look while the
@@ -360,7 +360,7 @@ public static partial class Motion
     /// value without it: WPF draws text under an animation, even one held at its end, softer and blurrier, so a
     /// held fade or scale would blur the text for good.
     /// </summary>
-    internal static void Start(IAnimatable target, DependencyProperty property, AnimationTimeline animation)
+    private static void Start(IAnimatable target, DependencyProperty property, AnimationTimeline animation)
     {
         var latest = _latest.GetOrCreateValue(target);
         latest[property] = animation;

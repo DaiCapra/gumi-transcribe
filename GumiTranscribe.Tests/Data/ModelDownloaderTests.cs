@@ -92,6 +92,18 @@ public sealed class ModelDownloaderTests : IDisposable
     }
 
     [Fact]
+    public async Task Stops_Past_Size()
+    {
+        var model = _model with { SizeBytes = 250 };
+        long served = 0;
+        _handler.AfterRead = position => served = position;
+
+        await Assert.ThrowsAsync<ModelChecksumException>(() => DownloadAsync(model));
+
+        Assert.Equal(300, served);
+    }
+
+    [Fact]
     public async Task Fails_On_Server_Error()
     {
         WritePartial(_payload[..400]);

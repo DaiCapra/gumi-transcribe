@@ -34,6 +34,18 @@ public class SingleInstanceTests
     }
 
     [Fact]
+    public void Disposes_Twice()
+    {
+        var first = SingleInstance.Claim(_name)!;
+
+        first.Dispose();
+        first.Dispose();
+
+        using var second = ClaimElsewhere();
+        Assert.NotNull(second);
+    }
+
+    [Fact]
     public void Second_Copy_Wakes_First()
     {
         using var first = SingleInstance.Claim(_name)!;

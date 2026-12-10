@@ -126,11 +126,8 @@
     </Style>
 
     <!-- A darker inset frame, so content scrolling out of view reads as clipped by a container. -->
-    <Style x:Key="InsetFrame" TargetType="Border">
+    <Style x:Key="InsetFrame" TargetType="Border" BasedOn="{StaticResource Card}">
         <Setter Property="Background" Value="{DynamicResource InsetBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="4" />
     </Style>
 
     <!--
@@ -233,7 +230,6 @@
         <Setter Property="Foreground" Value="{DynamicResource ContrastTextBrush}" />
     </Style>
 
-    <!-- A borderless button that only shows a background on hover, e.g. an entry in a list. -->
     <!-- Keyboard focus: a rounded accent outline in place of WPF's dotted box. -->
     <Style x:Key="AccentFocus">
         <Setter Property="Control.Template">
@@ -245,6 +241,7 @@
         </Setter>
     </Style>
 
+    <!-- A borderless button that only shows a background on hover, e.g. an entry in a list. -->
     <Style x:Key="FlatButton" TargetType="Button">
         <Setter Property="FocusVisualStyle" Value="{StaticResource AccentFocus}" />
         <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />

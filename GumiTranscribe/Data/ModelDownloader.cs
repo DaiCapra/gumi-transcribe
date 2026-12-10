@@ -64,6 +64,13 @@ public sealed class ModelDownloader(HttpClient http, IModelStore store) : IModel
             await file.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
             downloaded += read;
             progress?.Report(new DownloadProgress(downloaded, model.SizeBytes));
+
+            // A server sending more than the model's size can't be sending the model: stop before it fills
+            // the disk. The checksum then rejects and deletes the file.
+            if (downloaded > model.SizeBytes)
+            {
+                break;
+            }
         }
     }
 
