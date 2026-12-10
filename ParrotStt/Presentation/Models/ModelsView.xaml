@@ -1,0 +1,165 @@
+<UserControl x:Class="ParrotStt.Presentation.Models.ModelsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:ParrotStt.Presentation.Models"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=local:ModelsViewModel}">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Models" FontSize="20" />
+        <TextBlock Grid.Row="1"
+                   Text="Download a model, then choose which one to use."
+                   Foreground="{DynamicResource MutedTextBrush}"
+                   Margin="0,4,0,12" />
+
+        <!-- Search -->
+        <Grid Grid.Row="2" Margin="0,0,0,12">
+            <TextBox x:Name="SearchBox" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}">
+                <TextBox.InputBindings>
+                    <KeyBinding Key="Escape" Command="{Binding ClearSearchCommand}" />
+                </TextBox.InputBindings>
+            </TextBox>
+            <TextBlock Text="Search models"
+                       Foreground="{DynamicResource MutedTextBrush}"
+                       IsHitTestVisible="False"
+                       VerticalAlignment="Center"
+                       Margin="11,0,0,0">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Text, ElementName=SearchBox}" Value="">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </Grid>
+
+        <!-- A darker inset frame, so cards scrolling out of view read as clipped by a container. -->
+        <Border Grid.Row="3"
+                Background="{DynamicResource InsetBrush}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1"
+                CornerRadius="4"
+                Padding="8,8,4,0">
+        <Grid>
+        <TextBlock Text="No models match your search."
+                   Foreground="{DynamicResource MutedTextBrush}"
+                   HorizontalAlignment="Center"
+                   Margin="0,24,0,0"
+                   Visibility="{Binding HasNoMatches, Converter={StaticResource BoolToVisibility}}" />
+
+        <!-- Not focusable, so clicks on empty space fall through to the window's drag-anywhere. -->
+        <ScrollViewer Focusable="False"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
+            <ItemsControl ItemsSource="{Binding Rows}" Focusable="False" Margin="0,0,4,0">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type local:ModelRowViewModel}">
+                        <Border Background="{DynamicResource ControlBrush}"
+                                BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="3"
+                                Padding="12"
+                                Margin="0,0,0,8"
+                                Visibility="{Binding IsVisible, Converter={StaticResource BoolToVisibility}}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Margin="0,0,12,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Name}" />
+                                    <TextBlock Text="{Binding Description}"
+                                               Foreground="{DynamicResource MutedTextBrush}"
+                                               FontSize="12"
+                                               TextWrapping="Wrap"
+                                               Margin="0,2,0,0" />
+                                    <TextBlock Text="{Binding SizeText}"
+                                               Foreground="{DynamicResource MutedTextBrush}"
+                                               FontSize="12"
+                                               Margin="0,2,0,0" />
+                                    <TextBlock Text="{Binding Error}"
+                                               Foreground="{DynamicResource ErrorTextBrush}"
+                                               FontSize="12"
+                                               TextWrapping="Wrap"
+                                               Margin="0,4,0,0"
+                                               Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <!-- Downloading, or cancelled part-way and waiting to resume -->
+                                    <StackPanel Orientation="Horizontal"
+                                                Visibility="{Binding ShowProgress, Converter={StaticResource BoolToVisibility}}">
+                                        <ProgressBar Width="120"
+                                                     Minimum="0"
+                                                     Maximum="100"
+                                                     Value="{Binding Progress, Mode=OneWay}"
+                                                     VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding ProgressText}"
+                                                   Foreground="{DynamicResource MutedTextBrush}"
+                                                   FontSize="12"
+                                                   MinWidth="36"
+                                                   TextAlignment="Right"
+                                                   VerticalAlignment="Center"
+                                                   Margin="8,0,12,0" />
+                                    </StackPanel>
+
+                                    <Button Content="Cancel"
+                                            Command="{Binding DataContext.CancelCommand, RelativeSource={RelativeSource AncestorType={x:Type local:ModelsView}}}"
+                                            CommandParameter="{Binding}"
+                                            Visibility="{Binding IsDownloading, Converter={StaticResource BoolToVisibility}}" />
+
+                                    <!-- Not downloaded -->
+                                    <Button Content="{Binding DownloadText}"
+                                            Command="{Binding DataContext.DownloadCommand, RelativeSource={RelativeSource AncestorType={x:Type local:ModelsView}}}"
+                                            CommandParameter="{Binding}"
+                                            Visibility="{Binding CanDownload, Converter={StaticResource BoolToVisibility}}" />
+
+                                    <!-- Downloaded -->
+                                    <Button Content="Set active"
+                                            Margin="0,0,8,0"
+                                            Command="{Binding DataContext.SetActiveCommand, RelativeSource={RelativeSource AncestorType={x:Type local:ModelsView}}}"
+                                            CommandParameter="{Binding}"
+                                            Visibility="{Binding CanSetActive, Converter={StaticResource BoolToVisibility}}" />
+
+                                    <!-- Active -->
+                                    <Border Background="{DynamicResource AccentBrush}"
+                                            CornerRadius="9"
+                                            Padding="10,2"
+                                            Margin="0,0,8,0"
+                                            VerticalAlignment="Center"
+                                            Visibility="{Binding IsActive, Converter={StaticResource BoolToVisibility}}">
+                                        <TextBlock Text="Active" Foreground="#FFFFFF" FontSize="12" />
+                                    </Border>
+
+                                    <Button Content="Delete"
+                                            Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType={x:Type local:ModelsView}}}"
+                                            CommandParameter="{Binding}"
+                                            Visibility="{Binding CanDelete, Converter={StaticResource BoolToVisibility}}" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+        </Grid>
+        </Border>
+    </Grid>
+</UserControl>

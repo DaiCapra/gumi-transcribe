@@ -480,3 +480,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# The Log tab lives in a folder the "[Ll]og/" rule above would hide.
+!ParrotStt/Presentation/Log/
