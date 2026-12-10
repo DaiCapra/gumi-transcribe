@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:GumiTranscribe.Presentation.Overlay"
         Title="Gumi Transcribe recording"
-        Width="170" Height="52"
+        Width="200" Height="52"
         WindowStyle="None"
         ResizeMode="NoResize"
         AllowsTransparency="True"
@@ -11,14 +11,23 @@
         ShowInTaskbar="False"
         ShowActivated="False"
         Topmost="True"
-        Focusable="False"
-        IsHitTestVisible="False">
+        Focusable="False">
 
     <Border Background="{StaticResource WindowBrush}"
             BorderBrush="{StaticResource BorderBrush}"
             BorderThickness="1"
             CornerRadius="26"
-            Padding="18,0">
+            Padding="18,0,8,0">
+        <DockPanel>
+        <Button DockPanel.Dock="Right"
+                Style="{StaticResource DangerIconButton}"
+                Content="{StaticResource CrossIcon}"
+                ToolTip="Cancel"
+                Focusable="False"
+                Margin="8,0,0,0"
+                VerticalAlignment="Center"
+                Command="{Binding CancelCommand}" />
+
         <Grid>
         <DockPanel Visibility="{Binding IsRecording, Converter={StaticResource BoolToVisibility}}">
             <!-- Recording dot. -->
@@ -62,5 +71,6 @@
                        VerticalAlignment="Center" />
         </StackPanel>
         </Grid>
+        </DockPanel>
     </Border>
 </Window>

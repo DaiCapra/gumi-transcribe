@@ -73,12 +73,6 @@ public sealed partial class HistoryViewModel : LoadableViewModel
     private void ApplyFilter() =>
         Items = _allItems.Where(item => FuzzyMatch.MatchesWords(SearchText, item.Text)).ToList();
 
-    /// <summary>Clear history was clicked and waits for Delete or Cancel.</summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(CanClear))]
-    public partial bool IsConfirmingClear { get; private set; }
-
-    public bool CanClear => HasItems && !IsConfirmingClear;
 
     protected override async Task LoadContentAsync()
     {
@@ -96,17 +90,7 @@ public sealed partial class HistoryViewModel : LoadableViewModel
     private Task DeleteItem(HistoryItemViewModel item) => _history.DeleteAsync(item.Id);
 
     [RelayCommand]
-    private void Clear() => IsConfirmingClear = true;
-
-    [RelayCommand]
-    private void CancelClear() => IsConfirmingClear = false;
-
-    [RelayCommand]
-    private Task ConfirmClear()
-    {
-        IsConfirmingClear = false;
-        return _history.ClearAsync();
-    }
+    private Task Clear() => _history.ClearAsync();
 
     private async Task RefreshHistoryAsync()
     {
@@ -125,12 +109,6 @@ public sealed partial class HistoryViewModel : LoadableViewModel
             .ToList();
         ApplyFilter();
         OnPropertyChanged(nameof(HasItems));
-        OnPropertyChanged(nameof(CanClear));
-
-        if (!HasItems)
-        {
-            IsConfirmingClear = false;
-        }
     }
 
     [RelayCommand(CanExecute = nameof(HasResult))]

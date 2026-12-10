@@ -8,7 +8,7 @@
              xmlns:local="clr-namespace:GumiTranscribe.Presentation.History"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=local:HistoryViewModel}">
-    <Grid MaxWidth="640" HorizontalAlignment="Left">
+    <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -83,17 +83,9 @@
                 </CheckBox>
 
                 <Button Grid.Column="2"
-                        Content="Clear history"
+                        Content="Clear"
                         Command="{Binding ClearCommand}"
-                        Visibility="{Binding CanClear, Converter={StaticResource BoolToVisibility}}" />
-
-                <StackPanel Grid.Column="2"
-                            Orientation="Horizontal"
-                            Visibility="{Binding IsConfirmingClear, Converter={StaticResource BoolToVisibility}}">
-                    <TextBlock Text="Delete all saved transcripts?" VerticalAlignment="Center" Margin="0,0,12,0" />
-                    <Button Content="Delete" Command="{Binding ConfirmClearCommand}" />
-                    <Button Content="Cancel" Command="{Binding CancelClearCommand}" Margin="8,0,0,0" />
-                </StackPanel>
+                        Visibility="{Binding HasItems, Converter={StaticResource BoolToVisibility}}" />
             </Grid>
         </StackPanel>
 
@@ -121,7 +113,7 @@
                                                Margin="0,4,0,0" />
                                 </StackPanel>
 
-                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top" Margin="12,0,0,0">
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
                                     <Button Style="{StaticResource IconButton}"
                                             Content="{StaticResource CopyIcon}"
                                             ToolTip="Copy"

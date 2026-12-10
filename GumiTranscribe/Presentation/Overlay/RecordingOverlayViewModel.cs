@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using GumiTranscribe.Controllers;
 
 namespace GumiTranscribe.Presentation.Overlay;
@@ -15,12 +16,14 @@ public sealed partial class RecordingOverlayViewModel : ObservableObject
     /// <summary>Levels at or under this many decibels draw an empty bar; 0 dB draws a full one.</summary>
     private const double FloorDecibels = -50;
 
+    private readonly IDictationController _dictation;
     private readonly SynchronizationContext? _uiContext = SynchronizationContext.Current;
     private readonly object _levelLock = new();
     private float _pendingLevel;
 
     public RecordingOverlayViewModel(IDictationController dictation)
     {
+        _dictation = dictation;
         Bars = new ObservableCollection<LevelBar>(Enumerable.Range(0, BarCount).Select(_ => new LevelBar()));
         Show(dictation.State);
 
@@ -39,6 +42,10 @@ public sealed partial class RecordingOverlayViewModel : ObservableObject
 
     /// <summary>Oldest first. Each bar's <see cref="LevelBar.Value"/> is 0 to 1.</summary>
     public ObservableCollection<LevelBar> Bars { get; }
+
+    /// <summary>The close button: drops the clip, so nothing is typed.</summary>
+    [RelayCommand]
+    private void Cancel() => _dictation.Cancel();
 
     /// <summary>Takes a level from any thread; the loudest one since the last <see cref="Tick"/> is drawn.</summary>
     public void AddLevel(float level)

@@ -42,6 +42,12 @@ public sealed class DictationController : IDictationController, IDisposable
 
     // Set exactly while the state is Recording.
     private Recording? _recording;
+
+    // The clip being stopped and transcribed after a release, so Cancel can drop it.
+    private Recording? _transcribing;
+
+    // A cancelled clip's microphone still closing; the next clip opens it once this is done.
+    private Task _discarding = Task.CompletedTask;
     private float _peakLevel;
 
     public DictationController(
@@ -139,10 +145,15 @@ public sealed class DictationController : IDictationController, IDisposable
             }
 
             var microphoneId = _settings.Load().MicrophoneId;
+            var discarding = _discarding;
 
             // Opening the device can take a moment, so it runs off the UI thread. Release waits for it.
             recording = new Recording(
-                Task.Run(() => _recorder.Start(microphoneId)),
+                Task.Run(async () =>
+                {
+                    await discarding;
+                    _recorder.Start(microphoneId);
+                }),
                 model,
                 _time.GetUtcNow(),
                 _time.CreateTimer(_ => _ = ReleaseAsync(), null, MaxDuration, Timeout.InfiniteTimeSpan));
@@ -183,6 +194,7 @@ public sealed class DictationController : IDictationController, IDisposable
             }
 
             recording = EndRecording();
+            _transcribing = recording;
 
             // Busy from here, so a new press waits until this clip is done.
             SetState(new DictationState(DictationStatus.Transcribing));
@@ -203,7 +215,7 @@ public sealed class DictationController : IDictationController, IDisposable
         if (skipReason is not null)
         {
             _log.Write($"Clip skipped: {skipReason}");
-            SetIdle(skipReason);
+            Finish(recording, skipReason);
             return;
         }
 
@@ -222,6 +234,33 @@ public sealed class DictationController : IDictationController, IDisposable
         }
 
         return model.DetectsLanguage ? null : model.Languages.Contains("en") ? "en" : model.Languages[0];
+    }
+
+    public void Cancel()
+    {
+        lock (_lock)
+        {
+            switch (_state.Status)
+            {
+                case DictationStatus.Recording:
+                    var recording = EndRecording();
+                    recording.Cancel();
+                    _discarding = DiscardAsync(recording);
+                    break;
+
+                case DictationStatus.Transcribing when _transcribing is not null:
+                    _transcribing.Cancel();
+                    _discarding = _transcribing.Stopped;
+                    _transcribing = null;
+                    break;
+
+                default:
+                    return;
+            }
+
+            _log.Write("Clip cancelled");
+            SetState(new DictationState(DictationStatus.Idle, "Cancelled."));
+        }
     }
 
     public void Dispose()
@@ -252,8 +291,26 @@ public sealed class DictationController : IDictationController, IDisposable
         catch (AudioDeviceException ex)
         {
             _log.Write($"Recording failed: {ex.Message}");
-            SetIdle(ex.Message);
+            Finish(recording, ex.Message);
             return null;
+        }
+        finally
+        {
+            recording.MarkStopped();
+        }
+    }
+
+    /// <summary>Closes a cancelled clip's microphone and drops what it recorded.</summary>
+    private async Task DiscardAsync(Recording recording)
+    {
+        try
+        {
+            await recording.Start;
+            await Task.Run(_recorder.Stop);
+        }
+        catch (AudioDeviceException)
+        {
+            // Nothing to keep, and the press that started it already logged a failure to open.
         }
     }
 
@@ -263,7 +320,7 @@ public sealed class DictationController : IDictationController, IDisposable
 
         try
         {
-            await _transcriber.LoadAsync(_store.GetPath(model), CurrentAccelerator());
+            await _transcriber.LoadAsync(_store.GetPath(model), CurrentAccelerator(), recording.Cancelled);
 
             var wanted = _settings.Load().Language;
             var language = LanguageFor(model, wanted);
@@ -274,25 +331,31 @@ public sealed class DictationController : IDictationController, IDisposable
             }
 
             var started = Stopwatch.GetTimestamp();
-            var text = await _transcriber.TranscribeAsync(samples, language);
+            var text = await _transcriber.TranscribeAsync(samples, language, recording.Cancelled);
             var processing = Stopwatch.GetElapsedTime(started);
 
             _log.Write($"Transcribed {duration.TotalSeconds:F1} s with {model.Name} on {_transcriber.Device} in {processing.TotalSeconds:F1} s");
 
             if (text.Length == 0)
             {
-                SetIdle("No words were recognized.");
+                Finish(recording, "No words were recognized.");
                 return;
             }
 
-            SetIdle(null);
-            Transcribed?.Invoke(new Transcript(
-                text, recording.StartedAt, duration, model.Id, model.Name, processing, _transcriber.UsesGpu));
+            if (Finish(recording, null))
+            {
+                Transcribed?.Invoke(new Transcript(
+                    text, recording.StartedAt, duration, model.Id, model.Name, processing, _transcriber.UsesGpu));
+            }
+        }
+        catch (OperationCanceledException) when (recording.Cancelled.IsCancellationRequested)
+        {
+            // Cancel already went back to Idle.
         }
         catch (Exception ex)
         {
             _log.Write($"Transcription failed: {ex.Message}");
-            SetIdle($"Transcription failed: {ex.Message}");
+            Finish(recording, $"Transcription failed: {ex.Message}");
         }
     }
 
@@ -335,6 +398,26 @@ public sealed class DictationController : IDictationController, IDisposable
 
     private ModelInfo? ActiveModel() => _catalog.FindDownloaded(_store, _settings.Load().ActiveModelId);
 
+    /// <summary>
+    /// Ends a released clip and goes back to Idle, unless it was cancelled: then Cancel already did,
+    /// and a new clip may be under way. Returns false for a cancelled clip.
+    /// </summary>
+    private bool Finish(Recording recording, string? message)
+    {
+        lock (_lock)
+        {
+            if (recording.Cancelled.IsCancellationRequested)
+            {
+                return false;
+            }
+
+            _transcribing = null;
+            SetState(new DictationState(DictationStatus.Idle, message));
+
+            return true;
+        }
+    }
+
     private void SetIdle(string? message)
     {
         lock (_lock)
@@ -353,6 +436,9 @@ public sealed class DictationController : IDictationController, IDisposable
     /// <summary>A clip being recorded: the task that opens the microphone, and the timer that ends it.</summary>
     private sealed class Recording(Task start, ModelInfo model, DateTimeOffset startedAt, ITimer timer)
     {
+        private readonly CancellationTokenSource _cancellation = new();
+        private readonly TaskCompletionSource _stopped = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
         public Task Start { get; } = start;
 
         public ModelInfo Model { get; } = model;
@@ -360,5 +446,15 @@ public sealed class DictationController : IDictationController, IDisposable
         public DateTimeOffset StartedAt { get; } = startedAt;
 
         public ITimer Timer { get; } = timer;
+
+        /// <summary>Set by Cancel. A model that is already running still finishes; its text is dropped.</summary>
+        public CancellationToken Cancelled => _cancellation.Token;
+
+        public void Cancel() => _cancellation.Cancel();
+
+        /// <summary>Completes once the microphone is closed after a release, however that went.</summary>
+        public Task Stopped => _stopped.Task;
+
+        public void MarkStopped() => _stopped.TrySetResult();
     }
 }

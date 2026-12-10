@@ -80,17 +80,12 @@
         <StackPanel MaxWidth="640" HorizontalAlignment="Left" Margin="0,0,0,8">
 
             <!-- Hero -->
-            <Border CornerRadius="12" Padding="24,22" Margin="0,0,10,0" BorderThickness="1">
-                <Border.BorderBrush>
-                    <SolidColorBrush Color="#386E94" Opacity="0.45" />
-                </Border.BorderBrush>
-                <Border.Background>
-                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                        <GradientStop Color="#2E5A7A" Offset="0" />
-                        <GradientStop Color="#203A4F" Offset="0.55" />
-                        <GradientStop Color="#252526" Offset="1" />
-                    </LinearGradientBrush>
-                </Border.Background>
+            <Border CornerRadius="12"
+                    Padding="24,22"
+                    Margin="0,0,10,0"
+                    Background="{DynamicResource PanelBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="1">
                 <StackPanel Orientation="Horizontal">
                     <Image Source="/Assets/parrot.png"
                            Width="72"
@@ -100,9 +95,9 @@
                         <TextBlock Text="Gumi Transcribe"
                                    FontSize="28"
                                    FontWeight="SemiBold"
-                                   Foreground="{DynamicResource ContrastTextBrush}" />
+                                   Foreground="{DynamicResource TextBrush}" />
                         <TextBlock Text="Local speech to text."
-                                   Foreground="#B8CCDA"
+                                   Style="{StaticResource SecondaryText}"
                                    TextWrapping="Wrap"
                                    Margin="0,4,0,0" />
                     </StackPanel>

@@ -9,13 +9,12 @@ using System.Windows.Threading;
 namespace GumiTranscribe.Presentation.Overlay;
 
 /// <summary>
-/// Shown at the bottom of the primary screen while recording and transcribing. It never takes focus or clicks,
-/// so the text still lands in the app being typed into.
+/// Shown at the bottom of the primary screen while recording and transcribing. It never takes focus, even when
+/// its close button is clicked, so the text still lands in the app being typed into.
 /// </summary>
 public partial class RecordingOverlay : Window
 {
     private const int GwlExStyle = -20;
-    private const int WsExTransparent = 0x20;
     private const int WsExToolWindow = 0x80;
     private const int WsExNoActivate = 0x08000000;
     private const uint SwpNoSize = 0x1;
@@ -38,7 +37,7 @@ public partial class RecordingOverlay : Window
         _timer = new DispatcherTimer(TimeSpan.FromMilliseconds(30), DispatcherPriority.Render, (_, _) => _viewModel.Tick(), Dispatcher);
         _timer.Stop();
 
-        SourceInitialized += (_, _) => MakeClickThrough();
+        SourceInitialized += (_, _) => MakeNonActivating();
         _viewModel.PropertyChanged += OnViewModelChanged;
     }
 
@@ -72,12 +71,12 @@ public partial class RecordingOverlay : Window
         Top = area.Bottom - Height - BottomMargin;
     }
 
-    private void MakeClickThrough()
+    private void MakeNonActivating()
     {
         var handle = new WindowInteropHelper(this).Handle;
         var style = GetWindowLong(handle, GwlExStyle);
 
-        SetWindowLong(handle, GwlExStyle, style | WsExTransparent | WsExToolWindow | WsExNoActivate);
+        SetWindowLong(handle, GwlExStyle, style | WsExToolWindow | WsExNoActivate);
     }
 
     /// <summary>

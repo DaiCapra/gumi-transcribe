@@ -151,6 +151,35 @@ public class DictationControllerTests
     }
 
     [Fact]
+    public async Task Cancels_Recording()
+    {
+        await _controller.PressAsync();
+
+        _controller.Cancel();
+        await _controller.ReleaseAsync();
+
+        Assert.Equal(DictationStatus.Idle, _controller.State.Status);
+        await _transcriber.DidNotReceive().TranscribeAsync(Arg.Any<float[]>(), Arg.Any<string?>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Cancels_Transcription()
+    {
+        var text = new TaskCompletionSource<string>();
+        _transcriber.TranscribeAsync(Arg.Any<float[]>(), Arg.Any<string?>(), Arg.Any<CancellationToken>()).Returns(text.Task);
+        await _controller.PressAsync();
+        _recorder.Level += Raise.Event<Action<float>>(0.1f);
+        var release = _controller.ReleaseAsync();
+
+        _controller.Cancel();
+        text.SetResult("hello world");
+        await release;
+
+        Assert.Empty(_transcripts);
+        Assert.Equal(DictationStatus.Idle, _controller.State.Status);
+    }
+
+    [Fact]
     public async Task Ignores_Release_When_Idle()
     {
         await _controller.ReleaseAsync();

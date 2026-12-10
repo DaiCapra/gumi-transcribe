@@ -83,6 +83,14 @@ public class RecordingOverlayViewModelTests
     }
 
     [Fact]
+    public void Close_Cancels_Clip()
+    {
+        _viewModel.CancelCommand.Execute(null);
+
+        _dictation.Received(1).Cancel();
+    }
+
+    [Fact]
     public void Silence_Is_Empty()
     {
         Assert.Equal(0, RecordingOverlayViewModel.Scale(0.001f));

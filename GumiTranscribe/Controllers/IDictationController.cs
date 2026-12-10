@@ -53,4 +53,10 @@ public interface IDictationController
 
     /// <summary>Stops recording and transcribes the clip. Completes when the clip is done, however it ends.</summary>
     Task ReleaseAsync();
+
+    /// <summary>
+    /// Drops the clip being recorded or transcribed and goes back to Idle at once, with no text.
+    /// Does nothing when idle.
+    /// </summary>
+    void Cancel();
 }

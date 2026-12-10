@@ -35,18 +35,11 @@ public class HistoryViewModelTests
     }
 
     [Fact]
-    public void Clears_Only_After_Confirming()
+    public void Clears_History()
     {
         _viewModel.ClearCommand.Execute(null);
 
-        Assert.True(_viewModel.IsConfirmingClear);
-        Assert.False(_viewModel.CanClear);
-        _history.DidNotReceive().ClearAsync();
-
-        _viewModel.ConfirmClearCommand.Execute(null);
-
         _history.Received(1).ClearAsync();
-        Assert.False(_viewModel.IsConfirmingClear);
     }
 
     [Fact]
