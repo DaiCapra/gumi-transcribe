@@ -486,3 +486,6 @@ $RECYCLE.BIN/
 
 # Markdown plans
 /plans/
+
+# Instructions for Claude Code
+/CLAUDE.md
