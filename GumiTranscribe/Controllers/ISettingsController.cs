@@ -3,8 +3,13 @@ namespace GumiTranscribe.Controllers;
 /// <param name="Code">A code such as "de", or null for automatic.</param>
 public sealed record LanguageOption(string? Code, string Name);
 
+/// <param name="Id">Windows' endpoint id, or null for the Windows default.</param>
+public sealed record MicrophoneOption(string? Id, string Name);
+
 /// <param name="Language">The chosen language's code, or null for automatic.</param>
 /// <param name="Languages">Automatic first, then the active model's languages by name.</param>
+/// <param name="Microphone">The chosen microphone's id, or null for the Windows default.</param>
+/// <param name="Microphones">The Windows default first, then the connected microphones by name.</param>
 public sealed record SettingsState(
     string? Language,
     IReadOnlyList<LanguageOption> Languages,
@@ -12,7 +17,10 @@ public sealed record SettingsState(
     bool UseGpu,
     bool StartWithWindows = false,
     bool MinimizeToTray = true,
-    bool StartMinimized = true);
+    bool StartMinimized = true,
+    bool PasteText = true,
+    string? Microphone = null,
+    IReadOnlyList<MicrophoneOption>? Microphones = null);
 
 /// <summary>Every method does its disk work off the caller's thread, so the UI can call them directly.</summary>
 public interface ISettingsController
@@ -31,8 +39,17 @@ public interface ISettingsController
     /// <summary>Saves the language to transcribe, or null for automatic.</summary>
     Task SetLanguageAsync(string? code);
 
+    /// <summary>Lists the microphones again, for when one was plugged in or out since <see cref="GetSettingsAsync"/>.</summary>
+    Task<IReadOnlyList<MicrophoneOption>> GetMicrophonesAsync();
+
+    /// <summary>Saves the microphone to record from, or null for the Windows default.</summary>
+    Task SetMicrophoneAsync(string? id);
+
     /// <summary>Runs the model on the GPU when there is one. The model reloads at once.</summary>
     Task SetUseGpuAsync(bool useGpu);
+
+    /// <summary>Pastes each transcript into the focused app.</summary>
+    Task SetPasteTextAsync(bool paste);
 
     /// <summary>Starts the app when the user signs in to Windows.</summary>
     Task SetStartWithWindowsAsync(bool enabled);

@@ -5,18 +5,35 @@ using GumiTranscribe.Data;
 
 namespace GumiTranscribe.Controllers;
 
-public sealed class ModelsController(
-    IModelCatalog catalog,
-    IModelStore store,
-    IModelDownloader downloader,
-    ISettingsStore settings,
-    IAppLog log) : IModelsController
+public sealed class ModelsController : IModelsController
 {
     private static readonly TimeSpan _progressInterval = TimeSpan.FromMilliseconds(100);
 
+    private readonly IModelCatalog _catalog;
+    private readonly IModelStore _store;
+    private readonly IModelDownloader _downloader;
+    private readonly ISettingsStore _settings;
+    private readonly IAppLog _log;
     private readonly object _lock = new();
     private readonly Dictionary<string, RunningDownload> _downloads = [];
     private readonly Dictionary<string, string> _errors = [];
+    private IReadOnlyList<string> _gpuModelIds;
+
+    public ModelsController(
+        IModelCatalog catalog,
+        IModelStore store,
+        IModelDownloader downloader,
+        ISettingsStore settings,
+        IAppLog log)
+    {
+        _catalog = catalog;
+        _store = store;
+        _downloader = downloader;
+        _settings = settings;
+        _log = log;
+        _gpuModelIds = settings.Load().GpuModelIds;
+        settings.Changed += OnSettingsChanged;
+    }
 
     public event EventHandler? Changed;
 
@@ -73,12 +90,12 @@ public sealed class ModelsController(
 
         return Task.Run(() =>
         {
-            if (!store.IsDownloaded(model))
+            if (!_store.IsDownloaded(model))
             {
                 throw new InvalidOperationException($"Model '{id}' is not downloaded.");
             }
 
-            settings.Update(current => current with { ActiveModelId = id });
+            _settings.Update(current => current with { ActiveModelId = id });
             LogActive(model);
             RaiseChanged();
         });
@@ -94,38 +111,54 @@ public sealed class ModelsController(
             errors = new Dictionary<string, string>(_errors);
         }
 
-        var activeId = settings.Load().ActiveModelId;
+        var current = _settings.Load();
 
-        return catalog.Models
-            .Select(model => ToState(model, activeId, downloading, errors))
+        return _catalog.Models
+            .Select(model => ToState(model, current, downloading, errors))
             .ToList();
+    }
+
+    // A model that loaded on the GPU for the first time gets its badge.
+    private void OnSettingsChanged(AppSettings current)
+    {
+        lock (_lock)
+        {
+            if (current.GpuModelIds.SequenceEqual(_gpuModelIds))
+            {
+                return;
+            }
+
+            _gpuModelIds = current.GpuModelIds;
+        }
+
+        RaiseChanged();
     }
 
     private async Task RunDownloadAsync(ModelInfo model, RunningDownload download)
     {
         try
         {
-            if (store.IsDownloaded(model))
+            if (_store.IsDownloaded(model))
             {
                 return;
             }
 
-            download.DownloadedBytes = store.GetPartialSize(model);
-            log.Write($"Downloading {model.Name}");
+            download.DownloadedBytes = _store.GetPartialSize(model);
+            _log.Write($"Downloading {model.Name}");
             RaiseChanged();
 
             var progress = new SyncProgress(p => OnProgress(model.Id, download, p));
-            await downloader.DownloadAsync(model, progress, download.Cancellation.Token).ConfigureAwait(false);
-            log.Write($"Downloaded {model.Name}");
+            await _downloader.DownloadAsync(model, progress, download.Cancellation.Token).ConfigureAwait(false);
+            _log.Write($"Downloaded {model.Name}");
             ActivateIfNoneActive(model);
         }
         catch (OperationCanceledException)
         {
-            log.Write($"Cancelled the download of {model.Name}");
+            _log.Write($"Cancelled the download of {model.Name}");
         }
         catch (Exception ex)
         {
-            log.Write($"Download of {model.Name} failed: {ex.Message}");
+            _log.Write($"Download of {model.Name} failed: {ex.Message}");
             SetError(model.Id, Describe(ex));
         }
         finally
@@ -149,14 +182,14 @@ public sealed class ModelsController(
 
     private ModelState ToState(
         ModelInfo model,
-        string? activeId,
+        AppSettings current,
         Dictionary<string, long> downloading,
         Dictionary<string, string> errors)
     {
         var (status, downloadedBytes) =
             downloading.TryGetValue(model.Id, out var bytes) ? (ModelStatus.Downloading, bytes)
-            : !store.IsDownloaded(model) ? (ModelStatus.NotDownloaded, store.GetPartialSize(model))
-            : model.Id == activeId ? (ModelStatus.Active, model.SizeBytes)
+            : !_store.IsDownloaded(model) ? (ModelStatus.NotDownloaded, _store.GetPartialSize(model))
+            : model.Id == current.ActiveModelId ? (ModelStatus.Active, model.SizeBytes)
             : (ModelStatus.Downloaded, model.SizeBytes);
 
         return new ModelState(
@@ -169,7 +202,8 @@ public sealed class ModelsController(
             errors.GetValueOrDefault(model.Id),
             model.SpeedScore,
             model.AccuracyScore,
-            model.Languages);
+            model.Languages,
+            current.GpuModelIds.Contains(model.Id));
     }
 
     private void OnProgress(string id, RunningDownload download, DownloadProgress progress)
@@ -192,8 +226,8 @@ public sealed class ModelsController(
     private void ActivateIfNoneActive(ModelInfo model)
     {
         // One atomic update, so two downloads finishing together cannot both become active.
-        var updated = settings.Update(current =>
-            catalog.FindDownloaded(store, current.ActiveModelId) is not null
+        var updated = _settings.Update(current =>
+            _catalog.FindDownloaded(_store, current.ActiveModelId) is not null
                 ? current
                 : current with { ActiveModelId = model.Id });
 
@@ -207,19 +241,19 @@ public sealed class ModelsController(
     {
         try
         {
-            store.Delete(model);
+            _store.Delete(model);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            log.Write($"Could not delete {model.Name}: {ex.Message}");
+            _log.Write($"Could not delete {model.Name}: {ex.Message}");
             SetError(model.Id, "The model could not be deleted because its file is in use.");
             return;
         }
 
-        log.Write($"Deleted {model.Name}");
+        _log.Write($"Deleted {model.Name}");
         SetError(model.Id, null);
 
-        settings.Update(current =>
+        _settings.Update(current =>
             current.ActiveModelId == model.Id ? current with { ActiveModelId = null } : current);
     }
 
@@ -246,7 +280,7 @@ public sealed class ModelsController(
     }
 
     private ModelInfo Find(string id) =>
-        catalog.Find(id)
+        _catalog.Find(id)
         ?? throw new ArgumentException($"Unknown model '{id}'.", nameof(id));
 
     private static string Describe(Exception ex) => ex switch
@@ -275,7 +309,7 @@ public sealed class ModelsController(
         }
     }
 
-    private void LogActive(ModelInfo model) => log.Write($"{model.Name} is now the active model");
+    private void LogActive(ModelInfo model) => _log.Write($"{model.Name} is now the active model");
 
     private void RaiseChanged() => Changed?.Invoke(this, EventArgs.Empty);
 

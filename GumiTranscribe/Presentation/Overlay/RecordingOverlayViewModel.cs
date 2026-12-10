@@ -6,25 +6,41 @@ using GumiTranscribe.Controllers;
 namespace GumiTranscribe.Presentation.Overlay;
 
 /// <summary>
-/// The small popup shown from pressing the hotkey until the text is ready: while recording, a row of bars
-/// that scroll from right to left as the microphone level comes in; then a spinner while transcribing.
+/// The small popup shown from pressing the hotkey until the text is ready: while recording, a row of bars,
+/// tallest in the middle, that grows and shrinks with the voice; then a spinner while transcribing.
 /// </summary>
 public sealed partial class RecordingOverlayViewModel : ObservableObject
 {
-    public const int BarCount = 8;
+    /// <summary>
+    /// Levels at or under this many decibels draw an empty bar, and <see cref="CeilingDecibels"/> a full one.
+    /// A quiet room sits near the floor; normal speech fills about two thirds.
+    /// </summary>
+    private const double FloorDecibels = -45;
 
-    /// <summary>Levels at or under this many decibels draw an empty bar; 0 dB draws a full one.</summary>
-    private const double FloorDecibels = -50;
+    private const double CeilingDecibels = -14;
+
+    /// <summary>Share of the gap to a louder level closed each tick: rises quickly when speaking starts.</summary>
+    private const double Attack = 0.45;
+
+    /// <summary>Share of the gap to a quieter level closed each tick: falls slowly, so pauses between words don't flicker.</summary>
+    private const double Release = 0.12;
+
+    /// <summary>Each bar's height at full level, a soft hill so the row reads as one shape.</summary>
+    private static readonly double[] _profile = [0.45, 0.65, 0.85, 1, 1, 0.85, 0.65, 0.45];
 
     private readonly IDictationController _dictation;
     private readonly SynchronizationContext? _uiContext = SynchronizationContext.Current;
     private readonly object _levelLock = new();
-    private float _pendingLevel;
+    private double _levelSum;
+    private int _levelCount;
+
+    // The smoothed level, 0 to 1, that the bars are drawn from. UI thread only.
+    private double _envelope;
 
     public RecordingOverlayViewModel(IDictationController dictation)
     {
         _dictation = dictation;
-        Bars = new ObservableCollection<LevelBar>(Enumerable.Range(0, BarCount).Select(_ => new LevelBar()));
+        Bars = new ObservableCollection<LevelBar>(Enumerable.Range(0, _profile.Length).Select(_ => new LevelBar()));
         Show(dictation.State);
 
         dictation.StateChanged += state => OnUiThread(() => Show(state));
@@ -40,39 +56,42 @@ public sealed partial class RecordingOverlayViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsTranscribing { get; private set; }
 
-    /// <summary>Oldest first. Each bar's <see cref="LevelBar.Value"/> is 0 to 1.</summary>
+    /// <summary>Left to right. Each bar's <see cref="LevelBar.Value"/> is 0 to 1.</summary>
     public ObservableCollection<LevelBar> Bars { get; }
 
     /// <summary>The close button: drops the clip, so nothing is typed.</summary>
     [RelayCommand]
     private void Cancel() => _dictation.Cancel();
 
-    /// <summary>Takes a level from any thread; the loudest one since the last <see cref="Tick"/> is drawn.</summary>
+    /// <summary>Takes a level from any thread; the average since the last <see cref="Tick"/> is drawn.</summary>
     public void AddLevel(float level)
     {
         lock (_levelLock)
         {
-            _pendingLevel = Math.Max(_pendingLevel, level);
+            _levelSum += level;
+            _levelCount++;
         }
     }
 
-    /// <summary>Moves the bars one step left and draws the newest level on the right. Call on the UI thread.</summary>
+    /// <summary>Moves the bars toward the latest level, smoothed. Call on the UI thread about every 30 ms.</summary>
     public void Tick()
     {
-        float level;
+        double level;
 
         lock (_levelLock)
         {
-            level = _pendingLevel;
-            _pendingLevel = 0;
+            level = _levelCount == 0 ? 0 : _levelSum / _levelCount;
+            _levelSum = 0;
+            _levelCount = 0;
         }
 
-        for (var i = 0; i < Bars.Count - 1; i++)
+        var target = Scale((float)level);
+        _envelope += (target - _envelope) * (target > _envelope ? Attack : Release);
+
+        for (var i = 0; i < Bars.Count; i++)
         {
-            Bars[i].Value = Bars[i + 1].Value;
+            Bars[i].Value = _envelope * _profile[i];
         }
-
-        Bars[^1].Value = Scale(level);
     }
 
     /// <summary>Loudness on a decibel scale, so quiet speech still moves the bars.</summary>
@@ -85,7 +104,7 @@ public sealed partial class RecordingOverlayViewModel : ObservableObject
 
         var decibels = 20 * Math.Log10(level);
 
-        return Math.Clamp((decibels - FloorDecibels) / -FloorDecibels, 0, 1);
+        return Math.Clamp((decibels - FloorDecibels) / (CeilingDecibels - FloorDecibels), 0, 1);
     }
 
     private void Show(DictationState state)
@@ -99,9 +118,12 @@ public sealed partial class RecordingOverlayViewModel : ObservableObject
                 bar.Value = 0;
             }
 
+            _envelope = 0;
+
             lock (_levelLock)
             {
-                _pendingLevel = 0;
+                _levelSum = 0;
+                _levelCount = 0;
             }
         }
 

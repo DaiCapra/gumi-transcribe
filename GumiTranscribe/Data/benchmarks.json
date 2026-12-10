@@ -113,8 +113,8 @@
   "models": {
     "base": {
       "sha256": "60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe",
-      "wordErrorRate": 9.83,
-      "realTimeFactor": 11.85,
+      "wordErrorRate": 12.27,
+      "realTimeFactor": 16.4,
       "measured": "2026-12-10"
     },
     "cohere": {
@@ -131,14 +131,14 @@
     },
     "small": {
       "sha256": "1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b",
-      "wordErrorRate": 6.13,
-      "realTimeFactor": 3.44,
+      "wordErrorRate": 8.71,
+      "realTimeFactor": 5.35,
       "measured": "2026-12-10"
     },
     "tiny": {
       "sha256": "be07e048e1e599ad46341c8d2a135645097a538221678b7acdd1b1919c6e1b21",
-      "wordErrorRate": 13.9,
-      "realTimeFactor": 22.82,
+      "wordErrorRate": 15.92,
+      "realTimeFactor": 34.06,
       "measured": "2026-12-10"
     },
     "turbo": {

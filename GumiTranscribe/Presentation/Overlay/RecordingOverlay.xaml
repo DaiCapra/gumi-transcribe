@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:GumiTranscribe.Presentation.Overlay"
         Title="Gumi Transcribe recording"
-        Width="200" Height="52"
+        Width="200" Height="60"
         WindowStyle="None"
         ResizeMode="NoResize"
         AllowsTransparency="True"
@@ -16,7 +16,7 @@
     <Border Background="{StaticResource WindowBrush}"
             BorderBrush="{StaticResource BorderBrush}"
             BorderThickness="1"
-            CornerRadius="26"
+            CornerRadius="30"
             Padding="18,0,8,0">
         <DockPanel>
         <Button DockPanel.Dock="Right"
@@ -37,7 +37,7 @@
                      VerticalAlignment="Center"
                      Fill="{StaticResource ErrorTextBrush}" />
 
-            <ItemsControl ItemsSource="{Binding Bars}" VerticalAlignment="Center" Height="28">
+            <ItemsControl ItemsSource="{Binding Bars}" VerticalAlignment="Center" Height="40">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                         <UniformGrid Rows="1" />
@@ -50,7 +50,7 @@
                                     CornerRadius="2.5"
                                     VerticalAlignment="Center"
                                     RenderTransformOrigin="0.5,0.5"
-                                    Width="5" Height="28">
+                                    Width="5" Height="40">
                                 <Border.RenderTransform>
                                     <!-- At least a dot when silent, so the row reads as a meter. -->
                                     <ScaleTransform ScaleY="{Binding Value, Converter={x:Static local:BarScale.Instance}}" />

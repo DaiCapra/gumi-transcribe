@@ -9,6 +9,7 @@ public class SettingsControllerTests
     private readonly FakeSettings _settings = new(new AppSettings { ActiveModelId = "tiny" });
     private readonly IFolderOpener _folders = Substitute.For<IFolderOpener>();
     private readonly IStartupRegistration _startup = Substitute.For<IStartupRegistration>();
+    private readonly IAudioDevices _microphones = Substitute.For<IAudioDevices>();
     private readonly SettingsController _controller;
 
     public SettingsControllerTests()
@@ -16,8 +17,10 @@ public class SettingsControllerTests
         var catalog = TestModels.Catalog(
             TestModels.Create("tiny") with { Languages = ["en", "de"], DetectsLanguage = true },
             TestModels.Create("cohere") with { Languages = ["fr", "en"] });
+        _microphones.List().Returns([new AudioDevice("usb", "USB Mic"), new AudioDevice("built-in", "Array Mic")]);
+        _microphones.Default().Returns(new AudioDevice("built-in", "Array Mic"));
         _controller = new SettingsController(
-            _settings.Store, catalog, new AppPaths("C:\\data"), _folders, _startup, Substitute.For<IAppLog>());
+            _settings.Store, catalog, new AppPaths("C:\\data"), _folders, _startup, _microphones, Substitute.For<IAppLog>());
     }
 
     [Fact]
@@ -79,12 +82,49 @@ public class SettingsControllerTests
     }
 
     [Fact]
+    public async Task Lists_Microphones()
+    {
+        var state = await _controller.GetSettingsAsync();
+
+        Assert.Equal([null, "built-in", "usb"], state.Microphones!.Select(m => m.Id));
+        Assert.Equal("Windows default (Array Mic)", state.Microphones![0].Name);
+    }
+
+    [Fact]
+    public async Task Keeps_Unplugged_Microphone()
+    {
+        _settings.Saved = _settings.Saved with { MicrophoneId = "gone" };
+
+        var state = await _controller.GetSettingsAsync();
+
+        Assert.Equal("gone", state.Microphone);
+        Assert.Equal(new MicrophoneOption("gone", "Not connected"), state.Microphones![^1]);
+    }
+
+    [Fact]
+    public async Task Saves_Microphone()
+    {
+        await _controller.SetMicrophoneAsync("usb");
+
+        Assert.Equal("usb", _settings.Saved.MicrophoneId);
+    }
+
+    [Fact]
     public async Task Saves_Use_Gpu()
     {
         await _controller.SetUseGpuAsync(false);
 
         Assert.False(_settings.Saved.UseGpu);
         Assert.False((await _controller.GetSettingsAsync()).UseGpu);
+    }
+
+    [Fact]
+    public async Task Saves_Paste_Text()
+    {
+        await _controller.SetPasteTextAsync(false);
+
+        Assert.False(_settings.Saved.PasteText);
+        Assert.False((await _controller.GetSettingsAsync()).PasteText);
     }
 
     [Fact]

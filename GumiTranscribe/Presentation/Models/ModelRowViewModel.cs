@@ -52,6 +52,10 @@ public sealed partial class ModelRowViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(LanguagesText), nameof(IsMultilingual))]
     public partial IReadOnlyList<string> LanguageNames { get; private set; } = [];
 
+    /// <summary>True when the model has loaded on the GPU on this machine.</summary>
+    [ObservableProperty]
+    public partial bool RanOnGpu { get; private set; }
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Progress), nameof(ProgressText), nameof(DownloadText), nameof(ShowProgress))]
     public partial long DownloadedBytes { get; private set; }
@@ -157,6 +161,7 @@ public sealed partial class ModelRowViewModel : ObservableObject
         {
             LanguageNames = names;
         }
+        RanOnGpu = state.RanOnGpu;
         DownloadedBytes = state.DownloadedBytes;
         Status = state.Status;
         Error = state.Error;

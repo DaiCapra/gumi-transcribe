@@ -9,12 +9,16 @@ public class SettingsViewModelTests
     private static readonly LanguageOption[] _languages =
         [new(null, "Auto"), new("en", "English"), new("de", "German")];
 
+    private static readonly MicrophoneOption[] _microphones =
+        [new(null, "Windows default"), new("usb", "USB Mic")];
+
     private readonly ISettingsController _controller = Substitute.For<ISettingsController>();
     private readonly SettingsViewModel _viewModel;
 
     public SettingsViewModelTests()
     {
-        _controller.GetSettingsAsync().Returns(new SettingsState("de", _languages, "C:\\data", UseGpu: true));
+        _controller.GetSettingsAsync().Returns(
+            new SettingsState("de", _languages, "C:\\data", UseGpu: true, Microphone: "usb", Microphones: _microphones));
         _viewModel = new SettingsViewModel(_controller);
         _viewModel.LoadAsync().GetAwaiter().GetResult();
     }
@@ -49,6 +53,33 @@ public class SettingsViewModelTests
     }
 
     [Fact]
+    public void Shows_Microphone()
+    {
+        Assert.Equal("USB Mic", _viewModel.Microphone?.Name);
+        _controller.DidNotReceive().SetMicrophoneAsync(Arg.Any<string?>());
+    }
+
+    [Fact]
+    public void Saves_Microphone()
+    {
+        _viewModel.Microphone = _viewModel.Microphones[0];
+
+        _controller.Received(1).SetMicrophoneAsync(null);
+    }
+
+    [Fact]
+    public async Task Refreshes_Microphones()
+    {
+        _controller.GetMicrophonesAsync().Returns([.. _microphones, new MicrophoneOption("new", "New Mic")]);
+
+        await _viewModel.RefreshMicrophonesCommand.ExecuteAsync(null);
+
+        Assert.Equal(3, _viewModel.Microphones.Count);
+        Assert.Equal("usb", _viewModel.Microphone?.Id);
+        _controller.DidNotReceive().SetMicrophoneAsync(Arg.Any<string?>());
+    }
+
+    [Fact]
     public void Shows_Gpu_Choice()
     {
         Assert.True(_viewModel.UseGpu);
@@ -61,6 +92,14 @@ public class SettingsViewModelTests
         _viewModel.UseGpu = false;
 
         _controller.Received(1).SetUseGpuAsync(false);
+    }
+
+    [Fact]
+    public void Saves_Paste_Choice()
+    {
+        _viewModel.PasteText = false;
+
+        _controller.Received(1).SetPasteTextAsync(false);
     }
 
     [Fact]

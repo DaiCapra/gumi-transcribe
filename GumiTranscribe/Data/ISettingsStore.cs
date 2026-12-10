@@ -20,6 +20,12 @@ public sealed record AppSettings
     /// <summary>Run the model on the GPU when there is one. The CPU is used otherwise.</summary>
     public bool UseGpu { get; init; } = true;
 
+    /// <summary>Ids of the models that have loaded on the GPU on this machine, which the Models tab marks.</summary>
+    public IReadOnlyList<string> GpuModelIds { get; init; } = [];
+
+    /// <summary>Paste each transcript into the focused app. On by default.</summary>
+    public bool PasteText { get; init; } = true;
+
     /// <summary>Save each transcript to the history folder. Off by default, so nothing is written until asked.</summary>
     public bool HistoryEnabled { get; init; }
 

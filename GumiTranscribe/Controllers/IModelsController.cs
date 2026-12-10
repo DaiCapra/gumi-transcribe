@@ -13,6 +13,7 @@ public enum ModelStatus
 /// <param name="Error">Short message from the last failed download, or null.</param>
 /// <param name="SpeedScore">Rough speed, 0 to 100, higher is faster.</param>
 /// <param name="AccuracyScore">Rough accuracy, 0 to 100, higher is more accurate.</param>
+/// <param name="RanOnGpu">True when the model has loaded on the GPU on this machine.</param>
 public sealed record ModelState(
     string Id,
     string Name,
@@ -23,7 +24,8 @@ public sealed record ModelState(
     string? Error,
     int SpeedScore = 0,
     int AccuracyScore = 0,
-    IReadOnlyList<string>? Languages = null);
+    IReadOnlyList<string>? Languages = null,
+    bool RanOnGpu = false);
 
 /// <summary>
 /// Every method that touches the disk or network is async and does that work off the

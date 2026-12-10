@@ -259,6 +259,26 @@
                                                 </ScrollViewer>
                                             </presentation:HoverPopup.PopupContent>
                                         </presentation:HoverPopup>
+                                        <!-- Shown once the model has loaded on the GPU here. -->
+                                        <Border CornerRadius="3"
+                                                Padding="4,1"
+                                                Margin="4,0,0,0"
+                                                VerticalAlignment="Center"
+                                                Background="Transparent"
+                                                ToolTip="Runs on your GPU"
+                                                Visibility="{Binding RanOnGpu, Converter={StaticResource BoolToVisibility}}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Viewbox Width="11" Height="11" Margin="0,0,4,0" VerticalAlignment="Center">
+                                                    <Path Style="{StaticResource Icon}"
+                                                          Data="{StaticResource ChipIcon}"
+                                                          Stroke="{DynamicResource MutedTextBrush}" />
+                                                </Viewbox>
+                                                <TextBlock Text="GPU"
+                                                           Foreground="{DynamicResource MutedTextBrush}"
+                                                           FontSize="11"
+                                                           VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Border>
                                     </WrapPanel>
                                     <TextBlock Text="{Binding Description}"
                                                Style="{StaticResource SecondaryText}"

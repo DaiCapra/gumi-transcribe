@@ -5,9 +5,9 @@ namespace GumiTranscribe.Controllers;
 
 /// <summary>
 /// Loads the active model ahead of time, so the first clip after starting or switching models isn't slow,
-/// and tracks which model is loading.
+/// tracks which model is loading, and remembers the models that loaded on the GPU.
 /// </summary>
-internal sealed class ModelPreloader(ITranscriber transcriber, IAppLog log)
+internal sealed class ModelPreloader(ITranscriber transcriber, ISettingsStore settings, IAppLog log)
 {
     private readonly object _lock = new();
     private (string? Path, Accelerator Accelerator) _wanted;
@@ -58,6 +58,13 @@ internal sealed class ModelPreloader(ITranscriber transcriber, IAppLog log)
             var started = Stopwatch.GetTimestamp();
             await transcriber.LoadAsync(path!, accelerator);
             log.Write($"Loaded {model.Name} on {transcriber.Device} in {Stopwatch.GetElapsedTime(started).TotalSeconds:F1} s");
+
+            if (transcriber.UsesGpu && !settings.Load().GpuModelIds.Contains(model.Id))
+            {
+                settings.Update(current => current.GpuModelIds.Contains(model.Id)
+                    ? current
+                    : current with { GpuModelIds = [.. current.GpuModelIds, model.Id] });
+            }
         }
         catch (Exception ex)
         {

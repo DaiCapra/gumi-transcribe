@@ -29,6 +29,7 @@ public sealed class DictationController : IDictationController, IDisposable
     private readonly IModelCatalog _catalog;
     private readonly IModelStore _store;
     private readonly IModelsController _models;
+    private readonly ITextPaster _paster;
     private readonly ModelPreloader _preloader;
     private readonly TimeProvider _time;
     private readonly IAppLog _log;
@@ -58,6 +59,7 @@ public sealed class DictationController : IDictationController, IDisposable
         IModelCatalog catalog,
         IModelStore store,
         IModelsController models,
+        ITextPaster paster,
         IAppLog log,
         TimeProvider? time = null)
     {
@@ -68,9 +70,10 @@ public sealed class DictationController : IDictationController, IDisposable
         _catalog = catalog;
         _store = store;
         _models = models;
+        _paster = paster;
         _log = log;
         _time = time ?? TimeProvider.System;
-        _preloader = new ModelPreloader(transcriber, log);
+        _preloader = new ModelPreloader(transcriber, settings, log);
 
         _recorder.Level += OnLevel;
     }
@@ -300,6 +303,23 @@ public sealed class DictationController : IDictationController, IDisposable
         }
     }
 
+    private async Task PasteAsync(string text)
+    {
+        if (!_settings.Load().PasteText)
+        {
+            return;
+        }
+
+        try
+        {
+            await Task.Run(() => _paster.Paste(text));
+        }
+        catch (Exception ex)
+        {
+            _log.Write($"Could not paste the text: {ex.Message}");
+        }
+    }
+
     /// <summary>Closes a cancelled clip's microphone and drops what it recorded.</summary>
     private async Task DiscardAsync(Recording recording)
     {
@@ -342,11 +362,14 @@ public sealed class DictationController : IDictationController, IDisposable
                 return;
             }
 
-            if (Finish(recording, null))
+            if (!Finish(recording, null))
             {
-                Transcribed?.Invoke(new Transcript(
-                    text, recording.StartedAt, duration, model.Id, model.Name, processing, _transcriber.UsesGpu));
+                return;
             }
+
+            Transcribed?.Invoke(new Transcript(
+                text, recording.StartedAt, duration, model.Id, model.Name, processing, _transcriber.UsesGpu));
+            await PasteAsync(text);
         }
         catch (OperationCanceledException) when (recording.Cancelled.IsCancellationRequested)
         {

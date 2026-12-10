@@ -136,6 +136,27 @@ public class ModelsControllerTests
         return finish;
     }
 
+    [Fact]
+    public void Marks_Gpu_Models()
+    {
+        _settings.Saved = new AppSettings { GpuModelIds = ["base"] };
+
+        Assert.False(State("tiny").RanOnGpu);
+        Assert.True(State("base").RanOnGpu);
+    }
+
+    [Fact]
+    public void Refreshes_On_New_Gpu_Model()
+    {
+        var raised = false;
+        _controller.Changed += (_, _) => raised = true;
+        _settings.Saved = new AppSettings { GpuModelIds = ["tiny"] };
+
+        _settings.RaiseChanged();
+
+        Assert.True(raised);
+    }
+
     private ModelState State(string id) =>
         _controller.GetModelsAsync().GetAwaiter().GetResult().Single(m => m.Id == id);
 }

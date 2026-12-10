@@ -10,11 +10,12 @@ public class ModelPreloaderTests
     private static readonly ModelInfo _tiny = TestModels.Create("tiny");
 
     private readonly ITranscriber _transcriber = Substitute.For<ITranscriber>();
+    private readonly FakeSettings _settings = new();
     private readonly ModelPreloader _preloader;
 
     public ModelPreloaderTests()
     {
-        _preloader = new ModelPreloader(_transcriber, Substitute.For<IAppLog>());
+        _preloader = new ModelPreloader(_transcriber, _settings.Store, Substitute.For<IAppLog>());
     }
 
     [Fact]
@@ -45,5 +46,23 @@ public class ModelPreloaderTests
         await _preloader.LoadAsync(null, null, Accelerator.Gpu);
 
         await _transcriber.Received(1).UnloadAsync();
+    }
+
+    [Fact]
+    public async Task Remembers_Gpu_Model()
+    {
+        _transcriber.UsesGpu.Returns(true);
+
+        await _preloader.LoadAsync(_tiny, "tiny.bin", Accelerator.Gpu);
+
+        Assert.Equal(["tiny"], _settings.Saved.GpuModelIds);
+    }
+
+    [Fact]
+    public async Task Skips_Cpu_Model()
+    {
+        await _preloader.LoadAsync(_tiny, "tiny.bin", Accelerator.Cpu);
+
+        Assert.Empty(_settings.Saved.GpuModelIds);
     }
 }

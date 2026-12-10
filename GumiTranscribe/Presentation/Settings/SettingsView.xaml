@@ -16,10 +16,23 @@
             <languages:LanguagePicker DataContext="{Binding LanguagePicker}"
                                       ToolTip="The language you speak. Lists the active model's languages." />
 
+            <TextBlock Text="Microphone" Margin="0,24,0,6" />
+            <ComboBox ItemsSource="{Binding Microphones}"
+                      DisplayMemberPath="Name"
+                      SelectedItem="{Binding Microphone}"
+                      DropDownOpened="OnMicrophonesOpened"
+                      ToolTip="Windows default follows the microphone chosen in Windows sound settings." />
+
             <CheckBox IsChecked="{Binding UseGpu}"
                       ToolTip="Falls back to the CPU when there is no GPU."
                       Margin="0,24,0,0">
                 <TextBlock Text="Use GPU" />
+            </CheckBox>
+
+            <CheckBox IsChecked="{Binding PasteText}"
+                      ToolTip="Pastes with Ctrl+V into the app you're typing in. The text stays on the clipboard."
+                      Margin="0,12,0,0">
+                <TextBlock Text="Paste text into the focused app" />
             </CheckBox>
 
             <CheckBox IsChecked="{Binding StartWithWindows}" Margin="0,12,0,0">

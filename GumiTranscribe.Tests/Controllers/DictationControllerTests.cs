@@ -16,6 +16,7 @@ public class DictationControllerTests
     private readonly ITranscriber _transcriber = Substitute.For<ITranscriber>();
     private readonly IModelStore _store = Substitute.For<IModelStore>();
     private readonly IAppLog _log = Substitute.For<IAppLog>();
+    private readonly ITextPaster _paster = Substitute.For<ITextPaster>();
     private readonly FakeSettings _settings = new(new AppSettings { ActiveModelId = "tiny", MicrophoneId = "mic-1" });
     private readonly DictationController _controller;
     private readonly List<Transcript> _transcripts = [];
@@ -29,7 +30,7 @@ public class DictationControllerTests
 
         _controller = new DictationController(
             _hook, _recorder, _transcriber, _settings.Store, TestModels.Catalog(_tiny), _store,
-            Substitute.For<IModelsController>(), _log);
+            Substitute.For<IModelsController>(), _paster, _log);
         _controller.Transcribed += _transcripts.Add;
     }
 
@@ -56,6 +57,24 @@ public class DictationControllerTests
 
         Assert.Equal("hello world", Assert.Single(_transcripts).Text);
         Assert.Equal(DictationStatus.Idle, _controller.State.Status);
+    }
+
+    [Fact]
+    public async Task Pastes_Text()
+    {
+        await RecordAsync();
+
+        _paster.Received(1).Paste("hello world");
+    }
+
+    [Fact]
+    public async Task Skips_Paste_When_Off()
+    {
+        _settings.Saved = _settings.Saved with { PasteText = false };
+
+        await RecordAsync();
+
+        _paster.DidNotReceive().Paste(Arg.Any<string>());
     }
 
     [Fact]

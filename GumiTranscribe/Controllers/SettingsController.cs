@@ -12,6 +12,7 @@ public sealed class SettingsController : ISettingsController
     private readonly AppPaths _paths;
     private readonly IFolderOpener _folders;
     private readonly IStartupRegistration _startup;
+    private readonly IAudioDevices _microphones;
     private readonly IAppLog _log;
     private readonly object _lock = new();
     private string? _activeModelId;
@@ -22,6 +23,7 @@ public sealed class SettingsController : ISettingsController
         AppPaths paths,
         IFolderOpener folders,
         IStartupRegistration startup,
+        IAudioDevices microphones,
         IAppLog log)
     {
         _settings = settings;
@@ -29,6 +31,7 @@ public sealed class SettingsController : ISettingsController
         _paths = paths;
         _folders = folders;
         _startup = startup;
+        _microphones = microphones;
         _log = log;
 
         var current = settings.Load();
@@ -55,7 +58,20 @@ public sealed class SettingsController : ISettingsController
             current.UseGpu,
             _startup.IsEnabled,
             current.MinimizeToTray,
-            current.StartMinimized);
+            current.StartMinimized,
+            current.PasteText,
+            current.MicrophoneId,
+            Microphones(current.MicrophoneId));
+    });
+
+    public Task<IReadOnlyList<MicrophoneOption>> GetMicrophonesAsync() =>
+        Task.Run(() => Microphones(_settings.Load().MicrophoneId));
+
+    public Task SetMicrophoneAsync(string? id) => Task.Run(() =>
+    {
+        var name = id is null ? "the Windows default" : _microphones.List().FirstOrDefault(device => device.Id == id)?.Name ?? id;
+        _settings.Update(current => current with { MicrophoneId = id });
+        _log.Write($"Recording from {name}");
     });
 
     public Task SetLanguageAsync(string? code) => SaveAsync(
@@ -65,6 +81,10 @@ public sealed class SettingsController : ISettingsController
     public Task SetUseGpuAsync(bool useGpu) => SaveAsync(
         current => current with { UseGpu = useGpu },
         useGpu ? "Using the GPU when there is one" : "Using the CPU");
+
+    public Task SetPasteTextAsync(bool paste) => SaveAsync(
+        current => current with { PasteText = paste },
+        paste ? "Pasting text into the focused app" : "Not pasting text");
 
     public Task SetStartWithWindowsAsync(bool enabled) => Task.Run(() =>
     {
@@ -112,6 +132,31 @@ public sealed class SettingsController : ISettingsController
         return LanguageOrder.EnglishFirst(codes.Select(code => new LanguageOption(code, LanguageName.Of(code))), option => option.Name)
             .Prepend(new LanguageOption(null, automatic))
             .ToList();
+    }
+
+    /// <summary>
+    /// The Windows default first, named after the device it is now, then the connected microphones by name. A saved
+    /// microphone that is unplugged stays listed as not connected, so the choice isn't lost.
+    /// </summary>
+    private IReadOnlyList<MicrophoneOption> Microphones(string? savedId)
+    {
+        var current = _microphones.Default();
+        var options = new List<MicrophoneOption>
+        {
+            new(null, current is null ? "Windows default" : $"Windows default ({current.Name})"),
+        };
+        var devices = _microphones.List();
+
+        options.AddRange(devices
+            .OrderBy(device => device.Name, StringComparer.CurrentCultureIgnoreCase)
+            .Select(device => new MicrophoneOption(device.Id, device.Name)));
+
+        if (savedId is not null && devices.All(device => device.Id != savedId))
+        {
+            options.Add(new MicrophoneOption(savedId, "Not connected"));
+        }
+
+        return options;
     }
 
     private Task SaveAsync(Func<AppSettings, AppSettings> change, string message) => Task.Run(() =>

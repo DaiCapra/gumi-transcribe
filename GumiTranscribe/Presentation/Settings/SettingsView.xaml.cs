@@ -6,4 +6,7 @@ public partial class SettingsView : LoadingView
     {
         InitializeComponent();
     }
+
+    private void OnMicrophonesOpened(object? sender, EventArgs e) =>
+        (DataContext as SettingsViewModel)?.RefreshMicrophonesCommand.Execute(null);
 }

@@ -50,25 +50,29 @@ public class RecordingOverlayViewModelTests
     }
 
     [Fact]
-    public void Draws_Loudest_Level()
+    public void Rises_With_Voice()
     {
-        _dictation.LevelChanged += Raise.Event<Action<float>>(0.1f);
-        _dictation.LevelChanged += Raise.Event<Action<float>>(1f);
+        Speak(ticks: 20);
 
-        _viewModel.Tick();
-
-        Assert.Equal(1, _viewModel.Bars[^1].Value);
+        Assert.True(_viewModel.Bars[3].Value > 0.9);
     }
 
     [Fact]
-    public void Scrolls_Bars_Left()
+    public void Falls_Slowly()
     {
-        _viewModel.AddLevel(1f);
-        _viewModel.Tick();
+        Speak(ticks: 20);
+
         _viewModel.Tick();
 
-        Assert.Equal(1, _viewModel.Bars[^2].Value);
-        Assert.Equal(0, _viewModel.Bars[^1].Value);
+        Assert.True(_viewModel.Bars[3].Value > 0.8);
+    }
+
+    [Fact]
+    public void Tallest_In_Middle()
+    {
+        Speak(ticks: 20);
+
+        Assert.True(_viewModel.Bars[3].Value > _viewModel.Bars[0].Value);
     }
 
     [Fact]
@@ -94,6 +98,15 @@ public class RecordingOverlayViewModelTests
     public void Silence_Is_Empty()
     {
         Assert.Equal(0, RecordingOverlayViewModel.Scale(0.001f));
+    }
+
+    private void Speak(int ticks)
+    {
+        for (var i = 0; i < ticks; i++)
+        {
+            _dictation.LevelChanged += Raise.Event<Action<float>>(1f);
+            _viewModel.Tick();
+        }
     }
 
     private void SetStatus(DictationStatus status) =>
