@@ -13,7 +13,7 @@ public sealed class AudioDevices : IAudioDevices
         {
             using (device)
             {
-                devices.Add(new AudioDevice(device.ID, device.FriendlyName));
+                devices.Add(ToAudioDevice(device));
             }
         }
 
@@ -25,8 +25,10 @@ public sealed class AudioDevices : IAudioDevices
         using var enumerator = new MMDeviceEnumerator();
         using var device = DefaultMicrophone(enumerator);
 
-        return device is null ? null : new AudioDevice(device.ID, device.FriendlyName);
+        return device is null ? null : ToAudioDevice(device);
     }
+
+    private static AudioDevice ToAudioDevice(MMDevice device) => new(device.ID, device.FriendlyName);
 
     /// <summary>The Windows default microphone, or null when none is connected. The caller disposes it.</summary>
     internal static MMDevice? DefaultMicrophone(MMDeviceEnumerator enumerator) =>

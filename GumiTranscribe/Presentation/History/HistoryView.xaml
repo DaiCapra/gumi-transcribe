@@ -18,13 +18,13 @@
         <StackPanel>
             <ContentControl Content="{loc:Text Tab_History}"
                             Style="{StaticResource PageTitle}"
-                            presentation:ControlIcon.Data="{StaticResource ClockIcon}" />
+                            presentation:ControlIcon.Glyph="{StaticResource ClockIcon}" />
 
             <!-- Search -->
-            <TextBox MinWidth="400"
+            <TextBox Style="{StaticResource SearchBox}"
+                     MinWidth="400"
                      Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                     controls:Placeholder.Text="{loc:Text History_Search}"
-                     presentation:ControlIcon.Data="{StaticResource SearchIcon}">
+                     controls:Placeholder.Text="{loc:Text History_Search}">
                 <TextBox.InputBindings>
                     <KeyBinding Key="Escape" Command="{Binding ClearSearchCommand}" />
                 </TextBox.InputBindings>
@@ -70,7 +70,7 @@
                                    VerticalAlignment="Center" />
                         <Button Grid.Column="1"
                                 Content="{loc:Text Copy}"
-                                presentation:ControlIcon.Data="{StaticResource CopyIcon}"
+                                presentation:ControlIcon.Glyph="{StaticResource CopyIcon}"
                                 Command="{Binding CopyCommand}"
                                 presentation:Motion.Confirm="{loc:Text Log_Copied}"
                                 Margin="12,0,0,0" />
@@ -87,11 +87,10 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Orientation="Horizontal">
-                    <CheckBox IsChecked="{Binding SaveHistory}"
+                    <CheckBox Content="{loc:Text History_Save}"
+                              IsChecked="{Binding SaveHistory}"
                               ToolTip="{loc:Text History_Save_ToolTip}"
-                              VerticalAlignment="Center">
-                        <TextBlock Text="{loc:Text History_Save}" />
-                    </CheckBox>
+                              VerticalAlignment="Center" />
 
                     <TextBlock Text="{loc:Text History_Keep}"
                                Margin="24,0,8,0"
@@ -107,7 +106,7 @@
 
                 <Button Grid.Column="2"
                         Content="{loc:Text Clear}"
-                        presentation:ControlIcon.Data="{StaticResource TrashIcon}"
+                        presentation:ControlIcon.Glyph="{StaticResource TrashIcon}"
                         presentation:Motion.CommandAfterFade="{Binding ClearCommand}"
                         presentation:Motion.FadeTarget="{Binding ElementName=HistoryList}"
                         Visibility="{Binding HasItems, Converter={StaticResource BoolToVisibility}}" />

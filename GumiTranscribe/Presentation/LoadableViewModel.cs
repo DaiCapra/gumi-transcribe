@@ -49,8 +49,29 @@ public abstract partial class LoadableViewModel : ObservableObject
         }
     }
 
-    /// <summary>Runs the save, unless the change came from <see cref="ShowSaved"/>.</summary>
-    protected Task SaveUnlessShowingAsync(Func<Task> save) => _showingSaved ? Task.CompletedTask : save();
+    /// <summary>
+    /// Runs the save, unless the change came from <see cref="ShowSaved"/>. For a setting's change handler.
+    /// </summary>
+    // async void is safe here: a failure reaches the app's UI-thread error handler, which logs it.
+    protected async void Save(Func<Task> save)
+    {
+        if (!_showingSaved)
+        {
+            await save();
+        }
+    }
+
+    /// <summary>
+    /// Fetches the content again on the UI thread, once it has been loaded. For a controller's change event,
+    /// which can come from any thread.
+    /// </summary>
+    protected void RefreshWhenLoaded(Func<Task> refresh)
+    {
+        if (IsLoaded)
+        {
+            OnUiThread(() => _ = refresh());
+        }
+    }
 
     private async Task LoadOnceAsync()
     {

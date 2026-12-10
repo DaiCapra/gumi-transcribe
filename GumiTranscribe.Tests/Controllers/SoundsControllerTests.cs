@@ -9,7 +9,7 @@ public class SoundsControllerTests
 {
     private readonly IDictationController _dictation = Substitute.For<IDictationController>();
     private readonly ISoundPlayer _player = Substitute.For<ISoundPlayer>();
-    private readonly FakeSettings _settings = new();
+    private readonly FakeSettings _settings = new(new AppSettings { PlaySounds = true });
     private readonly SoundsController _controller;
 
     public SoundsControllerTests()
@@ -53,9 +53,12 @@ public class SoundsControllerTests
     }
 
     [Fact]
+    public void Off_By_Default() => Assert.False(new AppSettings().PlaySounds);
+
+    [Fact]
     public async Task Plays_Chosen_File()
     {
-        _settings.Saved = new AppSettings { StartSoundFile = "C:\\beep.wav" };
+        _settings.Saved = new AppSettings { PlaySounds = true, StartSoundFile = "C:\\beep.wav" };
 
         await ChangeStateAsync(DictationStatus.Recording);
 
@@ -65,7 +68,7 @@ public class SoundsControllerTests
     [Fact]
     public async Task Falls_Back_To_Default()
     {
-        _settings.Saved = new AppSettings { StartSoundFile = "C:\\gone.wav" };
+        _settings.Saved = new AppSettings { PlaySounds = true, StartSoundFile = "C:\\gone.wav" };
         _player.When(player => player.Play(Sound.Start, "C:\\gone.wav", Arg.Any<double>())).Throw(new SoundFileException("missing"));
 
         await ChangeStateAsync(DictationStatus.Recording);
@@ -74,9 +77,20 @@ public class SoundsControllerTests
     }
 
     [Fact]
+    public async Task Survives_Missing_Speakers()
+    {
+        _player.When(player => player.Play(Arg.Any<Sound>(), Arg.Any<string?>(), Arg.Any<double>()))
+            .Throw(new AudioDeviceException("no speakers"));
+
+        await ChangeStateAsync(DictationStatus.Recording);
+
+        Assert.True(_controller.Played.IsCompletedSuccessfully);
+    }
+
+    [Fact]
     public async Task Plays_At_Saved_Volume()
     {
-        _settings.Saved = new AppSettings { SoundVolume = 30 };
+        _settings.Saved = new AppSettings { PlaySounds = true, SoundVolume = 30 };
 
         await ChangeStateAsync(DictationStatus.Recording);
 

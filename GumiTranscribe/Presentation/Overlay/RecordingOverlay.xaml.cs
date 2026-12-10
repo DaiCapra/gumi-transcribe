@@ -109,8 +109,10 @@ public partial class RecordingOverlay : Window
         // Where last time's accented words now start, as words may have been cut from the front.
         var accentFrom = Math.Max(0, _accentFrom - match.Start);
 
-        var text = (Brush)FindResource("TextBrush");
         var muted = (Brush)FindResource("MutedTextBrush");
+
+        // Finished words sit a touch below full text brightness, so they don't glare.
+        var text = Blend((SolidColorBrush)FindResource("TextBrush"), (SolidColorBrush)muted, 0.1);
         var highlight = ((SolidColorBrush)FindResource("SelectionBrush")).Color;
 
         // When new words arrive, last time's accented words settle into their color.
@@ -179,6 +181,17 @@ public partial class RecordingOverlay : Window
             last = new Run(text) { Foreground = brush, FontWeight = weight };
             PartialLines.Inlines.Add(last);
         }
+    }
+
+    /// <summary>A brush <paramref name="amount"/> of the way from <paramref name="from"/> to <paramref name="to"/>.</summary>
+    private static SolidColorBrush Blend(SolidColorBrush from, SolidColorBrush to, double amount)
+    {
+        static byte Mix(byte a, byte b, double t) => (byte)Math.Round(a + (b - a) * t);
+
+        var (a, b) = (from.Color, to.Color);
+        var brush = new SolidColorBrush(Color.FromArgb(Mix(a.A, b.A, amount), Mix(a.R, b.R, amount), Mix(a.G, b.G, amount), Mix(a.B, b.B, amount)));
+        brush.Freeze();
+        return brush;
     }
 
     private static string[] Words(string text) => text.Split(' ', StringSplitOptions.RemoveEmptyEntries);

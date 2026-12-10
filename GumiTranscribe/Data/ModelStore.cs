@@ -4,7 +4,6 @@ namespace GumiTranscribe.Data;
 
 public sealed class ModelStore(AppPaths paths) : IModelStore
 {
-
     public bool IsDownloaded(ModelInfo model) => File.Exists(GetPath(model));
 
     public long GetPartialSize(ModelInfo model)

@@ -28,8 +28,7 @@ public sealed partial class HotKeyViewModel : LoadableViewModel
 
     protected override Task LoadContentAsync() => RefreshAsync();
 
-    // async void is safe here: a failure reaches the app's UI-thread error handler, which logs it.
-    async partial void OnConsumeChanged(bool value) => await SaveUnlessShowingAsync(() => _controller.SetConsumeAsync(value));
+    partial void OnConsumeChanged(bool value) => Save(() => _controller.SetConsumeAsync(value));
 
     /// <summary>
     /// The shortcut box got focus: stop the hotkey so pressing it is recorded instead of starting a recording,
@@ -90,13 +89,7 @@ public sealed partial class HotKeyViewModel : LoadableViewModel
     }
 
     // Shows a combination saved elsewhere, such as by resetting all settings.
-    private void OnChanged(object? sender, EventArgs e)
-    {
-        if (IsLoaded)
-        {
-            OnUiThread(() => _ = RefreshAsync());
-        }
-    }
+    private void OnChanged(object? sender, EventArgs e) => RefreshWhenLoaded(RefreshAsync);
 
     private async Task RefreshAsync()
     {

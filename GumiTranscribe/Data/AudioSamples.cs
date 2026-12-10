@@ -1,6 +1,4 @@
 using System.Buffers.Binary;
-using NAudio.Wave;
-using NAudio.Wave.SampleProviders;
 
 namespace GumiTranscribe.Data;
 
@@ -42,27 +40,6 @@ public static class AudioSamples
         }
 
         return mono;
-    }
-
-    /// <summary>Converts mono samples from one sample rate to another, with filtering so high pitches don't alias.</summary>
-    public static float[] Resample(float[] samples, int fromRate, int toRate = WhisperSampleRate)
-    {
-        if (fromRate == toRate || samples.Length == 0)
-        {
-            return (float[])samples.Clone();
-        }
-
-        var resampler = new WdlResamplingSampleProvider(new ArraySampleProvider(samples, fromRate), toRate);
-        var result = new List<float>((int)((long)samples.Length * toRate / fromRate) + 1024);
-        var buffer = new float[4096];
-        int read;
-
-        while ((read = resampler.Read(buffer)) > 0)
-        {
-            result.AddRange(buffer.AsSpan(0, read));
-        }
-
-        return result.ToArray();
     }
 
     /// <summary>
@@ -154,20 +131,4 @@ public static class AudioSamples
             (SampleEncoding.Pcm, 32) => BinaryPrimitives.ReadInt32LittleEndian(bytes) / 2147483648f,
             _ => throw new NotSupportedException($"{format.BitsPerSample}-bit {format.Encoding} audio is not supported."),
         };
-
-    private sealed class ArraySampleProvider(float[] samples, int sampleRate) : ISampleProvider
-    {
-        private int _position;
-
-        public WaveFormat WaveFormat { get; } = WaveFormat.CreateIeeeFloatWaveFormat(sampleRate, 1);
-
-        public int Read(Span<float> buffer)
-        {
-            var count = Math.Min(buffer.Length, samples.Length - _position);
-            samples.AsSpan(_position, count).CopyTo(buffer);
-            _position += count;
-
-            return count;
-        }
-    }
 }

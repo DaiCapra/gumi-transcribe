@@ -45,24 +45,6 @@ public class AudioSamplesTests
     }
 
     [Fact]
-    public void Resamples_To_16k()
-    {
-        var oneSecond = new float[48000];
-
-        var resampled = AudioSamples.Resample(oneSecond, 48000);
-
-        Assert.InRange(resampled.Length, 15900, 16100);
-    }
-
-    [Fact]
-    public void Keeps_16k_Unchanged()
-    {
-        float[] samples = [0.1f, 0.2f];
-
-        Assert.Equal(samples, AudioSamples.Resample(samples, 16000));
-    }
-
-    [Fact]
     public void Pads_Short_Clip()
     {
         var padded = AudioSamples.PadForWhisper([0.5f]);

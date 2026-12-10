@@ -58,6 +58,9 @@
   <ItemGroup>
     <!-- Written by the GumiTranscribe.Benchmark tool. -->
     <EmbeddedResource Include="Data\benchmarks.json" LogicalName="benchmarks.json" />
+    <!-- Made from Kenney's bong_001 (CC0); see THIRD-PARTY-NOTICES.md. -->
+    <EmbeddedResource Include="Data\Sounds\start.wav" LogicalName="sounds/start.wav" />
+    <EmbeddedResource Include="Data\Sounds\stop.wav" LogicalName="sounds/stop.wav" />
   </ItemGroup>
 
   <ItemGroup>

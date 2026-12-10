@@ -96,41 +96,39 @@ public sealed partial class SettingsViewModel : LoadableViewModel
     // async void is safe here: a failure reaches the app's UI-thread error handler, which logs it.
     private async void OnLanguagePicked(object? sender, string? code) => await _controller.SetLanguageAsync(code);
 
-    async partial void OnMicrophoneChanged(MicrophoneOption? value)
+    partial void OnMicrophoneChanged(MicrophoneOption? value)
     {
         if (value is not null)
         {
-            await SaveUnlessShowingAsync(() => _controller.SetMicrophoneAsync(value.Id));
+            Save(() => _controller.SetMicrophoneAsync(value.Id));
         }
     }
 
-    async partial void OnUseGpuChanged(bool value) => await SaveUnlessShowingAsync(() => _controller.SetUseGpuAsync(value));
+    partial void OnUseGpuChanged(bool value) => Save(() => _controller.SetUseGpuAsync(value));
 
-    async partial void OnSkipSilenceChanged(bool value) => await SaveUnlessShowingAsync(() => _controller.SetSkipSilenceAsync(value));
+    partial void OnSkipSilenceChanged(bool value) => Save(() => _controller.SetSkipSilenceAsync(value));
 
-    async partial void OnTranscribeWhileSpeakingChanged(bool value) =>
-        await SaveUnlessShowingAsync(() => _controller.SetTranscribeWhileSpeakingAsync(value));
+    partial void OnTranscribeWhileSpeakingChanged(bool value) => Save(() => _controller.SetTranscribeWhileSpeakingAsync(value));
 
-    async partial void OnShowTextWhileSpeakingChanged(bool value) =>
-        await SaveUnlessShowingAsync(() => _controller.SetShowTextWhileSpeakingAsync(value));
+    partial void OnShowTextWhileSpeakingChanged(bool value) => Save(() => _controller.SetShowTextWhileSpeakingAsync(value));
 
-    async partial void OnPasteWhereStartedChanged(bool value) => await SaveUnlessShowingAsync(() => _controller.SetPasteWhereStartedAsync(value));
+    partial void OnPasteWhereStartedChanged(bool value) => Save(() => _controller.SetPasteWhereStartedAsync(value));
 
-    async partial void OnPasteTextChanged(bool value) => await SaveUnlessShowingAsync(() => _controller.SetPasteTextAsync(value));
+    partial void OnPasteTextChanged(bool value) => Save(() => _controller.SetPasteTextAsync(value));
 
-    async partial void OnStartWithWindowsChanged(bool value) => await SaveUnlessShowingAsync(() => _controller.SetStartWithWindowsAsync(value));
+    partial void OnStartWithWindowsChanged(bool value) => Save(() => _controller.SetStartWithWindowsAsync(value));
 
-    async partial void OnMinimizeToTrayChanged(bool value) => await SaveUnlessShowingAsync(() => _controller.SetMinimizeToTrayAsync(value));
+    partial void OnMinimizeToTrayChanged(bool value) => Save(() => _controller.SetMinimizeToTrayAsync(value));
 
-    async partial void OnStartMinimizedChanged(bool value) => await SaveUnlessShowingAsync(() => _controller.SetStartMinimizedAsync(value));
+    partial void OnStartMinimizedChanged(bool value) => Save(() => _controller.SetStartMinimizedAsync(value));
 
-    async partial void OnAnimationsChanged(bool value) => await SaveUnlessShowingAsync(() => _controller.SetAnimationsAsync(value));
+    partial void OnAnimationsChanged(bool value) => Save(() => _controller.SetAnimationsAsync(value));
 
-    async partial void OnDisplayLanguageChanged(LanguageOption? value)
+    partial void OnDisplayLanguageChanged(LanguageOption? value)
     {
         if (value is not null)
         {
-            await SaveUnlessShowingAsync(() => _controller.SetDisplayLanguageAsync(value.Code));
+            Save(() => _controller.SetDisplayLanguageAsync(value.Code));
         }
     }
 
@@ -196,13 +194,7 @@ public sealed partial class SettingsViewModel : LoadableViewModel
         Microphone = microphones.FirstOrDefault(option => option.Id == id) ?? microphones.FirstOrDefault();
     }
 
-    private void OnLanguagesChanged(object? sender, EventArgs e)
-    {
-        if (IsLoaded)
-        {
-            OnUiThread(() => _ = RefreshAsync());
-        }
-    }
+    private void OnLanguagesChanged(object? sender, EventArgs e) => RefreshWhenLoaded(RefreshAsync);
 
     private async Task RefreshAsync() => Show(await _controller.GetSettingsAsync());
 
@@ -219,10 +211,7 @@ public sealed partial class SettingsViewModel : LoadableViewModel
             OnPropertyChanged(nameof(StartMinimized));
         });
 
-        if (IsLoaded)
-        {
-            _ = RefreshAsync();
-        }
+        RefreshWhenLoaded(RefreshAsync);
     }
 
     private static IReadOnlyList<Choice> MinimizeChoices() =>

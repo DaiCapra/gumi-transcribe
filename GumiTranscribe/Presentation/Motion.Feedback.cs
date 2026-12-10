@@ -38,19 +38,16 @@ public static partial class Motion
     /// On a button: the content shown for a moment after each click, such as a check icon or "Copied",
     /// before the button's own content comes back. It shows even with animations off, as it says the click worked.
     /// </summary>
-    public static readonly DependencyProperty ConfirmProperty = DependencyProperty.RegisterAttached(
-        "Confirm", typeof(object), typeof(Motion), new PropertyMetadata(null, OnConfirmChanged));
+    public static readonly DependencyProperty ConfirmProperty = Attached<object>("Confirm", OnConfirmChanged);
 
     public static object? GetConfirm(DependencyObject element) => element.GetValue(ConfirmProperty);
 
     public static void SetConfirm(DependencyObject element, object? value) => element.SetValue(ConfirmProperty, value);
 
     /// <summary>The button's own content while it shows its confirmation: a binding or a plain value.</summary>
-    private static readonly DependencyProperty ConfirmRestoreProperty = DependencyProperty.RegisterAttached(
-        "ConfirmRestore", typeof(object), typeof(Motion));
+    private static readonly DependencyProperty ConfirmRestoreProperty = Attached<object>("ConfirmRestore");
 
-    private static readonly DependencyProperty ConfirmTimerProperty = DependencyProperty.RegisterAttached(
-        "ConfirmTimer", typeof(DispatcherTimer), typeof(Motion));
+    private static readonly DependencyProperty ConfirmTimerProperty = Attached<DispatcherTimer>("ConfirmTimer");
 
     private static void OnConfirmChanged(DependencyObject element, DependencyPropertyChangedEventArgs e)
     {
@@ -107,8 +104,7 @@ public static partial class Motion
     }
 
     /// <summary>Grows the element in from a little smaller each time this turns true, e.g. a check mark.</summary>
-    public static readonly DependencyProperty PopProperty = DependencyProperty.RegisterAttached(
-        "Pop", typeof(bool), typeof(Motion), new PropertyMetadata(false, OnPopChanged));
+    public static readonly DependencyProperty PopProperty = Attached<bool>("Pop", OnPopChanged);
 
     public static bool GetPop(DependencyObject element) => (bool)element.GetValue(PopProperty);
 
@@ -138,9 +134,7 @@ public static partial class Motion
         }
 
         var scale = ScaleOf(target, BottomCenter);
-        var shrink = new DoubleAnimation(PopDownScale, 1, QuickDuration) { EasingFunction = EaseOut };
-        Start(scale, ScaleTransform.ScaleXProperty, shrink);
-        Start(scale, ScaleTransform.ScaleYProperty, shrink.Clone());
+        StartScale(scale, new DoubleAnimation(PopDownScale, 1, QuickDuration) { EasingFunction = EaseOut });
     }
 
     private static void PopCentered(FrameworkElement target)
@@ -151,10 +145,8 @@ public static partial class Motion
         }
 
         var scale = ScaleOf(target, Center);
-        var grow = new DoubleAnimation(0.6, 1, QuickDuration) { EasingFunction = PopEase };
-        Start(scale, ScaleTransform.ScaleXProperty, grow);
-        Start(scale, ScaleTransform.ScaleYProperty, grow.Clone());
-        Start(target, UIElement.OpacityProperty, new DoubleAnimation(0, 1, QuickDuration) { EasingFunction = EaseOut });
+        StartScale(scale, new DoubleAnimation(0.6, 1, QuickDuration) { EasingFunction = PopEase });
+        Start(target, UIElement.OpacityProperty, Appear(QuickDuration));
     }
 
     private static readonly Duration WordFadeDuration = TimeSpan.FromMilliseconds(350);
@@ -195,8 +187,7 @@ public static partial class Motion
     }
 
     /// <summary>Fades the element softly in and out, over and over, while it is shown, e.g. a recording dot.</summary>
-    public static readonly DependencyProperty PulseProperty = DependencyProperty.RegisterAttached(
-        "Pulse", typeof(bool), typeof(Motion), new PropertyMetadata(false, OnPulseChanged));
+    public static readonly DependencyProperty PulseProperty = Attached<bool>("Pulse", OnPulseChanged);
 
     public static bool GetPulse(DependencyObject element) => (bool)element.GetValue(PulseProperty);
 
@@ -242,8 +233,7 @@ public static partial class Motion
     /// <summary>
     /// On a progress bar, in place of binding Value: the bar glides to each new value instead of jumping.
     /// </summary>
-    public static readonly DependencyProperty SmoothValueProperty = DependencyProperty.RegisterAttached(
-        "SmoothValue", typeof(double), typeof(Motion), new PropertyMetadata(0.0, OnSmoothValueChanged));
+    public static readonly DependencyProperty SmoothValueProperty = Attached<double>("SmoothValue", OnSmoothValueChanged);
 
     public static double GetSmoothValue(DependencyObject element) => (double)element.GetValue(SmoothValueProperty);
 
@@ -265,15 +255,13 @@ public static partial class Motion
     /// On a button, in place of Command: the command to run once the row the button is in has faded and closed,
     /// or once <see cref="FadeTargetProperty"/> has faded. Runs at once with animations off.
     /// </summary>
-    public static readonly DependencyProperty CommandAfterFadeProperty = DependencyProperty.RegisterAttached(
-        "CommandAfterFade", typeof(ICommand), typeof(Motion), new PropertyMetadata(null, OnCommandAfterFadeChanged));
+    public static readonly DependencyProperty CommandAfterFadeProperty = Attached<ICommand>("CommandAfterFade", OnCommandAfterFadeChanged);
 
     public static ICommand? GetCommandAfterFade(DependencyObject element) => (ICommand?)element.GetValue(CommandAfterFadeProperty);
 
     public static void SetCommandAfterFade(DependencyObject element, ICommand? value) => element.SetValue(CommandAfterFadeProperty, value);
 
-    public static readonly DependencyProperty CommandAfterFadeParameterProperty = DependencyProperty.RegisterAttached(
-        "CommandAfterFadeParameter", typeof(object), typeof(Motion));
+    public static readonly DependencyProperty CommandAfterFadeParameterProperty = Attached<object>("CommandAfterFadeParameter");
 
     public static object? GetCommandAfterFadeParameter(DependencyObject element) => element.GetValue(CommandAfterFadeParameterProperty);
 
@@ -283,8 +271,7 @@ public static partial class Motion
     /// What fades before <see cref="CommandAfterFadeProperty"/> runs, when not the button's row: a list, which comes
     /// back as soon as its items change.
     /// </summary>
-    public static readonly DependencyProperty FadeTargetProperty = DependencyProperty.RegisterAttached(
-        "FadeTarget", typeof(ItemsControl), typeof(Motion));
+    public static readonly DependencyProperty FadeTargetProperty = Attached<ItemsControl>("FadeTarget");
 
     public static ItemsControl? GetFadeTarget(DependencyObject element) => (ItemsControl?)element.GetValue(FadeTargetProperty);
 

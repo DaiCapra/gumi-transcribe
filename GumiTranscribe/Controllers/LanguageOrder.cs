@@ -5,8 +5,6 @@ public static class LanguageOrder
 {
     public const string English = "English";
 
-    public static IEnumerable<string> EnglishFirst(IEnumerable<string> names) => EnglishFirst(names, name => name);
-
     /// <summary>Language codes, A to Z by English name, with no place kept for English.</summary>
     public static IReadOnlyList<string> ByEnglishName(IEnumerable<string> codes) =>
         codes.OrderBy(LanguageName.Of, StringComparer.CurrentCulture).ToList();

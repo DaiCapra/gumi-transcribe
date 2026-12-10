@@ -4,7 +4,7 @@ namespace GumiTranscribe.Data;
 
 /// <summary>
 /// Converts mono audio to 16 kHz piece by piece as it arrives, keeping the filter state between pieces, so the
-/// output is one continuous signal. Uses the same filter as <see cref="AudioSamples.Resample"/>.
+/// output is one continuous signal.
 /// </summary>
 public sealed class StreamResampler
 {

@@ -112,11 +112,7 @@ internal sealed class ClipboardOwner : IDisposable
 
             // Null data: Windows asks for it with WM_RENDERFORMAT when an app reads it.
             SetClipboardData(CfUnicodeText, IntPtr.Zero);
-
-            foreach (var format in _privateFormats)
-            {
-                SetGlobal(RegisterClipboardFormat(format), BitConverter.GetBytes(0));
-            }
+            MarkPrivate(except: []);
         }
         finally
         {
@@ -146,15 +142,7 @@ internal sealed class ClipboardOwner : IDisposable
             }
 
             // It is already in clipboard history from when the user copied it, so keep it from going in twice.
-            foreach (var format in _privateFormats)
-            {
-                var id = RegisterClipboardFormat(format);
-
-                if (!_saved.Exists(saved => saved.Format == id))
-                {
-                    SetGlobal(id, BitConverter.GetBytes(0));
-                }
-            }
+            MarkPrivate(except: _saved);
         }
         finally
         {
@@ -280,6 +268,20 @@ internal sealed class ClipboardOwner : IDisposable
         }
 
         return saved;
+    }
+
+    /// <summary>Adds the <see cref="_privateFormats"/> markers to the open clipboard, but none already in <paramref name="except"/>.</summary>
+    private static void MarkPrivate(List<(uint Format, byte[] Bytes)> except)
+    {
+        foreach (var format in _privateFormats)
+        {
+            var id = RegisterClipboardFormat(format);
+
+            if (!except.Exists(saved => saved.Format == id))
+            {
+                SetGlobal(id, BitConverter.GetBytes(0));
+            }
+        }
     }
 
     // The clipboard takes ownership of the memory when this succeeds.

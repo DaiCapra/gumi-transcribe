@@ -15,111 +15,120 @@
             <StackPanel MaxWidth="520" HorizontalAlignment="Left">
                 <ContentControl Content="{loc:Text Tab_Settings}"
                                 Style="{StaticResource PageTitle}"
-                                presentation:ControlIcon.Data="{StaticResource SlidersIcon}" />
+                                presentation:ControlIcon.Glyph="{StaticResource SlidersIcon}" />
 
-                <hotkey:HotKeyView x:Name="HotKeyPanel" />
+                <ContentControl Content="{loc:Text Settings_Section_Recording}" Style="{StaticResource SectionHeader}" Margin="0" />
 
-                <TextBlock Text="{loc:Text Settings_DisplayLanguage}" Margin="0,24,0,6" />
-                <ComboBox ItemsSource="{Binding DisplayLanguages}"
-                          presentation:ControlIcon.Data="{StaticResource GlobeIcon}"
-                          DisplayMemberPath="Name"
-                          SelectedItem="{Binding DisplayLanguage}" />
+                <hotkey:HotKeyView x:Name="HotKeyPanel" Margin="0,24,0,0" />
 
-                <TextBlock Text="{loc:Text Settings_Language}" Margin="0,24,0,6" />
-                <languages:LanguagePicker DataContext="{Binding LanguagePicker}"
-                                          IsEnabled="{Binding DataContext.CanChooseLanguage, RelativeSource={RelativeSource AncestorType=presentation:LoadingView}}"
-                                          ToolTip="{Binding DataContext.LanguageToolTip, RelativeSource={RelativeSource AncestorType=presentation:LoadingView}}"
-                                          ToolTipService.ShowOnDisabled="True" />
+                <HeaderedContentControl Header="{loc:Text Settings_Microphone}" Style="{StaticResource Field}">
+                    <ComboBox ItemsSource="{Binding Microphones}"
+                              presentation:ControlIcon.Glyph="{StaticResource MicrophoneIcon}"
+                              DisplayMemberPath="Name"
+                              SelectedItem="{Binding Microphone}"
+                              DropDownOpened="OnMicrophonesOpened"
+                              ToolTip="{loc:Text Settings_Microphone_ToolTip}" />
+                </HeaderedContentControl>
 
-                <TextBlock Text="{loc:Text Settings_Microphone}" Margin="0,24,0,6" />
-                <ComboBox ItemsSource="{Binding Microphones}"
-                          presentation:ControlIcon.Data="{StaticResource MicrophoneIcon}"
-                          DisplayMemberPath="Name"
-                          SelectedItem="{Binding Microphone}"
-                          DropDownOpened="OnMicrophonesOpened"
-                          ToolTip="{loc:Text Settings_Microphone_ToolTip}" />
+                <HeaderedContentControl Header="{loc:Text Settings_Language}" Style="{StaticResource Field}">
+                    <languages:LanguagePicker DataContext="{Binding LanguagePicker}"
+                                              IsEnabled="{Binding DataContext.CanChooseLanguage, RelativeSource={RelativeSource AncestorType=presentation:LoadingView}}"
+                                              ToolTip="{Binding DataContext.LanguageToolTip, RelativeSource={RelativeSource AncestorType=presentation:LoadingView}}"
+                                              ToolTipService.ShowOnDisabled="True" />
+                </HeaderedContentControl>
 
-                <local:SoundsView x:Name="SoundsPanel" Margin="0,24,0,0" />
+                <ContentControl Content="{loc:Text Settings_Section_Transcription}" Style="{StaticResource SectionHeader}" />
 
-                <CheckBox IsChecked="{Binding UseGpu}"
+                <CheckBox Content="{loc:Text Settings_UseGpu}"
+                          IsChecked="{Binding UseGpu}"
                           ToolTip="{loc:Text Settings_UseGpu_ToolTip}"
-                          Margin="0,24,0,0">
-                    <TextBlock Text="{loc:Text Settings_UseGpu}" />
-                </CheckBox>
+                          Margin="0,24,0,0" />
 
-                <CheckBox IsChecked="{Binding SkipSilence}"
+                <CheckBox Content="{loc:Text Settings_SkipSilence}"
+                          IsChecked="{Binding SkipSilence}"
                           ToolTip="{loc:Text Settings_SkipSilence_ToolTip}"
-                          Margin="0,12,0,0">
-                    <TextBlock Text="{loc:Text Settings_SkipSilence}" />
-                </CheckBox>
+                          Margin="0,12,0,0" />
 
-                <CheckBox IsChecked="{Binding TranscribeWhileSpeaking}"
+                <CheckBox Content="{loc:Text Settings_TranscribeWhileSpeaking}"
+                          IsChecked="{Binding TranscribeWhileSpeaking}"
                           ToolTip="{loc:Text Settings_TranscribeWhileSpeaking_ToolTip}"
-                          Margin="0,12,0,0">
-                    <TextBlock Text="{loc:Text Settings_TranscribeWhileSpeaking}" />
-                </CheckBox>
+                          Margin="0,12,0,0" />
 
-                <CheckBox IsChecked="{Binding ShowTextWhileSpeaking}"
+                <CheckBox Content="{loc:Text Settings_ShowTextWhileSpeaking}"
+                          IsChecked="{Binding ShowTextWhileSpeaking}"
                           IsEnabled="{Binding TranscribeWhileSpeaking}"
                           ToolTip="{loc:Text Settings_ShowTextWhileSpeaking_ToolTip}"
-                          Margin="0,12,0,0">
-                    <TextBlock Text="{loc:Text Settings_ShowTextWhileSpeaking}" />
-                </CheckBox>
+                          Margin="26,12,0,0" />
 
-                <CheckBox IsChecked="{Binding PasteText}"
+                <ContentControl Content="{loc:Text Settings_Section_Pasting}" Style="{StaticResource SectionHeader}" />
+
+                <CheckBox Content="{loc:Text Settings_PasteText}"
+                          IsChecked="{Binding PasteText}"
                           ToolTip="{loc:Text Settings_PasteText_ToolTip}"
-                          Margin="0,12,0,0">
-                    <TextBlock Text="{loc:Text Settings_PasteText}" />
-                </CheckBox>
+                          Margin="0,24,0,0" />
 
-                <CheckBox IsChecked="{Binding PasteWhereStarted}"
+                <CheckBox Content="{loc:Text Settings_PasteWhereStarted}"
+                          IsChecked="{Binding PasteWhereStarted}"
                           IsEnabled="{Binding PasteText}"
                           ToolTip="{loc:Text Settings_PasteWhereStarted_ToolTip}"
-                          Margin="0,12,0,0">
-                    <TextBlock Text="{loc:Text Settings_PasteWhereStarted}" />
-                </CheckBox>
+                          Margin="26,12,0,0" />
 
-                <CheckBox IsChecked="{Binding StartWithWindows}" Margin="0,12,0,0">
-                    <TextBlock Text="{loc:Text Settings_StartWithWindows}" />
-                </CheckBox>
+                <ContentControl Content="{loc:Text Settings_Section_App}" Style="{StaticResource SectionHeader}" />
 
-                <CheckBox IsChecked="{Binding Animations}"
+                <HeaderedContentControl Header="{loc:Text Settings_DisplayLanguage}" Style="{StaticResource Field}">
+                    <ComboBox ItemsSource="{Binding DisplayLanguages}"
+                              presentation:ControlIcon.Glyph="{StaticResource GlobeIcon}"
+                              DisplayMemberPath="Name"
+                              SelectedItem="{Binding DisplayLanguage}" />
+                </HeaderedContentControl>
+
+                <CheckBox Content="{loc:Text Settings_StartWithWindows}"
+                          IsChecked="{Binding StartWithWindows}"
+                          Margin="0,24,0,0" />
+
+                <CheckBox Content="{loc:Text Settings_Animations}"
+                          IsChecked="{Binding Animations}"
                           ToolTip="{loc:Text Settings_Animations_ToolTip}"
-                          Margin="0,12,0,0">
-                    <TextBlock Text="{loc:Text Settings_Animations}" />
-                </CheckBox>
+                          Margin="0,12,0,0" />
 
-                <TextBlock Text="{loc:Text Settings_MinimizeTo}" Margin="0,24,0,6" />
-                <ComboBox ItemsSource="{Binding MinimizeOptions}"
-                          presentation:ControlIcon.Data="{StaticResource MinimizeIcon}"
-                          DisplayMemberPath="Name"
-                          SelectedValuePath="Value"
-                          SelectedValue="{Binding MinimizeToTray}" />
+                <HeaderedContentControl Header="{loc:Text Settings_OnStartup}" Style="{StaticResource Field}">
+                    <ComboBox ItemsSource="{Binding StartupOptions}"
+                              presentation:ControlIcon.Glyph="{StaticResource PowerIcon}"
+                              DisplayMemberPath="Name"
+                              SelectedValuePath="Value"
+                              SelectedValue="{Binding StartMinimized}"
+                              ToolTip="{loc:Text Settings_OnStartup_ToolTip}" />
+                </HeaderedContentControl>
 
-                <TextBlock Text="{loc:Text Settings_OnStartup}" Margin="0,24,0,6" />
-                <ComboBox ItemsSource="{Binding StartupOptions}"
-                          presentation:ControlIcon.Data="{StaticResource PowerIcon}"
-                          DisplayMemberPath="Name"
-                          SelectedValuePath="Value"
-                          SelectedValue="{Binding StartMinimized}"
-                          ToolTip="{loc:Text Settings_OnStartup_ToolTip}" />
+                <HeaderedContentControl Header="{loc:Text Settings_MinimizeTo}" Style="{StaticResource Field}">
+                    <ComboBox ItemsSource="{Binding MinimizeOptions}"
+                              presentation:ControlIcon.Glyph="{StaticResource MinimizeIcon}"
+                              DisplayMemberPath="Name"
+                              SelectedValuePath="Value"
+                              SelectedValue="{Binding MinimizeToTray}" />
+                </HeaderedContentControl>
 
-                <TextBlock Text="{loc:Text Settings_DataFolder}" Margin="0,24,0,6" />
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
+                <HeaderedContentControl Header="{loc:Text Settings_DataFolder}" Style="{StaticResource Field}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
 
-                    <TextBox Text="{Binding DataFolder, Mode=OneWay}"
-                             IsReadOnly="True"
-                             presentation:ControlIcon.Data="{StaticResource FolderIcon}" />
-                    <Button Grid.Column="1"
-                            Content="{loc:Text Settings_OpenFolder}"
-                            presentation:ControlIcon.Data="{StaticResource ExternalIcon}"
-                            Margin="8,0,0,0"
-                            Command="{Binding OpenDataFolderCommand}" />
-                </Grid>
+                        <TextBox Text="{Binding DataFolder, Mode=OneWay}"
+                                 IsReadOnly="True"
+                                 presentation:ControlIcon.Glyph="{StaticResource FolderIcon}" />
+                        <Button Grid.Column="1"
+                                Content="{loc:Text Settings_OpenFolder}"
+                                presentation:ControlIcon.Glyph="{StaticResource ExternalIcon}"
+                                Margin="8,0,0,0"
+                                Command="{Binding OpenDataFolderCommand}" />
+                    </Grid>
+                </HeaderedContentControl>
+
+                <ContentControl Content="{loc:Text Settings_Section_Sounds}" Style="{StaticResource SectionHeader}" />
+
+                <local:SoundsView x:Name="SoundsPanel" Margin="0,24,0,0" />
 
                 <Button Content="{loc:Text Settings_Reset}"
                         HorizontalAlignment="Left"

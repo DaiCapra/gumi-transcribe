@@ -51,11 +51,9 @@ public sealed partial class SoundsViewModel : LoadableViewModel
 
     protected override Task LoadContentAsync() => RefreshAsync();
 
-    // async void is safe here: a failure reaches the app's UI-thread error handler, which logs it.
-    async partial void OnEnabledChanged(bool value) => await SaveUnlessShowingAsync(() => _controller.SetEnabledAsync(value));
+    partial void OnEnabledChanged(bool value) => Save(() => _controller.SetEnabledAsync(value));
 
-    // async void is safe here: a failure reaches the app's UI-thread error handler, which logs it.
-    async partial void OnVolumeChanged(int value) => await SaveUnlessShowingAsync(async () =>
+    partial void OnVolumeChanged(int value) => Save(async () =>
     {
         await _controller.SetVolumeAsync(value);
         await PreviewAsync();
@@ -126,13 +124,7 @@ public sealed partial class SoundsViewModel : LoadableViewModel
         });
     }
 
-    private void OnChanged(object? sender, EventArgs e)
-    {
-        if (IsLoaded)
-        {
-            OnUiThread(() => _ = RefreshAsync());
-        }
-    }
+    private void OnChanged(object? sender, EventArgs e) => RefreshWhenLoaded(RefreshAsync);
 
     private static string NameOf(string? file) => file is null ? "" : Path.GetFileName(file);
 }

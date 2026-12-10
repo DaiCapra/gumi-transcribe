@@ -169,6 +169,15 @@
   <data name="Models_SortStatus_ToolTip" xml:space="preserve">
     <value>Trier par téléchargés</value>
   </data>
+  <data name="Models_SortFavorite_ToolTip" xml:space="preserve">
+    <value>Trier par favoris</value>
+  </data>
+  <data name="Models_Favorite_ToolTip" xml:space="preserve">
+    <value>Ajouter aux favoris</value>
+  </data>
+  <data name="Models_Unfavorite_ToolTip" xml:space="preserve">
+    <value>Retirer des favoris</value>
+  </data>
   <data name="Models_Header_Name" xml:space="preserve">
     <value>NOM</value>
   </data>
@@ -425,5 +434,20 @@ Détails : {1}</value>
   </data>
   <data name="Sounds_Volume" xml:space="preserve">
     <value>Volume</value>
+  </data>
+  <data name="Settings_Section_Recording" xml:space="preserve">
+    <value>Enregistrement</value>
+  </data>
+  <data name="Settings_Section_Transcription" xml:space="preserve">
+    <value>Transcription</value>
+  </data>
+  <data name="Settings_Section_Pasting" xml:space="preserve">
+    <value>Collage</value>
+  </data>
+  <data name="Settings_Section_App" xml:space="preserve">
+    <value>Application</value>
+  </data>
+  <data name="Settings_Section_Sounds" xml:space="preserve">
+    <value>Sons</value>
   </data>
 </root>

@@ -181,6 +181,15 @@
   <data name="Models_SortStatus_ToolTip" xml:space="preserve">
     <value>Sort by downloaded</value>
   </data>
+  <data name="Models_SortFavorite_ToolTip" xml:space="preserve">
+    <value>Sort by favorite</value>
+  </data>
+  <data name="Models_Favorite_ToolTip" xml:space="preserve">
+    <value>Add to favorites</value>
+  </data>
+  <data name="Models_Unfavorite_ToolTip" xml:space="preserve">
+    <value>Remove from favorites</value>
+  </data>
   <data name="Models_Header_Name" xml:space="preserve">
     <value>NAME</value>
     <comment>Column header.</comment>
@@ -453,5 +462,20 @@ Details: {1}</value>
   </data>
   <data name="Sounds_Volume" xml:space="preserve">
     <value>Volume</value>
+  </data>
+  <data name="Settings_Section_Recording" xml:space="preserve">
+    <value>Recording</value>
+  </data>
+  <data name="Settings_Section_Transcription" xml:space="preserve">
+    <value>Transcription</value>
+  </data>
+  <data name="Settings_Section_Pasting" xml:space="preserve">
+    <value>Pasting</value>
+  </data>
+  <data name="Settings_Section_App" xml:space="preserve">
+    <value>App</value>
+  </data>
+  <data name="Settings_Section_Sounds" xml:space="preserve">
+    <value>Sounds</value>
   </data>
 </root>

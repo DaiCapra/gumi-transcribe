@@ -169,6 +169,15 @@
   <data name="Models_SortStatus_ToolTip" xml:space="preserve">
     <value>ダウンロード済みで並べ替え</value>
   </data>
+  <data name="Models_SortFavorite_ToolTip" xml:space="preserve">
+    <value>お気に入り順に並べ替え</value>
+  </data>
+  <data name="Models_Favorite_ToolTip" xml:space="preserve">
+    <value>お気に入りに追加</value>
+  </data>
+  <data name="Models_Unfavorite_ToolTip" xml:space="preserve">
+    <value>お気に入りから削除</value>
+  </data>
   <data name="Models_Header_Name" xml:space="preserve">
     <value>名前</value>
   </data>
@@ -425,5 +434,20 @@
   </data>
   <data name="Sounds_Volume" xml:space="preserve">
     <value>音量</value>
+  </data>
+  <data name="Settings_Section_Recording" xml:space="preserve">
+    <value>録音</value>
+  </data>
+  <data name="Settings_Section_Transcription" xml:space="preserve">
+    <value>文字起こし</value>
+  </data>
+  <data name="Settings_Section_Pasting" xml:space="preserve">
+    <value>貼り付け</value>
+  </data>
+  <data name="Settings_Section_App" xml:space="preserve">
+    <value>アプリ</value>
+  </data>
+  <data name="Settings_Section_Sounds" xml:space="preserve">
+    <value>サウンド</value>
   </data>
 </root>

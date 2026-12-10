@@ -169,6 +169,15 @@
   <data name="Models_SortStatus_ToolTip" xml:space="preserve">
     <value>다운로드한 순으로 정렬</value>
   </data>
+  <data name="Models_SortFavorite_ToolTip" xml:space="preserve">
+    <value>즐겨찾기순으로 정렬</value>
+  </data>
+  <data name="Models_Favorite_ToolTip" xml:space="preserve">
+    <value>즐겨찾기에 추가</value>
+  </data>
+  <data name="Models_Unfavorite_ToolTip" xml:space="preserve">
+    <value>즐겨찾기에서 제거</value>
+  </data>
   <data name="Models_Header_Name" xml:space="preserve">
     <value>이름</value>
   </data>
@@ -425,5 +434,20 @@
   </data>
   <data name="Sounds_Volume" xml:space="preserve">
     <value>볼륨</value>
+  </data>
+  <data name="Settings_Section_Recording" xml:space="preserve">
+    <value>녹음</value>
+  </data>
+  <data name="Settings_Section_Transcription" xml:space="preserve">
+    <value>받아쓰기</value>
+  </data>
+  <data name="Settings_Section_Pasting" xml:space="preserve">
+    <value>붙여넣기</value>
+  </data>
+  <data name="Settings_Section_App" xml:space="preserve">
+    <value>앱</value>
+  </data>
+  <data name="Settings_Section_Sounds" xml:space="preserve">
+    <value>소리</value>
   </data>
 </root>

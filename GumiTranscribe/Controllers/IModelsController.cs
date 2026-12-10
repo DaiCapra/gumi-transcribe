@@ -14,6 +14,7 @@ public enum ModelStatus
 /// <param name="SpeedScore">Rough speed, 0 to 100, higher is faster.</param>
 /// <param name="AccuracyScore">Rough accuracy, 0 to 100, higher is more accurate.</param>
 /// <param name="RanOnGpu">True when the model has loaded on the GPU on this machine.</param>
+/// <param name="IsFavorite">True when the model is starred as a favorite.</param>
 public sealed record ModelState(
     string Id,
     string Name,
@@ -25,10 +26,15 @@ public sealed record ModelState(
     int SpeedScore = 0,
     int AccuracyScore = 0,
     IReadOnlyList<string>? Languages = null,
-    bool RanOnGpu = false);
+    bool RanOnGpu = false,
+    bool IsFavorite = false);
 
 /// <summary>A model family's maker and license, for credits.</summary>
 public sealed record ModelCredit(string Family, string Author, string License, string Url);
+
+/// <summary>The Models tab's filters, kept between runs.</summary>
+/// <param name="Language">Code of the language shown, or null for every language.</param>
+public sealed record ModelFilters(string? Language, HardwareFilter Hardware);
 
 /// <summary>
 /// Every method that touches the disk or network is async and does that work off the
@@ -57,6 +63,13 @@ public interface IModelsController
     /// <summary>Deletes the model's files. Clears the active choice if it was the active model.</summary>
     Task DeleteAsync(string id);
 
+    Task<ModelFilters> GetFiltersAsync();
+
+    Task SetFiltersAsync(ModelFilters filters);
+
     /// <summary>Makes a downloaded model the active one. Throws <see cref="InvalidOperationException"/> if it is not downloaded.</summary>
     Task SetActiveAsync(string id);
+
+    /// <summary>Stars or unstars a model as a favorite.</summary>
+    Task SetFavoriteAsync(string id, bool favorite);
 }

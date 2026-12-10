@@ -55,7 +55,7 @@ public class LoadableViewModelTests
     {
         var saves = 0;
 
-        _viewModel.Show(() => _viewModel.Save(() => saves++));
+        _viewModel.Show(() => _viewModel.Change(() => saves++));
 
         Assert.Equal(0, saves);
     }
@@ -65,9 +65,31 @@ public class LoadableViewModelTests
     {
         var saves = 0;
 
-        _viewModel.Save(() => saves++);
+        _viewModel.Change(() => saves++);
 
         Assert.Equal(1, saves);
+    }
+
+    [Fact]
+    public void Skips_Refresh_Before_Load()
+    {
+        var refreshes = 0;
+
+        _viewModel.Refresh(() => refreshes++);
+
+        Assert.Equal(0, refreshes);
+    }
+
+    [Fact]
+    public async Task Refreshes_After_Load()
+    {
+        var refreshes = 0;
+        _viewModel.Content.SetResult();
+        await _viewModel.LoadAsync();
+
+        _viewModel.Refresh(() => refreshes++);
+
+        Assert.Equal(1, refreshes);
     }
 
     [Fact]
@@ -88,13 +110,19 @@ public class LoadableViewModelTests
 
         public void Show(Action show) => ShowSaved(show);
 
-        public void Save(Action save) => SaveUnlessShowingAsync(() =>
+        public void Change(Action save) => Save(() =>
         {
             save();
             return Task.CompletedTask;
         });
 
         public void Run(Action action) => OnUiThread(action);
+
+        public void Refresh(Action refresh) => RefreshWhenLoaded(() =>
+        {
+            refresh();
+            return Task.CompletedTask;
+        });
 
         protected override Task LoadContentAsync()
         {

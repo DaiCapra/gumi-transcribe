@@ -109,6 +109,39 @@ public sealed class ModelsController : IModelsController
         });
     }
 
+    public async Task SetFavoriteAsync(string id, bool favorite)
+    {
+        var model = Find(id);
+
+        await _settings.SaveAsync(
+            _log,
+            current => current with
+            {
+                FavoriteModelIds = favorite
+                    ? [.. current.FavoriteModelIds.Where(other => other != id), id]
+                    : [.. current.FavoriteModelIds.Where(other => other != id)],
+            },
+            favorite ? $"{model.Name} is a favorite" : $"{model.Name} is no longer a favorite");
+        RaiseChanged();
+    }
+
+    public Task<ModelFilters> GetFiltersAsync() => Task.Run(() =>
+    {
+        var current = _settings.Load();
+        var hardware = Enum.TryParse<HardwareFilter>(current.ModelsHardware, out var parsed) ? parsed : HardwareFilter.All;
+
+        return new ModelFilters(current.ModelsLanguage, hardware);
+    });
+
+    public Task SetFiltersAsync(ModelFilters filters) => _settings.SaveAsync(
+        _log,
+        current => current with
+        {
+            ModelsLanguage = filters.Language,
+            ModelsHardware = filters.Hardware == HardwareFilter.All ? null : filters.Hardware.ToString(),
+        },
+        $"Models filtered by {(filters.Language is null ? "all languages" : LanguageName.Of(filters.Language))} and {filters.Hardware} hardware");
+
     private IReadOnlyList<ModelState> GetModels()
     {
         Dictionary<string, long> downloading;
@@ -211,7 +244,8 @@ public sealed class ModelsController : IModelsController
             model.SpeedScore,
             model.AccuracyScore,
             model.Languages,
-            current.GpuModelIds.Contains(model.Id));
+            current.GpuModelIds.Contains(model.Id),
+            current.FavoriteModelIds.Contains(model.Id));
     }
 
     private void OnProgress(string id, RunningDownload download, DownloadProgress progress)

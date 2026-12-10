@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="clr-namespace:GumiTranscribe.Presentation"
              xmlns:presentation="clr-namespace:GumiTranscribe.Presentation"
+             xmlns:controls="clr-namespace:GumiTranscribe.Presentation.Controls"
              xmlns:local="clr-namespace:GumiTranscribe.Presentation.About">
     <UserControl.Resources>
         <Style x:Key="SectionHeader" TargetType="TextBlock">
@@ -35,16 +36,14 @@
                                                Margin="0,3,0,0"
                                                TextTrimming="CharacterEllipsis" />
                                 </StackPanel>
-                                <Path x:Name="Arrow"
+                                <controls:Icon x:Name="Arrow"
                                       Grid.Column="1"
-                                      Data="{StaticResource ExternalIcon}"
-                                      Style="{StaticResource Icon}"
+                                      Glyph="{StaticResource ExternalIcon}"
                                       Width="14"
                                       Height="14"
-                                      Stretch="Uniform"
                                       VerticalAlignment="Top"
                                       Margin="8,2,0,0"
-                                      Stroke="{DynamicResource MutedTextBrush}"
+                                      Foreground="{DynamicResource MutedTextBrush}"
                                       Opacity="0.4" />
                             </Grid>
                         </Border>
@@ -52,7 +51,7 @@
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Card" Property="Background" Value="{DynamicResource ControlBrush}" />
                                 <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource AccentHoverBrush}" />
-                                <Setter TargetName="Arrow" Property="Stroke" Value="{DynamicResource TextBrush}" />
+                                <Setter TargetName="Arrow" Property="Foreground" Value="{DynamicResource TextBrush}" />
                                 <Setter TargetName="Arrow" Property="Opacity" Value="1" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
@@ -109,7 +108,7 @@
             <Button HorizontalAlignment="Left"
                     Margin="0,18,0,0"
                     Content="{loc:Text About_Notices}"
-                    presentation:ControlIcon.Data="{StaticResource DocumentIcon}"
+                    presentation:ControlIcon.Glyph="{StaticResource DocumentIcon}"
                     Click="OnNoticesClick" />
         </StackPanel>
     </ScrollViewer>

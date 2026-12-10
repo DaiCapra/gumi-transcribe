@@ -23,6 +23,24 @@ internal static class JsonFile
     }
 
     /// <summary>
+    /// The file's contents, or <paramref name="empty"/> when it is missing or not valid JSON. An unreadable file
+    /// is set aside (see <see cref="SetAside"/>) rather than overwritten by the next save, so it can still be fixed by hand.
+    /// </summary>
+    /// <exception cref="IOException">The file stayed locked.</exception>
+    public static T ReadOrSetAside<T>(string path, Func<T> empty) where T : class
+    {
+        try
+        {
+            return Read<T>(path) ?? empty();
+        }
+        catch (JsonException)
+        {
+            SetAside(path);
+            return empty();
+        }
+    }
+
+    /// <summary>
     /// Writes to a temp file first and then swaps it in, so a crash mid-write can't leave a half-written file.
     /// Creates the folder when needed.
     /// </summary>
@@ -36,7 +54,6 @@ internal static class JsonFile
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             File.WriteAllText(temp, json);
             File.Move(temp, path, overwrite: true);
-            return true;
         });
     }
 
@@ -44,10 +61,13 @@ internal static class JsonFile
     /// Renames an unreadable file to end in ".unreadable", replacing an older one, so the next save can't
     /// overwrite what might still be fixed by hand.
     /// </summary>
-    public static void SetAside(string path) =>
+    public static void SetAside(string path) => Retry(() => File.Move(path, path + ".unreadable", overwrite: true));
+
+    /// <summary>Runs <paramref name="step"/>, trying again after a short wait when a file is busy.</summary>
+    internal static void Retry(Action step) =>
         Retry(() =>
         {
-            File.Move(path, path + ".unreadable", overwrite: true);
+            step();
             return true;
         });
 

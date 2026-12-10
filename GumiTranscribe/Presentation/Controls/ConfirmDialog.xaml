@@ -25,10 +25,8 @@
 
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
                 <Button x:Name="ConfirmButton"
-                        Click="OnConfirmClick"
-                        Background="{DynamicResource AccentBrush}"
-                        BorderBrush="{DynamicResource AccentBrush}"
-                        Foreground="{DynamicResource ContrastTextBrush}" />
+                        Style="{StaticResource AccentButton}"
+                        Click="OnConfirmClick" />
                 <!-- Has focus and answers Escape, so a stray Enter or Escape never confirms. -->
                 <Button x:Name="CancelButton"
                         Content="{loc:Text Cancel}"

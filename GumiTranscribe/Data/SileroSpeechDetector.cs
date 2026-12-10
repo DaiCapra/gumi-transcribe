@@ -64,14 +64,8 @@ public sealed class SileroSpeechDetector(ISettingsStore settings, IAppLog log) :
             ModelLoadParamsInit(&load);
             load.Backend = BackendRequest.Cpu;
 
-            var pathBytes = NullTerminatedUtf8(path);
             nint model;
-            Status status;
-
-            fixed (byte* pathPointer = pathBytes)
-            {
-                status = ModelLoadFile(pathPointer, &load, &model);
-            }
+            var status = ModelLoadFile(path, &load, &model);
 
             if (status != Status.Ok)
             {

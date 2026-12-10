@@ -1,66 +1,201 @@
 using System.IO;
 using System.Runtime.InteropServices;
+using NAudio.CoreAudioApi;
+using NAudio.Wave;
+using NAudio.Wave.SampleProviders;
 using System.Security;
 
 namespace GumiTranscribe.Data;
 
 /// <summary>
-/// Plays through Windows' own WAV player. The app's sounds are made in code, one soft note each: a higher one to
-/// start and a lower one to stop. No audio files need shipping.
+/// Plays through Windows' own WAV player. The app's own sounds are a soft, low bong, a little lower to stop, made
+/// from Kenney's bong_001 (CC0) and embedded in the app.
 /// </summary>
-public sealed class SoundPlayer : ISoundPlayer
+public sealed class SoundPlayer : ISoundPlayer, IDisposable
 {
-    private const int SampleRate = 44100;
-
-    /// <summary>Loudest point of the app's own sounds, before the volume setting turns them down.</summary>
-    private const double Peak = 0.25;
-
     /// <summary>Longer files are surely not short sounds, and would be read on each hotkey press.</summary>
     private const int MaxFileBytes = 10_000_000;
 
-    private static readonly Lazy<byte[]> _start = new(() => Chime(329.63));
-    private static readonly Lazy<byte[]> _stop = new(() => Chime(261.63));
+    private static readonly Lazy<byte[]> _start = new(() => Embedded("sounds/start.wav"));
+    private static readonly Lazy<byte[]> _stop = new(() => Embedded("sounds/stop.wav"));
+
+    /// <summary>How long an older sound takes to fade out when a new one starts. Cutting it off would click.</summary>
+    private const double FadeOutSeconds = 0.03;
+
+    /// <summary>How long the output stays open after the last sound, so quick presses don't reopen it each time.</summary>
+    private static readonly TimeSpan _idleClose = TimeSpan.FromSeconds(3);
 
     private readonly object _lock = new();
+    private readonly List<Voice> _voices = [];
+    private readonly Timer _idleTimer;
+    private WasapiOut? _output;
+    private MixingSampleProvider? _mixer;
+    private DateTime _lastEnd;
 
-    // Kept until the next sound: a player whose memory is collected mid-sound would cut it off.
-    private System.Media.SoundPlayer? _playing;
+    public SoundPlayer()
+    {
+        _idleTimer = new Timer(_ => CloseWhenIdle());
+
+        // Earlier versions set the volume through the app's own level in the Windows mixer, and Windows keeps it.
+        // The volume is now applied to the sound itself, so that level goes back to full.
+        waveOutSetVolume(0, 0xFFFFFFFF);
+    }
 
     public void Play(Sound sound, string? file, double volume)
     {
-        var player = new System.Media.SoundPlayer(new MemoryStream(file is null ? Builtin(sound) : Read(file)));
+        var clip = Decode(file is null ? Builtin(sound) : Read(file));
+
+        // Squared, because hearing is closer to that than to a straight line: half way sounds about half as loud.
+        var gain = (float)Math.Pow(Math.Clamp(volume, 0, 1), 2);
 
         lock (_lock)
         {
-            _playing?.Stop();
-            _playing?.Dispose();
-            _playing = player;
-            SetVolume(volume);
+            var mixer = Open();
+            var format = mixer.WaveFormat;
+            var voice = new Voice(Resample(clip, format.SampleRate), gain, format.SampleRate, format.Channels, (int)(format.SampleRate * FadeOutSeconds));
 
-            try
+            foreach (var playing in _voices)
             {
-                player.Play();
+                playing.FadeOut();
             }
-            catch (InvalidOperationException ex)
+
+            _voices.RemoveAll(playing => playing.Finished);
+            _voices.Add(voice);
+            mixer.AddMixerInput(voice);
+
+            var end = DateTime.UtcNow + TimeSpan.FromSeconds((double)voice.Length / format.SampleRate);
+            _lastEnd = end > _lastEnd ? end : _lastEnd;
+            _idleTimer.Change(_lastEnd - DateTime.UtcNow + _idleClose, Timeout.InfiniteTimeSpan);
+        }
+    }
+
+    public void Check(string file) => Decode(Read(file));
+
+    public void Dispose()
+    {
+        _idleTimer.Dispose();
+
+        lock (_lock)
+        {
+            Close();
+        }
+    }
+
+    /// <summary>
+    /// The default speakers, opened in Windows' own format and fed silence between sounds. Opened once per burst
+    /// of sounds and closed after, so the app holds no audio stream while it is idle.
+    /// </summary>
+    private MixingSampleProvider Open()
+    {
+        if (_mixer is not null)
+        {
+            return _mixer;
+        }
+
+        try
+        {
+            using var enumerator = new MMDeviceEnumerator();
+            using var device = enumerator.GetDefaultAudioEndpoint(DataFlow.Render, Role.Console);
+            var mixFormat = device.AudioClient.MixFormat;
+            var mixer = new MixingSampleProvider(WaveFormat.CreateIeeeFloatWaveFormat(mixFormat.SampleRate, mixFormat.Channels))
             {
-                throw new SoundFileException(ex.Message, ex);
+                ReadFully = true,
+            };
+            var output = new WasapiOut(device, AudioClientShareMode.Shared, true, 50);
+
+            output.Init(mixer);
+            output.Play();
+            _output = output;
+            _mixer = mixer;
+
+            return mixer;
+        }
+        catch (Exception ex) when (ex is COMException or InvalidOperationException or ArgumentException)
+        {
+            Close();
+
+            throw new AudioDeviceException($"Could not open the speakers: {ex.Message}", ex);
+        }
+    }
+
+    private void CloseWhenIdle()
+    {
+        lock (_lock)
+        {
+            if (DateTime.UtcNow >= _lastEnd)
+            {
+                Close();
             }
         }
     }
 
-    public void Check(string file) => Read(file);
-
-    /// <summary>
-    /// Sets the app's own volume in the Windows mixer, which every sound it plays goes through, the user's
-    /// files included. Squared, because hearing is closer to that than to a straight line: half way sounds half as loud.
-    /// </summary>
-    private static void SetVolume(double volume)
+    private void Close()
     {
-        var level = (uint)Math.Round(Math.Pow(Math.Clamp(volume, 0, 1), 2) * 0xFFFF);
-        waveOutSetVolume(0, level | (level << 16));
+        _output?.Stop();
+        _output?.Dispose();
+        _output = null;
+        _mixer = null;
+        _voices.Clear();
     }
 
-    /// <summary>A whole 16-bit mono WAV file of the app's own sound.</summary>
+    /// <summary>A WAV file as mono samples, with its sample rate.</summary>
+    private static (float[] Samples, int SampleRate) Decode(byte[] bytes)
+    {
+        try
+        {
+            using var reader = new WaveFileReader(new MemoryStream(bytes));
+            var provider = reader.ToSampleProvider();
+            var channels = provider.WaveFormat.Channels;
+            var all = new List<float>();
+            var buffer = new float[provider.WaveFormat.SampleRate * channels];
+            int read;
+
+            while ((read = provider.Read(buffer)) > 0)
+            {
+                for (var i = 0; i + channels <= read; i += channels)
+                {
+                    var sum = 0f;
+
+                    for (var c = 0; c < channels; c++)
+                    {
+                        sum += buffer[i + c];
+                    }
+
+                    all.Add(sum / channels);
+                }
+            }
+
+            return (all.ToArray(), provider.WaveFormat.SampleRate);
+        }
+        catch (Exception ex) when (ex is FormatException or ArgumentException or InvalidOperationException
+                                       or NotSupportedException or EndOfStreamException)
+        {
+            throw new SoundFileException(ex.Message, ex);
+        }
+    }
+
+    private static float[] Resample((float[] Samples, int SampleRate) clip, int sampleRate)
+    {
+        if (clip.SampleRate == sampleRate)
+        {
+            return clip.Samples;
+        }
+
+        var source = new ArraySampleProvider(clip.Samples, clip.SampleRate);
+        var resampler = new WdlResamplingSampleProvider(source, sampleRate);
+        var all = new List<float>();
+        var buffer = new float[sampleRate];
+        int read;
+
+        while ((read = resampler.Read(buffer)) > 0)
+        {
+            all.AddRange(buffer.AsSpan(0, read));
+        }
+
+        return all.ToArray();
+    }
+
+    /// <summary>The app's own sound, a whole WAV file.</summary>
     public static byte[] Builtin(Sound sound) => sound == Sound.Start ? _start.Value : _stop.Value;
 
     /// <summary>True for a RIFF WAVE file with a format and a data chunk.</summary>
@@ -95,6 +230,16 @@ public sealed class SoundPlayer : ISoundPlayer
         return false;
     }
 
+    private static byte[] Embedded(string name)
+    {
+        using var stream = typeof(SoundPlayer).Assembly.GetManifestResourceStream(name)
+            ?? throw new InvalidOperationException($"The embedded {name} is missing.");
+        using var copy = new MemoryStream();
+        stream.CopyTo(copy);
+
+        return copy.ToArray();
+    }
+
     private static byte[] Read(string file)
     {
         byte[] bytes;
@@ -120,94 +265,73 @@ public sealed class SoundPlayer : ISoundPlayer
     [DllImport("winmm.dll")]
     private static extern int waveOutSetVolume(nint device, uint volume);
 
-    /// <summary>One low note that swells in slowly, then fades into a soft, distant echo.</summary>
-    private static byte[] Chime(double frequency)
+    /// <summary>Mono samples read once from start to end.</summary>
+    private sealed class ArraySampleProvider(float[] samples, int sampleRate) : ISampleProvider
     {
-        const double lengthSeconds = 1.1;
-        var mix = new double[(int)(SampleRate * lengthSeconds)];
+        private int _position;
 
-        AddNote(mix, frequency);
-        AddEcho(mix);
+        public WaveFormat WaveFormat { get; } = WaveFormat.CreateIeeeFloatWaveFormat(sampleRate, 1);
 
-        return Wave(Normalize(mix));
+        public int Read(Span<float> buffer)
+        {
+            var read = Math.Min(buffer.Length, samples.Length - _position);
+            samples.AsSpan(_position, read).CopyTo(buffer);
+            _position += read;
+
+            return read;
+        }
     }
 
     /// <summary>
-    /// A pure, round tone with no strike: it swells in over about a fifth of a second, then fades slowly. A second
-    /// tone tuned a hair higher drifts against it for a faint, warm shimmer.
+    /// One sound playing in the mix, at its own volume, on every speaker channel. It ends at its last sample, or
+    /// sooner after <see cref="FadeOut"/>. The mixer drops it once it ends.
     /// </summary>
-    private static void AddNote(double[] mix, double frequency)
+    private sealed class Voice(float[] samples, float gain, int sampleRate, int channels, int fadeLength) : ISampleProvider
     {
-        const double attack = 0.18;
-        const double ring = 0.3;
-        for (var i = 0; i < mix.Length; i++)
+        private int _position;
+
+        // Samples left in the fade, or -1 while not fading. Set from the thread that plays the next sound.
+        private volatile int _fadeLeft = -1;
+
+        public WaveFormat WaveFormat { get; } = WaveFormat.CreateIeeeFloatWaveFormat(sampleRate, channels);
+
+        public int Length => samples.Length;
+
+        public bool Finished { get; private set; }
+
+        public void FadeOut()
         {
-            var t = (double)i / SampleRate;
-            var envelope = t < attack
-                ? 0.5 - 0.5 * Math.Cos(Math.PI * t / attack)
-                : Math.Exp(-(t - attack) / ring);
-            var tone = Math.Sin(2 * Math.PI * frequency * t)
-                       + 0.15 * Math.Sin(2 * Math.PI * (frequency + 0.6) * t);
-            mix[i] += envelope * tone;
-        }
-    }
-
-    /// <summary>Quiet, dull repeats further back, so the notes fade into a space rather than stop.</summary>
-    private static void AddEcho(double[] mix)
-    {
-        var delay = (int)(SampleRate * 0.12);
-        var dull = 0.0;
-
-        for (var i = delay; i < mix.Length; i++)
-        {
-            dull += 0.12 * (mix[i - delay] - dull);
-            mix[i] += 0.25 * dull;
-        }
-    }
-
-    /// <summary>Scales to <see cref="Peak"/> at the loudest point and fades the end out to silence.</summary>
-    private static short[] Normalize(double[] mix)
-    {
-        var peak = mix.Max(Math.Abs);
-        var fade = SampleRate / 5;
-        var samples = new short[mix.Length];
-
-        for (var i = 0; i < mix.Length; i++)
-        {
-            var tail = Math.Min(1, (mix.Length - 1 - i) / (double)fade);
-            samples[i] = (short)(mix[i] / peak * Peak * tail * short.MaxValue);
+            if (_fadeLeft < 0)
+            {
+                _fadeLeft = fadeLength;
+            }
         }
 
-        return samples;
-    }
-
-    private static byte[] Wave(short[] samples)
-    {
-        using var stream = new MemoryStream();
-        using var writer = new BinaryWriter(stream);
-        var dataBytes = samples.Length * 2;
-
-        writer.Write("RIFF"u8);
-        writer.Write(36 + dataBytes);
-        writer.Write("WAVE"u8);
-        writer.Write("fmt "u8);
-        writer.Write(16);
-        writer.Write((short)1);
-        writer.Write((short)1);
-        writer.Write(SampleRate);
-        writer.Write(SampleRate * 2);
-        writer.Write((short)2);
-        writer.Write((short)16);
-        writer.Write("data"u8);
-        writer.Write(dataBytes);
-
-        foreach (var sample in samples)
+        public int Read(Span<float> buffer)
         {
-            writer.Write(sample);
+            var frames = buffer.Length / channels;
+            var written = 0;
+
+            for (; written < frames && _position < samples.Length && _fadeLeft != 0; written++)
+            {
+                var value = samples[_position++] * gain;
+                var fadeLeft = _fadeLeft;
+
+                if (fadeLeft > 0)
+                {
+                    value *= (float)fadeLeft / fadeLength;
+                    _fadeLeft = fadeLeft - 1;
+                }
+
+                for (var c = 0; c < channels; c++)
+                {
+                    buffer[written * channels + c] = value;
+                }
+            }
+
+            Finished = written < frames;
+
+            return written * channels;
         }
-
-        writer.Flush();
-
-        return stream.ToArray();
     }
 }

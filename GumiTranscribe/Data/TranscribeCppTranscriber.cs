@@ -192,14 +192,8 @@ public sealed class TranscribeCppTranscriber : ITranscriber, IDisposable
         SessionParamsInit(&sessionParams);
         sessionParams.Threads = _threads;
 
-        var path = NullTerminatedUtf8(modelPath);
         nint session;
-        Status status;
-
-        fixed (byte* pathPointer = path)
-        {
-            status = Open(pathPointer, &load, &sessionParams, &session);
-        }
+        var status = Open(modelPath, &load, &sessionParams, &session);
 
         if (status != Status.Ok)
         {

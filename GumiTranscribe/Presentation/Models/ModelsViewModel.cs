@@ -10,14 +10,14 @@ public sealed partial class ModelsViewModel : LoadableViewModel
 {
     private readonly IModelsController _controller;
     private readonly IDictationController _dictation;
-    private bool _refreshing;
-    private bool _refreshAgain;
+    private readonly Coalescer _refresh;
     private Dictionary<string, int> _catalogOrder = [];
 
     public ModelsViewModel(IModelsController controller, IDictationController dictation)
     {
         _controller = controller;
         _dictation = dictation;
+        _refresh = new(async () => Show(await _controller.GetModelsAsync()));
 
         // async lambda: a failed refresh reaches the app's UI-thread error handler.
         _controller.Changed += (_, _) => OnUiThread(async () => await RefreshAsync());
@@ -28,7 +28,22 @@ public sealed partial class ModelsViewModel : LoadableViewModel
 
     public ObservableCollection<ModelRowViewModel> Rows { get; } = [];
 
-    protected override async Task LoadContentAsync() => Show(await _controller.GetModelsAsync());
+    protected override async Task LoadContentAsync()
+    {
+        var filters = await _controller.GetFiltersAsync();
+
+        Show(await _controller.GetModelsAsync());
+
+        // A language no model lists anymore would hide every row, so it falls back to all languages.
+        var language = Rows.Any(row => row.LanguageCodes.Contains(filters.Language)) ? filters.Language : null;
+
+        ShowSaved(() =>
+        {
+            LanguagePicker.Select(language);
+            SelectedLanguage = language;
+            Hardware = filters.Hardware;
+        });
+    }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasNoMatches))]
@@ -48,7 +63,7 @@ public sealed partial class ModelsViewModel : LoadableViewModel
     [ObservableProperty]
     public partial string? SelectedLanguage { get; private set; }
 
-    partial void OnSelectedLanguageChanged(string? value) => ApplyFilter();
+    partial void OnSelectedLanguageChanged(string? value) => FilterAndSave();
 
     /// <summary>Filters the rows by whether they have run on the GPU.</summary>
     [ObservableProperty]
@@ -57,7 +72,13 @@ public sealed partial class ModelsViewModel : LoadableViewModel
     [ObservableProperty]
     public partial HardwareFilter Hardware { get; set; } = HardwareFilter.All;
 
-    partial void OnHardwareChanged(HardwareFilter value) => ApplyFilter();
+    partial void OnHardwareChanged(HardwareFilter value) => FilterAndSave();
+
+    private void FilterAndSave()
+    {
+        ApplyFilter();
+        Save(() => _controller.SetFiltersAsync(new ModelFilters(SelectedLanguage, Hardware)));
+    }
 
     private static IReadOnlyList<HardwareOption> HardwareChoices() =>
     [
@@ -73,10 +94,7 @@ public sealed partial class ModelsViewModel : LoadableViewModel
 
         // A new list clears the drop-down's choice; show the filter again.
         OnPropertyChanged(nameof(Hardware));
-        OnPropertyChanged(nameof(NameHeader));
-        OnPropertyChanged(nameof(SizeHeader));
-        OnPropertyChanged(nameof(SpeedHeader));
-        OnPropertyChanged(nameof(AccuracyHeader));
+        ShowHeaders();
         CollectLanguages();
 
         foreach (var row in Rows)
@@ -99,17 +117,20 @@ public sealed partial class ModelsViewModel : LoadableViewModel
 
     /// <summary>The column the rows are sorted by. Starts with ready-to-use models first.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(
-        nameof(StatusSortArrow), nameof(NameHeader), nameof(SizeHeader), nameof(SpeedHeader), nameof(AccuracyHeader))]
     public partial ModelSortColumn SortColumn { get; private set; } = ModelSortColumn.Status;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(
-        nameof(StatusSortArrow), nameof(NameHeader), nameof(SizeHeader), nameof(SpeedHeader), nameof(AccuracyHeader))]
     public partial bool SortDescending { get; private set; } = true;
+
+    partial void OnSortColumnChanged(ModelSortColumn value) => ShowHeaders();
+
+    partial void OnSortDescendingChanged(bool value) => ShowHeaders();
 
     /// <summary>The status column's header is an icon; this is the sort arrow beside it, or empty.</summary>
     public string StatusSortArrow => Header("", ModelSortColumn.Status).Trim();
+
+    /// <summary>The favorite column's header is a star; this is the sort arrow beside it, or empty.</summary>
+    public string FavoriteSortArrow => Header("", ModelSortColumn.Favorite).Trim();
 
     public string NameHeader => Header(Strings.Models_Header_Name, ModelSortColumn.Name);
 
@@ -119,7 +140,17 @@ public sealed partial class ModelsViewModel : LoadableViewModel
 
     public string AccuracyHeader => Header(Strings.Models_Header_Accuracy, ModelSortColumn.Accuracy);
 
-    // A new column starts with the best models first: ready to use, A to Z, smallest, fastest, most accurate.
+    private void ShowHeaders()
+    {
+        OnPropertyChanged(nameof(StatusSortArrow));
+        OnPropertyChanged(nameof(FavoriteSortArrow));
+        OnPropertyChanged(nameof(NameHeader));
+        OnPropertyChanged(nameof(SizeHeader));
+        OnPropertyChanged(nameof(SpeedHeader));
+        OnPropertyChanged(nameof(AccuracyHeader));
+    }
+
+    // A new column starts with the best models first: ready to use, favorites, A to Z, smallest, fastest, most accurate.
     // Clicking the same column again reverses it.
     [RelayCommand]
     private void Sort(ModelSortColumn column)
@@ -131,7 +162,8 @@ public sealed partial class ModelsViewModel : LoadableViewModel
         else
         {
             SortColumn = column;
-            SortDescending = column is ModelSortColumn.Status or ModelSortColumn.Speed or ModelSortColumn.Accuracy;
+            SortDescending = column is ModelSortColumn.Status or ModelSortColumn.Favorite or ModelSortColumn.Speed
+                or ModelSortColumn.Accuracy;
         }
 
         ApplySort();
@@ -140,6 +172,9 @@ public sealed partial class ModelsViewModel : LoadableViewModel
     // Concurrent so one running download does not disable the other rows' buttons.
     [RelayCommand(AllowConcurrentExecutions = true)]
     private Task Download(ModelRowViewModel row) => _controller.DownloadAsync(row.Id);
+
+    [RelayCommand(AllowConcurrentExecutions = true)]
+    private Task ToggleFavorite(ModelRowViewModel row) => _controller.SetFavoriteAsync(row.Id, !row.IsFavorite);
 
     [RelayCommand]
     private void Cancel(ModelRowViewModel row) => _controller.CancelDownload(row.Id);
@@ -173,32 +208,8 @@ public sealed partial class ModelsViewModel : LoadableViewModel
         }
     }
 
-    // Changes arrive many times a second during a download. Only one fetch runs at a time;
-    // changes that arrive meanwhile are folded into a single follow-up fetch.
-    private async Task RefreshAsync()
-    {
-        if (_refreshing)
-        {
-            _refreshAgain = true;
-            return;
-        }
-
-        _refreshing = true;
-
-        try
-        {
-            do
-            {
-                _refreshAgain = false;
-                Show(await _controller.GetModelsAsync());
-            }
-            while (_refreshAgain);
-        }
-        finally
-        {
-            _refreshing = false;
-        }
-    }
+    // Changes arrive many times a second during a download, so they are folded into as few fetches as can be.
+    private Task RefreshAsync() => _refresh.RunAsync();
 
     private void Show(IReadOnlyList<ModelState> states)
     {
@@ -232,6 +243,7 @@ public sealed partial class ModelsViewModel : LoadableViewModel
 
         var sorted = SortColumn switch
         {
+            ModelSortColumn.Favorite => Order(byCatalog, row => row.IsFavorite),
             ModelSortColumn.Name => Order(byCatalog, row => row.Name, StringComparer.CurrentCultureIgnoreCase),
             ModelSortColumn.Size => Order(byCatalog, row => row.SizeBytes),
             ModelSortColumn.Speed => Order(byCatalog, row => row.SpeedScore),
@@ -261,22 +273,11 @@ public sealed partial class ModelsViewModel : LoadableViewModel
     private string Header(string text, ModelSortColumn column) =>
         SortColumn != column ? text : SortDescending ? $"{text} ▼" : $"{text} ▲";
 
-    // Names match fuzzily; descriptions only as plain text, or nearly any letters would match them.
     private void ApplyFilter()
     {
         foreach (var row in Rows)
         {
-            var matchesText = FuzzyMatch.Matches(SearchText, row.Name)
-                || row.Description.Contains(SearchText.Trim(), StringComparison.OrdinalIgnoreCase);
-            var matchesLanguage = SelectedLanguage is null || row.LanguageCodes.Contains(SelectedLanguage);
-            var matchesHardware = Hardware switch
-            {
-                HardwareFilter.Gpu => row.RanOnGpu,
-                HardwareFilter.CpuOnly => !row.RanOnGpu,
-                _ => true,
-            };
-
-            row.IsVisible = matchesText && matchesLanguage && matchesHardware;
+            row.IsVisible = row.Matches(SearchText, SelectedLanguage, Hardware);
         }
 
         OnPropertyChanged(nameof(HasNoMatches));

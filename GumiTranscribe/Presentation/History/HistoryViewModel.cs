@@ -90,10 +90,9 @@ public sealed partial class HistoryViewModel : LoadableViewModel
         await RefreshHistoryAsync();
     }
 
-    // async void is safe here: a failure reaches the app's UI-thread error handler, which logs it.
-    async partial void OnSaveHistoryChanged(bool value) => await SaveUnlessShowingAsync(() => _history.SetEnabledAsync(value));
+    partial void OnSaveHistoryChanged(bool value) => Save(() => _history.SetEnabledAsync(value));
 
-    async partial void OnHistoryLimitChanged(int value) => await SaveUnlessShowingAsync(() => _history.SetLimitAsync(value));
+    partial void OnHistoryLimitChanged(int value) => Save(() => _history.SetLimitAsync(value));
 
     partial void OnSearchTextChanged(string value) => ApplyFilter();
 

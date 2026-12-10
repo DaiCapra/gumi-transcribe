@@ -169,6 +169,15 @@
   <data name="Models_SortStatus_ToolTip" xml:space="preserve">
     <value>Sortera efter nedladdade</value>
   </data>
+  <data name="Models_SortFavorite_ToolTip" xml:space="preserve">
+    <value>Sortera efter favoriter</value>
+  </data>
+  <data name="Models_Favorite_ToolTip" xml:space="preserve">
+    <value>Lägg till i favoriter</value>
+  </data>
+  <data name="Models_Unfavorite_ToolTip" xml:space="preserve">
+    <value>Ta bort från favoriter</value>
+  </data>
   <data name="Models_Header_Name" xml:space="preserve">
     <value>NAMN</value>
   </data>
@@ -425,5 +434,20 @@ Detaljer: {1}</value>
   </data>
   <data name="Sounds_Volume" xml:space="preserve">
     <value>Volym</value>
+  </data>
+  <data name="Settings_Section_Recording" xml:space="preserve">
+    <value>Inspelning</value>
+  </data>
+  <data name="Settings_Section_Transcription" xml:space="preserve">
+    <value>Transkribering</value>
+  </data>
+  <data name="Settings_Section_Pasting" xml:space="preserve">
+    <value>Klistra in</value>
+  </data>
+  <data name="Settings_Section_App" xml:space="preserve">
+    <value>App</value>
+  </data>
+  <data name="Settings_Section_Sounds" xml:space="preserve">
+    <value>Ljud</value>
   </data>
 </root>

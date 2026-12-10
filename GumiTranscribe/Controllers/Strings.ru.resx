@@ -169,6 +169,15 @@
   <data name="Models_SortStatus_ToolTip" xml:space="preserve">
     <value>Сортировать по скачанным</value>
   </data>
+  <data name="Models_SortFavorite_ToolTip" xml:space="preserve">
+    <value>Сортировать по избранному</value>
+  </data>
+  <data name="Models_Favorite_ToolTip" xml:space="preserve">
+    <value>Добавить в избранное</value>
+  </data>
+  <data name="Models_Unfavorite_ToolTip" xml:space="preserve">
+    <value>Удалить из избранного</value>
+  </data>
   <data name="Models_Header_Name" xml:space="preserve">
     <value>НАЗВАНИЕ</value>
   </data>
@@ -425,5 +434,20 @@
   </data>
   <data name="Sounds_Volume" xml:space="preserve">
     <value>Громкость</value>
+  </data>
+  <data name="Settings_Section_Recording" xml:space="preserve">
+    <value>Запись</value>
+  </data>
+  <data name="Settings_Section_Transcription" xml:space="preserve">
+    <value>Распознавание</value>
+  </data>
+  <data name="Settings_Section_Pasting" xml:space="preserve">
+    <value>Вставка</value>
+  </data>
+  <data name="Settings_Section_App" xml:space="preserve">
+    <value>Приложение</value>
+  </data>
+  <data name="Settings_Section_Sounds" xml:space="preserve">
+    <value>Звуки</value>
   </data>
 </root>

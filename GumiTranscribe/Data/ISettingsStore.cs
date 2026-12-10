@@ -28,6 +28,9 @@ public sealed record AppSettings
     /// <summary>Ids of the models that have loaded on the GPU on this machine, which the Models tab marks.</summary>
     public IReadOnlyList<string> GpuModelIds { get; init; } = [];
 
+    /// <summary>Ids of the models starred as favorites on the Models tab.</summary>
+    public IReadOnlyList<string> FavoriteModelIds { get; init; } = [];
+
     /// <summary>
     /// Leave out the quiet before and after speech, found by the speech detector, and skip clips without any,
     /// so the model has less audio to work through. On by default.
@@ -67,8 +70,8 @@ public sealed record AppSettings
     /// <summary>Start minimized, to the tray or the taskbar as <see cref="MinimizeToTray"/> says. On by default.</summary>
     public bool StartMinimized { get; init; } = true;
 
-    /// <summary>Play a short sound when recording starts and stops. On by default.</summary>
-    public bool PlaySounds { get; init; } = true;
+    /// <summary>Play a short sound when recording starts and stops. Off by default.</summary>
+    public bool PlaySounds { get; init; }
 
     /// <summary>How loud the sounds play, from 0 (silent) to 100. 50 by default.</summary>
     public int SoundVolume { get; init; } = 50;
@@ -81,6 +84,12 @@ public sealed record AppSettings
 
     /// <summary>Fade and slide the overlay, pages, list rows and hover colors. On by default.</summary>
     public bool Animations { get; init; } = true;
+
+    /// <summary>The Models tab's language filter, by code, or null for every language.</summary>
+    public string? ModelsLanguage { get; init; }
+
+    /// <summary>The Models tab's hardware filter by name, such as "Gpu", or null for all hardware.</summary>
+    public string? ModelsHardware { get; init; }
 }
 
 public interface ISettingsStore

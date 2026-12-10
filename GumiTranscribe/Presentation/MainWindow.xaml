@@ -66,15 +66,13 @@
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                         <!-- Shown when a new version is out; downloads it and restarts into it. -->
                         <Button x:Name="UpdateButton"
+                                Style="{StaticResource AccentButton}"
                                 Command="{Binding UpdateCommand}"
                                 Content="{Binding Text}"
                                 ToolTip="{Binding ToolTip}"
                                 Visibility="{Binding IsVisible, Converter={StaticResource BoolToVisibility}}"
                                 WindowChrome.IsHitTestVisibleInChrome="True"
                                 Focusable="False"
-                                Background="{DynamicResource AccentBrush}"
-                                BorderBrush="{DynamicResource AccentBrush}"
-                                Foreground="{DynamicResource ContrastTextBrush}"
                                 FontSize="12"
                                 Padding="10,2"
                                 Margin="0,6,8,6" />
@@ -154,19 +152,19 @@
                         </Grid>
                     </Button>
                 </presentation:SideTabs.Footer>
-                <TabItem x:Name="ModelsTab" Header="{loc:Text Tab_Models}" presentation:ControlIcon.Data="{StaticResource BoxIcon}">
+                <TabItem x:Name="ModelsTab" Header="{loc:Text Tab_Models}" presentation:ControlIcon.Glyph="{StaticResource BoxIcon}">
                     <models:ModelsView x:Name="ModelsPanel" />
                 </TabItem>
-                <TabItem Header="{loc:Text Tab_Settings}" presentation:ControlIcon.Data="{StaticResource SlidersIcon}">
+                <TabItem Header="{loc:Text Tab_Settings}" presentation:ControlIcon.Glyph="{StaticResource SlidersIcon}">
                     <settings:SettingsView x:Name="SettingsPanel" />
                 </TabItem>
-                <TabItem Header="{loc:Text Tab_History}" presentation:ControlIcon.Data="{StaticResource ClockIcon}">
+                <TabItem Header="{loc:Text Tab_History}" presentation:ControlIcon.Glyph="{StaticResource ClockIcon}">
                     <history:HistoryView x:Name="HistoryPanel" />
                 </TabItem>
-                <TabItem Header="{loc:Text Tab_Log}" presentation:ControlIcon.Data="{StaticResource ListIcon}">
+                <TabItem Header="{loc:Text Tab_Log}" presentation:ControlIcon.Glyph="{StaticResource ListIcon}">
                     <log:LogView x:Name="LogPanel" />
                 </TabItem>
-                <TabItem Header="{loc:Text Tab_About}" presentation:ControlIcon.Data="{StaticResource InfoIcon}">
+                <TabItem Header="{loc:Text Tab_About}" presentation:ControlIcon.Glyph="{StaticResource InfoIcon}">
                     <about:AboutView x:Name="AboutPanel" />
                 </TabItem>
             </TabControl>

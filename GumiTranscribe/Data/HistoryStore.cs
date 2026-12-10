@@ -1,5 +1,4 @@
 using System.IO;
-using System.Text.Json;
 
 namespace GumiTranscribe.Data;
 
@@ -77,8 +76,6 @@ public sealed class HistoryStore : IHistoryStore, IDisposable
                 {
                     Directory.Delete(_paths.HistoryFolder, recursive: true);
                 }
-
-                return true;
             });
 
             // A pending save would bring the folder back.
@@ -144,17 +141,5 @@ public sealed class HistoryStore : IHistoryStore, IDisposable
 
     // A file that stays locked throws and nothing is cached, so the next call tries again and no save can
     // replace the real history with an empty one.
-    private List<HistoryEntry> Read()
-    {
-        try
-        {
-            return JsonFile.Read<List<HistoryEntry>>(_paths.HistoryFile) ?? [];
-        }
-        catch (JsonException)
-        {
-            // Kept aside rather than overwritten by the next save, so nothing is lost.
-            JsonFile.SetAside(_paths.HistoryFile);
-            return [];
-        }
-    }
+    private List<HistoryEntry> Read() => JsonFile.ReadOrSetAside<List<HistoryEntry>>(_paths.HistoryFile, () => []);
 }

@@ -12,6 +12,7 @@
              d:DataContext="{d:DesignInstance Type=local:ModelsViewModel}">
     <presentation:LoadingView.Resources>
         <GridLength x:Key="CheckColumnWidth">40</GridLength>
+        <GridLength x:Key="FavoriteColumnWidth">36</GridLength>
         <GridLength x:Key="GradeColumnWidth">64</GridLength>
         <GridLength x:Key="SpeedColumnWidth">72</GridLength>
         <GridLength x:Key="SizeColumnWidth">72</GridLength>
@@ -38,9 +39,10 @@
             <Setter Property="Background" Value="Transparent" />
         </Style>
 
-        <Style x:Key="BadgeIcon" TargetType="Viewbox">
+        <Style x:Key="BadgeIcon" TargetType="controls:Icon">
             <Setter Property="Width" Value="11" />
             <Setter Property="Height" Value="11" />
+            <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
             <!-- Centring alone puts the icon a pixel high, since the text's line includes its descent. -->
             <Setter Property="Margin" Value="0,2,4,0" />
             <Setter Property="VerticalAlignment" Value="Center" />
@@ -50,6 +52,79 @@
             <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
             <Setter Property="FontSize" Value="11" />
             <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <!--
+            A model's row. Clicking a downloaded model's row makes it the active model, so those rows show a hand
+            and a hover. The active row is outlined in the accent.
+        -->
+        <Style x:Key="ModelRow" TargetType="Border">
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="12,10" />
+            <Setter Property="Margin" Value="0,0,0,4" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding CanSetActive}" Value="True">
+                    <Setter Property="Cursor" Value="Hand" />
+                </DataTrigger>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding CanSetActive}" Value="True" />
+                        <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True" />
+                    </MultiDataTrigger.Conditions>
+                    <Setter Property="Background" Value="{DynamicResource RowHoverBrush}" />
+                </MultiDataTrigger>
+                <DataTrigger Binding="{Binding IsActive}" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource ControlBrush}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource AccentHoverBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- English accuracy grade; A grades get a light badge, and unknown ones none. -->
+        <Style x:Key="GradeBadge" TargetType="Border">
+            <Setter Property="MinWidth" Value="40" />
+            <Setter Property="CornerRadius" Value="5" />
+            <Setter Property="Padding" Value="8,3" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Background" Value="{DynamicResource ControlHoverBrush}" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource TextBrush}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsTopGrade}" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource TextBrush}" />
+                    <Setter Property="TextElement.Foreground" Value="{DynamicResource WindowBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding AccuracyScore}" Value="0">
+                    <Setter Property="Background" Value="Transparent" />
+                    <Setter Property="TextElement.Foreground" Value="{DynamicResource MutedTextBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Star: an outline to make the model a favorite, filled in the accent once it is one. -->
+        <Style x:Key="FavoriteButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
+            <Setter Property="Content" Value="{StaticResource StarIcon}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsFavorite}" Value="True">
+                    <Setter Property="Content" Value="{StaticResource StarSolidIcon}" />
+                    <Setter Property="Foreground" Value="{DynamicResource AccentHoverBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Not downloaded: an arrow into a tray to download, a play triangle to resume, a circular arrow to retry after an error. -->
+        <Style x:Key="DownloadButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
+            <Setter Property="Content" Value="{StaticResource DownloadIcon}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding DownloadText}" Value="Resume">
+                    <Setter Property="Content" Value="{StaticResource PlayIcon}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding DownloadText}" Value="Retry">
+                    <Setter Property="Content" Value="{StaticResource RetryIcon}" />
+                </DataTrigger>
+            </Style.Triggers>
         </Style>
     </presentation:LoadingView.Resources>
 
@@ -62,7 +137,7 @@
 
         <ContentControl Content="{loc:Text Tab_Models}"
                         Style="{StaticResource PageTitle}"
-                        presentation:ControlIcon.Data="{StaticResource BoxIcon}"
+                        presentation:ControlIcon.Glyph="{StaticResource BoxIcon}"
                         Margin="0,0,0,12" />
 
         <!-- Search, and the language and hardware filters -->
@@ -73,9 +148,9 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
-            <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                     controls:Placeholder.Text="{loc:Text Models_Search}"
-                     presentation:ControlIcon.Data="{StaticResource SearchIcon}">
+            <TextBox Style="{StaticResource SearchBox}"
+                     Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                     controls:Placeholder.Text="{loc:Text Models_Search}">
                 <TextBox.InputBindings>
                     <KeyBinding Key="Escape" Command="{Binding ClearSearchCommand}" />
                 </TextBox.InputBindings>
@@ -90,7 +165,7 @@
                       Margin="8,0,0,0"
                       MinWidth="120"
                       ItemsSource="{Binding HardwareOptions}"
-                      presentation:ControlIcon.Data="{StaticResource ChipIcon}"
+                      presentation:ControlIcon.Glyph="{StaticResource ChipIcon}"
                       DisplayMemberPath="Name"
                       SelectedValuePath="Filter"
                       SelectedValue="{Binding Hardware}"
@@ -110,6 +185,7 @@
                 <Grid Margin="13,0,17,8">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="{StaticResource CheckColumnWidth}" />
+                        <ColumnDefinition Width="{StaticResource FavoriteColumnWidth}" />
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="{StaticResource GradeColumnWidth}" />
                         <ColumnDefinition Width="{StaticResource SpeedColumnWidth}" />
@@ -126,41 +202,56 @@
                             Command="{Binding SortCommand}"
                             CommandParameter="{x:Static local:ModelSortColumn.Status}">
                         <StackPanel Orientation="Horizontal">
-                            <!-- A check in a circle, like the active row's circle. -->
-                            <Viewbox Width="16" Height="16" VerticalAlignment="Center">
-                                <Path Style="{StaticResource Icon}"
-                                      Data="{StaticResource CheckCircleIcon}"
-                                      Stroke="{Binding Foreground, ElementName=StatusHeaderButton}" />
-                            </Viewbox>
+                            <!-- A check in a circle, like the active row's. -->
+                            <controls:Icon Width="16" Height="16"
+                                           VerticalAlignment="Center"
+                                           Glyph="{StaticResource CheckCircleIcon}"
+                                           Foreground="{Binding Foreground, ElementName=StatusHeaderButton}" />
                             <TextBlock Text="{Binding StatusSortArrow}" Margin="3,0,0,0" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
-                    <Button Grid.Column="1"
+                    <Button x:Name="FavoriteHeaderButton"
+                            Grid.Column="1"
+                            Style="{StaticResource ColumnHeader}"
+                            ToolTip="{loc:Text Models_SortFavorite_ToolTip}"
+                            Margin="6,0,0,0"
+                            VerticalAlignment="Center"
+                            Command="{Binding SortCommand}"
+                            CommandParameter="{x:Static local:ModelSortColumn.Favorite}">
+                        <StackPanel Orientation="Horizontal">
+                            <controls:Icon Width="15" Height="15"
+                                           VerticalAlignment="Center"
+                                           Glyph="{StaticResource StarIcon}"
+                                           Foreground="{Binding Foreground, ElementName=FavoriteHeaderButton}" />
+                            <TextBlock Text="{Binding FavoriteSortArrow}" Margin="3,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Grid.Column="2"
                             Style="{StaticResource ColumnHeader}"
                             Content="{Binding NameHeader}"
                             Command="{Binding SortCommand}"
                             CommandParameter="{x:Static local:ModelSortColumn.Name}" />
-                    <Button Grid.Column="2"
+                    <Button Grid.Column="3"
                             Style="{StaticResource ColumnHeader}"
                             HorizontalAlignment="Center"
                             Content="{Binding AccuracyHeader}"
                             ToolTip="{loc:Text Models_Accuracy_ToolTip}"
                             Command="{Binding SortCommand}"
                             CommandParameter="{x:Static local:ModelSortColumn.Accuracy}" />
-                    <Button Grid.Column="3"
+                    <Button Grid.Column="4"
                             Style="{StaticResource ColumnHeader}"
                             HorizontalAlignment="Center"
                             Content="{Binding SpeedHeader}"
                             Command="{Binding SortCommand}"
                             CommandParameter="{x:Static local:ModelSortColumn.Speed}" />
-                    <Button Grid.Column="4"
+                    <Button Grid.Column="5"
                             Style="{StaticResource ColumnHeader}"
                             HorizontalAlignment="Right"
                             Content="{Binding SizeHeader}"
                             Command="{Binding SortCommand}"
                             CommandParameter="{x:Static local:ModelSortColumn.Size}" />
                     <!-- The vertical scroll bar's width and margin. -->
-                    <Border Grid.Column="6"
+                    <Border Grid.Column="7"
                             Width="12"
                             Visibility="{Binding ComputedVerticalScrollBarVisibility, ElementName=Scroller}" />
                 </Grid>
@@ -185,41 +276,17 @@
                                 <DataTemplate DataType="{x:Type local:ModelRowViewModel}">
                                     <!-- Clicking a downloaded model's row makes it the active model. Buttons on the row
                                          handle their own clicks, and other rows let the click through to window drag. -->
-                                    <Border BorderThickness="1"
-                                            CornerRadius="6"
-                                            Padding="12,10"
-                                            Margin="0,0,0,4"
+                                    <Border Style="{StaticResource ModelRow}"
                                             Visibility="{Binding IsVisible, Converter={StaticResource BoolToVisibility}}">
                                         <Border.InputBindings>
                                             <MouseBinding Gesture="LeftClick"
                                                           Command="{Binding DataContext.SetActiveCommand, RelativeSource={RelativeSource AncestorType={x:Type local:ModelsView}}}"
                                                           CommandParameter="{Binding}" />
                                         </Border.InputBindings>
-                                        <Border.Style>
-                                            <Style TargetType="Border">
-                                                <Setter Property="Background" Value="Transparent" />
-                                                <Setter Property="BorderBrush" Value="Transparent" />
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding CanSetActive}" Value="True">
-                                                        <Setter Property="Cursor" Value="Hand" />
-                                                    </DataTrigger>
-                                                    <MultiDataTrigger>
-                                                        <MultiDataTrigger.Conditions>
-                                                            <Condition Binding="{Binding CanSetActive}" Value="True" />
-                                                            <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True" />
-                                                        </MultiDataTrigger.Conditions>
-                                                        <Setter Property="Background" Value="{DynamicResource RowHoverBrush}" />
-                                                    </MultiDataTrigger>
-                                                    <DataTrigger Binding="{Binding IsActive}" Value="True">
-                                                        <Setter Property="Background" Value="{DynamicResource ControlBrush}" />
-                                                        <Setter Property="BorderBrush" Value="{DynamicResource AccentHoverBrush}" />
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </Border.Style>
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="{StaticResource CheckColumnWidth}" />
+                                                <ColumnDefinition Width="{StaticResource FavoriteColumnWidth}" />
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="{StaticResource GradeColumnWidth}" />
                                                 <ColumnDefinition Width="{StaticResource SpeedColumnWidth}" />
@@ -227,33 +294,31 @@
                                                 <ColumnDefinition Width="Auto" SharedSizeGroup="Actions" />
                                             </Grid.ColumnDefinitions>
 
-                                            <!-- Radio circle: empty for downloaded models, filled with a check for the active one,
+                                            <!-- Radio circle: an empty ring for downloaded models, a solid check circle for the active one,
                                                  and a spinner while the active one loads. -->
                                             <Grid Width="22" Height="22" HorizontalAlignment="Left" VerticalAlignment="Center">
-                                                <Ellipse Stroke="{DynamicResource MutedTextBrush}"
-                                                         StrokeThickness="1.5"
-                                                         Visibility="{Binding CanSetActive, Converter={StaticResource BoolToVisibility}}" />
+                                                <controls:Icon Glyph="{StaticResource CircleRingIcon}"
+                                                               Foreground="{DynamicResource MutedTextBrush}"
+                                                               Visibility="{Binding CanSetActive, Converter={StaticResource BoolToVisibility}}" />
                                                 <Control Style="{StaticResource Spinner}"
                                                          Width="22"
                                                          Height="22"
                                                          ToolTip="{loc:Text Models_Loading}"
                                                          Visibility="{Binding IsSwitching, Converter={StaticResource BoolToVisibility}}" />
-                                                <!-- Active: an accent ring, a small gap, then a filled circle with the check. -->
-                                                <Grid Visibility="{Binding ShowCheck, Converter={StaticResource BoolToVisibility}}">
-                                                    <Ellipse Stroke="{DynamicResource AccentHoverBrush}" StrokeThickness="1.5" />
-                                                    <Grid Margin="3.5">
-                                                        <Ellipse Fill="{DynamicResource AccentHoverBrush}" />
-                                                        <Path Data="M4.4,7.8 L6.6,10 L10.6,5.4"
-                                                              Stroke="{DynamicResource ContrastTextBrush}"
-                                                              StrokeThickness="1.75"
-                                                              StrokeStartLineCap="Round"
-                                                              StrokeEndLineCap="Round"
-                                                              StrokeLineJoin="Round" />
-                                                    </Grid>
-                                                </Grid>
+                                                <controls:Icon Glyph="{StaticResource CheckCircleSolidIcon}"
+                                                               Foreground="{DynamicResource AccentHoverBrush}"
+                                                               Visibility="{Binding ShowCheck, Converter={StaticResource BoolToVisibility}}" />
                                             </Grid>
 
-                                            <StackPanel Grid.Column="1" Margin="0,0,12,0" VerticalAlignment="Center">
+                                            <Button Grid.Column="1"
+                                                    Style="{StaticResource FavoriteButton}"
+                                                    HorizontalAlignment="Left"
+                                                    VerticalAlignment="Center"
+                                                    ToolTip="{Binding FavoriteToolTip}"
+                                                    Command="{Binding DataContext.ToggleFavoriteCommand, RelativeSource={RelativeSource AncestorType={x:Type local:ModelsView}}}"
+                                                    CommandParameter="{Binding}" />
+
+                                            <StackPanel Grid.Column="2" Margin="0,0,12,0" VerticalAlignment="Center">
                                                 <WrapPanel>
                                                     <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Margin="0,0,8,0" />
                                                     <!-- Hovering "Multilingual" opens a scrollable list of the languages.
@@ -263,11 +328,7 @@
                                                                              VerticalAlignment="Bottom">
                                                         <Border>
                                                             <StackPanel Orientation="Horizontal">
-                                                                <Viewbox Style="{StaticResource BadgeIcon}">
-                                                                    <Path Style="{StaticResource Icon}"
-                                                                          Data="{StaticResource GlobeIcon}"
-                                                                          Stroke="{DynamicResource MutedTextBrush}" />
-                                                                </Viewbox>
+                                                                <controls:Icon Style="{StaticResource BadgeIcon}" Glyph="{StaticResource GlobeIcon}" />
                                                                 <TextBlock Text="{Binding LanguagesText}" Style="{StaticResource BadgeText}" />
                                                             </StackPanel>
                                                             <Border.Style>
@@ -303,11 +364,7 @@
                                                             ToolTip="{loc:Text Models_RunsOnGpu}"
                                                             Visibility="{Binding RanOnGpu, Converter={StaticResource BoolToVisibility}}">
                                                         <StackPanel Orientation="Horizontal">
-                                                            <Viewbox Style="{StaticResource BadgeIcon}">
-                                                                <Path Style="{StaticResource Icon}"
-                                                                      Data="{StaticResource ChipIcon}"
-                                                                      Stroke="{DynamicResource MutedTextBrush}" />
-                                                            </Viewbox>
+                                                            <controls:Icon Style="{StaticResource BadgeIcon}" Glyph="{StaticResource ChipIcon}" />
                                                             <TextBlock Text="GPU" Style="{StaticResource BadgeText}" />
                                                         </StackPanel>
                                                     </Border>
@@ -344,35 +401,15 @@
                                                            Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}" />
                                             </StackPanel>
 
-                                            <!-- English accuracy grade; A grades get a light badge. -->
-                                            <Border Grid.Column="2"
-                                                    MinWidth="40"
-                                                    CornerRadius="5"
-                                                    Padding="8,3"
-                                                    HorizontalAlignment="Center"
-                                                    VerticalAlignment="Center"
+                                            <!-- English accuracy grade. -->
+                                            <Border Grid.Column="3"
+                                                    Style="{StaticResource GradeBadge}"
                                                     ToolTip="{Binding AccuracyText}">
-                                                <Border.Style>
-                                                    <Style TargetType="Border">
-                                                        <Setter Property="Background" Value="{DynamicResource ControlHoverBrush}" />
-                                                        <Setter Property="TextElement.Foreground" Value="{DynamicResource TextBrush}" />
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding IsTopGrade}" Value="True">
-                                                                <Setter Property="Background" Value="{DynamicResource TextBrush}" />
-                                                                <Setter Property="TextElement.Foreground" Value="{DynamicResource WindowBrush}" />
-                                                            </DataTrigger>
-                                                            <DataTrigger Binding="{Binding AccuracyScore}" Value="0">
-                                                                <Setter Property="Background" Value="Transparent" />
-                                                                <Setter Property="TextElement.Foreground" Value="{DynamicResource MutedTextBrush}" />
-                                                            </DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </Border.Style>
                                                 <TextBlock Text="{Binding AccuracyGrade}" FontWeight="Bold" TextAlignment="Center" />
                                             </Border>
 
                                             <!-- Four signal bars for speed. -->
-                                            <StackPanel Grid.Column="3"
+                                            <StackPanel Grid.Column="4"
                                                         Orientation="Horizontal"
                                                         HorizontalAlignment="Center"
                                                         VerticalAlignment="Center"
@@ -384,13 +421,13 @@
                                                 <Rectangle Height="19" Margin="0" Style="{StaticResource SpeedBar}" Tag="{Binding HasSpeedBar4}" />
                                             </StackPanel>
 
-                                            <TextBlock Grid.Column="4"
+                                            <TextBlock Grid.Column="5"
                                                        Text="{Binding SizeText}"
                                                        Foreground="{DynamicResource MutedTextBrush}"
                                                        HorizontalAlignment="Right"
                                                        VerticalAlignment="Center" />
 
-                                            <StackPanel Grid.Column="5"
+                                            <StackPanel Grid.Column="6"
                                                         Orientation="Horizontal"
                                                         VerticalAlignment="Center"
                                                         Margin="8,0,0,0">
@@ -402,26 +439,12 @@
                                                         CommandParameter="{Binding}"
                                                         Visibility="{Binding IsDownloading, Converter={StaticResource BoolToVisibility}}" />
 
-                                                <!-- Not downloaded: an arrow into a tray to download, a play triangle to resume,
-                                                     a circular arrow to retry after an error. -->
-                                                <Button ToolTip="{Binding DownloadText}"
+                                                <!-- Not downloaded. -->
+                                                <Button Style="{StaticResource DownloadButton}"
+                                                        ToolTip="{Binding DownloadText}"
                                                         Command="{Binding DataContext.DownloadCommand, RelativeSource={RelativeSource AncestorType={x:Type local:ModelsView}}}"
                                                         CommandParameter="{Binding}"
-                                                        Visibility="{Binding CanDownload, Converter={StaticResource BoolToVisibility}}">
-                                                    <Button.Style>
-                                                        <Style TargetType="Button" BasedOn="{StaticResource IconButton}">
-                                                            <Setter Property="Content" Value="{StaticResource DownloadIcon}" />
-                                                            <Style.Triggers>
-                                                                <DataTrigger Binding="{Binding DownloadText}" Value="Resume">
-                                                                    <Setter Property="Content" Value="{StaticResource PlayIcon}" />
-                                                                </DataTrigger>
-                                                                <DataTrigger Binding="{Binding DownloadText}" Value="Retry">
-                                                                    <Setter Property="Content" Value="{StaticResource RetryIcon}" />
-                                                                </DataTrigger>
-                                                            </Style.Triggers>
-                                                        </Style>
-                                                    </Button.Style>
-                                                </Button>
+                                                        Visibility="{Binding CanDownload, Converter={StaticResource BoolToVisibility}}" />
 
                                                 <!-- Downloaded: a trash can. -->
                                                 <Button Style="{StaticResource DangerIconButton}"

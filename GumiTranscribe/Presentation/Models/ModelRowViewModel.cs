@@ -73,6 +73,13 @@ public sealed partial class ModelRowViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasError), nameof(DownloadText))]
     public partial string? Error { get; private set; }
 
+    /// <summary>True when the model is starred as a favorite.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(FavoriteToolTip))]
+    public partial bool IsFavorite { get; private set; }
+
+    public string FavoriteToolTip => IsFavorite ? Strings.Models_Unfavorite_ToolTip : Strings.Models_Favorite_ToolTip;
+
     /// <summary>True while this model loads after becoming the active one.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowCheck))]
@@ -154,6 +161,25 @@ public sealed partial class ModelRowViewModel : ObservableObject
 
     public string DownloadText => HasError ? Strings.Models_Retry : DownloadedBytes > 0 ? Strings.Models_Resume : Strings.Models_Download;
 
+    /// <summary>
+    /// True when the row passes the filters: names match <paramref name="search"/> fuzzily, descriptions only as
+    /// plain text, or nearly any letters would match them. A null <paramref name="language"/> matches any model.
+    /// </summary>
+    public bool Matches(string search, string? language, HardwareFilter hardware)
+    {
+        var matchesText = FuzzyMatch.Matches(search, Name)
+            || Description.Contains(search.Trim(), StringComparison.OrdinalIgnoreCase);
+        var matchesLanguage = language is null || LanguageCodes.Contains(language);
+        var matchesHardware = hardware switch
+        {
+            HardwareFilter.Gpu => RanOnGpu,
+            HardwareFilter.CpuOnly => !RanOnGpu,
+            _ => true,
+        };
+
+        return matchesText && matchesLanguage && matchesHardware;
+    }
+
     /// <summary>Shows the text built here again, after the display language changed.</summary>
     public void ShowText()
     {
@@ -161,6 +187,7 @@ public sealed partial class ModelRowViewModel : ObservableObject
         OnPropertyChanged(nameof(SpeedText));
         OnPropertyChanged(nameof(AccuracyText));
         OnPropertyChanged(nameof(DownloadText));
+        OnPropertyChanged(nameof(FavoriteToolTip));
     }
 
     public void Update(ModelState state)
@@ -176,6 +203,7 @@ public sealed partial class ModelRowViewModel : ObservableObject
             LanguageCodes = codes;
         }
         RanOnGpu = state.RanOnGpu;
+        IsFavorite = state.IsFavorite;
         DownloadedBytes = state.DownloadedBytes;
         Status = state.Status;
         Error = state.Error;

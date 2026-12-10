@@ -11,6 +11,11 @@ public class ModelsViewModelTests
     private readonly IModelsController _controller = Substitute.For<IModelsController>();
     private readonly IDictationController _dictation = Substitute.For<IDictationController>();
 
+    public ModelsViewModelTests()
+    {
+        _controller.GetFiltersAsync().Returns(new ModelFilters(null, HardwareFilter.All));
+    }
+
     [Fact]
     public void Starts_Empty()
     {
@@ -56,6 +61,48 @@ public class ModelsViewModelTests
         viewModel.Hardware = HardwareFilter.CpuOnly;
 
         Assert.Equal(["tiny"], viewModel.Rows.Where(r => r.IsVisible).Select(r => r.Id));
+    }
+
+    [Fact]
+    public void Restores_Filters()
+    {
+        _controller.GetFiltersAsync().Returns(new ModelFilters("sv", HardwareFilter.Gpu));
+
+        var viewModel = Load(State("a") with { Languages = ["sv"] });
+
+        Assert.Equal("sv", viewModel.SelectedLanguage);
+        Assert.Equal("sv", viewModel.LanguagePicker.SelectedKey);
+        Assert.Equal(HardwareFilter.Gpu, viewModel.Hardware);
+    }
+
+    [Fact]
+    public void Drops_Missing_Language()
+    {
+        _controller.GetFiltersAsync().Returns(new ModelFilters("sv", HardwareFilter.All));
+
+        var viewModel = Load(State("a") with { Languages = ["en"] });
+
+        Assert.Null(viewModel.SelectedLanguage);
+    }
+
+    [Fact]
+    public void Saves_Filters()
+    {
+        var viewModel = Load(State("tiny"));
+
+        viewModel.Hardware = HardwareFilter.CpuOnly;
+
+        _controller.Received(1).SetFiltersAsync(new ModelFilters(null, HardwareFilter.CpuOnly));
+    }
+
+    [Fact]
+    public void Restoring_Does_Not_Save()
+    {
+        _controller.GetFiltersAsync().Returns(new ModelFilters(null, HardwareFilter.Gpu));
+
+        Load(State("tiny"));
+
+        _controller.DidNotReceive().SetFiltersAsync(Arg.Any<ModelFilters>());
     }
 
     [Fact]
@@ -268,6 +315,26 @@ public class ModelsViewModelTests
         viewModel.SortCommand.Execute(ModelSortColumn.Status);
 
         Assert.Equal(["a", "b", "c"], viewModel.Rows.Select(row => row.Id));
+    }
+
+    [Fact]
+    public void Sorts_Favorites_First()
+    {
+        var viewModel = Load(State("a"), State("b") with { IsFavorite = true });
+
+        viewModel.SortCommand.Execute(ModelSortColumn.Favorite);
+
+        Assert.Equal(["b", "a"], Ids(viewModel));
+    }
+
+    [Fact]
+    public void Toggles_Favorite()
+    {
+        var viewModel = Load(State("a"));
+
+        viewModel.ToggleFavoriteCommand.Execute(viewModel.Rows[0]);
+
+        _controller.Received().SetFavoriteAsync("a", true);
     }
 
     [Fact]

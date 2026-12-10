@@ -1,5 +1,4 @@
 using System.IO;
-using System.Text.Json;
 
 namespace GumiTranscribe.Data;
 
@@ -48,17 +47,5 @@ public sealed class SettingsStore(AppPaths paths) : ISettingsStore
     }
 
     /// <exception cref="IOException">The file stayed locked.</exception>
-    private AppSettings Read()
-    {
-        try
-        {
-            return JsonFile.Read<AppSettings>(paths.SettingsFile) ?? new AppSettings();
-        }
-        catch (JsonException)
-        {
-            // Kept aside rather than overwritten by the next save, so it can still be fixed by hand.
-            JsonFile.SetAside(paths.SettingsFile);
-            return new AppSettings();
-        }
-    }
+    private AppSettings Read() => JsonFile.ReadOrSetAside(paths.SettingsFile, () => new AppSettings());
 }

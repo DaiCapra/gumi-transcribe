@@ -199,10 +199,10 @@ internal static unsafe partial class TranscribeNative
     public static partial void RunParamsInit(RunParams* p);
 
     [LibraryImport(Library, EntryPoint = "transcribe_open")]
-    public static partial Status Open(byte* path, ModelLoadParams* load, SessionParams* session, nint* outSession);
+    private static partial Status Open(byte* path, ModelLoadParams* load, SessionParams* session, nint* outSession);
 
     [LibraryImport(Library, EntryPoint = "transcribe_model_load_file")]
-    public static partial Status ModelLoadFile(byte* path, ModelLoadParams* load, nint* outModel);
+    private static partial Status ModelLoadFile(byte* path, ModelLoadParams* load, nint* outModel);
 
     [LibraryImport(Library, EntryPoint = "transcribe_model_free")]
     public static partial void ModelFree(nint model);
@@ -286,6 +286,22 @@ internal static unsafe partial class TranscribeNative
     }
 
     public static string? Utf8(byte* text) => text is null ? null : Marshal.PtrToStringUTF8((nint)text);
+
+    public static Status Open(string path, ModelLoadParams* load, SessionParams* session, nint* outSession)
+    {
+        fixed (byte* pathPointer = NullTerminatedUtf8(path))
+        {
+            return Open(pathPointer, load, session, outSession);
+        }
+    }
+
+    public static Status ModelLoadFile(string path, ModelLoadParams* load, nint* outModel)
+    {
+        fixed (byte* pathPointer = NullTerminatedUtf8(path))
+        {
+            return ModelLoadFile(pathPointer, load, outModel);
+        }
+    }
 
     /// <summary>The text as a C string, for pinning and passing to the library; null stays null.</summary>
     public static byte[]? NullTerminatedUtf8(string? text) => text is null ? null : Encoding.UTF8.GetBytes(text + "\0");

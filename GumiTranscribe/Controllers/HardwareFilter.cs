@@ -1,4 +1,4 @@
-namespace GumiTranscribe.Presentation.Models;
+namespace GumiTranscribe.Controllers;
 
 /// <summary>Which models the hardware filter shows. Every model runs on the CPU, so only the GPU sets them apart.</summary>
 public enum HardwareFilter

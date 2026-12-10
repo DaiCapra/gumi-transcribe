@@ -41,8 +41,7 @@ public static partial class Motion
     /// On a template's hover layer, drawn in the hover colors: it fades in over the resting look while the
     /// pointer is over the control. Opacity is animated rather than the brush, so the brushes stay theme resources.
     /// </summary>
-    public static readonly DependencyProperty HoverFadeProperty = DependencyProperty.RegisterAttached(
-        "HoverFade", typeof(bool), typeof(Motion), new PropertyMetadata(false, OnHoverFadeChanged));
+    public static readonly DependencyProperty HoverFadeProperty = Attached<bool>("HoverFade", OnHoverFadeChanged);
 
     public static bool GetHoverFade(DependencyObject element) => (bool)element.GetValue(HoverFadeProperty);
 
@@ -85,14 +84,19 @@ public static partial class Motion
         }
         else
         {
-            target.BeginAnimation(property, null);
-            ((DependencyObject)target).SetValue(property, to);
+            Set(target, property, to);
         }
     }
 
+    /// <summary>Stops any animation of <paramref name="property"/> and sets it to <paramref name="value"/>.</summary>
+    private static void Set(IAnimatable target, DependencyProperty property, double value)
+    {
+        target.BeginAnimation(property, null);
+        ((DependencyObject)target).SetValue(property, value);
+    }
+
     /// <summary>Fades the element in each time it becomes visible, e.g. one of several panels that swap.</summary>
-    public static readonly DependencyProperty FadeInProperty = DependencyProperty.RegisterAttached(
-        "FadeIn", typeof(bool), typeof(Motion), new PropertyMetadata(false, OnFadeInChanged));
+    public static readonly DependencyProperty FadeInProperty = Attached<bool>("FadeIn", OnFadeInChanged);
 
     public static bool GetFadeIn(DependencyObject element) => (bool)element.GetValue(FadeInProperty);
 
@@ -117,7 +121,7 @@ public static partial class Motion
     {
         if (sender is UIElement target && (bool)e.NewValue && IsOn)
         {
-            Start(target, UIElement.OpacityProperty, new DoubleAnimation(0, 1, EnterDuration) { EasingFunction = EaseOut });
+            Start(target, UIElement.OpacityProperty, Appear(EnterDuration));
         }
     }
 
@@ -125,8 +129,7 @@ public static partial class Motion
     /// Fades the element in while it drops into place, once it loads. For a list row that just arrived: bind it
     /// to whether the row is new. Each data item slides in only once, even when the list redraws its rows.
     /// </summary>
-    public static readonly DependencyProperty SlideInProperty = DependencyProperty.RegisterAttached(
-        "SlideIn", typeof(bool), typeof(Motion), new PropertyMetadata(false, OnSlideInChanged));
+    public static readonly DependencyProperty SlideInProperty = Attached<bool>("SlideIn", OnSlideInChanged);
 
     public static bool GetSlideIn(DependencyObject element) => (bool)element.GetValue(SlideInProperty);
 
@@ -171,7 +174,7 @@ public static partial class Motion
         }
 
         // Drops into place from a little above.
-        Start(target, UIElement.OpacityProperty, new DoubleAnimation(0, 1, SlideDuration) { EasingFunction = EaseOut });
+        Start(target, UIElement.OpacityProperty, Appear(SlideDuration));
         Start(TranslateOf(target), TranslateTransform.YProperty, new DoubleAnimation(-SlideDistance, 0, SlideDuration) { EasingFunction = EaseOut });
     }
 
@@ -180,8 +183,7 @@ public static partial class Motion
     /// switches at once. Its template must hold a "SelectionIndicator" of fixed height in a panel with the
     /// "TabStrip" of tabs, and the pill is centered on the selected tab's height.
     /// </summary>
-    public static readonly DependencyProperty SlidingSelectionProperty = DependencyProperty.RegisterAttached(
-        "SlidingSelection", typeof(bool), typeof(Motion), new PropertyMetadata(false, OnSlidingSelectionChanged));
+    public static readonly DependencyProperty SlidingSelectionProperty = Attached<bool>("SlidingSelection", OnSlidingSelectionChanged);
 
     public static bool GetSlidingSelection(DependencyObject element) => (bool)element.GetValue(SlidingSelectionProperty);
 
@@ -247,8 +249,7 @@ public static partial class Motion
     private const double IndentDistance = 6;
 
     /// <summary>Moves the element a little to the right while true, e.g. the selected tab's name.</summary>
-    public static readonly DependencyProperty IndentProperty = DependencyProperty.RegisterAttached(
-        "Indent", typeof(bool), typeof(Motion), new PropertyMetadata(false, OnIndentChanged));
+    public static readonly DependencyProperty IndentProperty = Attached<bool>("Indent", OnIndentChanged);
 
     public static bool GetIndent(DependencyObject element) => (bool)element.GetValue(IndentProperty);
 
@@ -272,17 +273,14 @@ public static partial class Motion
 
         if (!IsOn)
         {
-            target.BeginAnimation(UIElement.OpacityProperty, null);
-            scale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
-            scale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
-            target.Opacity = 1;
-            scale.ScaleX = scale.ScaleY = 1;
+            Set(target, UIElement.OpacityProperty, 1);
+            Set(scale, ScaleTransform.ScaleXProperty, 1);
+            Set(scale, ScaleTransform.ScaleYProperty, 1);
             return;
         }
 
-        Start(target, UIElement.OpacityProperty, new DoubleAnimation(0, 1, EnterDuration) { EasingFunction = EaseOut });
-        Start(scale, ScaleTransform.ScaleXProperty, new DoubleAnimation(PopScale, 1, EnterDuration) { EasingFunction = EaseOut });
-        Start(scale, ScaleTransform.ScaleYProperty, new DoubleAnimation(PopScale, 1, EnterDuration) { EasingFunction = EaseOut });
+        Start(target, UIElement.OpacityProperty, Appear(EnterDuration));
+        StartScale(scale, new DoubleAnimation(PopScale, 1, EnterDuration) { EasingFunction = EaseOut });
     }
 
     /// <summary>
@@ -313,13 +311,11 @@ public static partial class Motion
         };
 
         Start(target, UIElement.OpacityProperty, fade);
-        Start(scale, ScaleTransform.ScaleXProperty, shrink);
-        Start(scale, ScaleTransform.ScaleYProperty, shrink.Clone());
+        StartScale(scale, shrink);
     }
 
     /// <summary>Counts each pop in or out, so a pop out that was overtaken can tell.</summary>
-    private static readonly DependencyProperty PopCountProperty = DependencyProperty.RegisterAttached(
-        "PopCount", typeof(int), typeof(Motion), new PropertyMetadata(0));
+    private static readonly DependencyProperty PopCountProperty = Attached<int>("PopCount");
 
     private static int NextPop(DependencyObject target)
     {
@@ -383,6 +379,20 @@ public static partial class Motion
 
         target.BeginAnimation(property, animation);
     }
+
+    /// <summary>Starts <paramref name="animation"/> on both axes of <paramref name="scale"/>.</summary>
+    private static void StartScale(ScaleTransform scale, DoubleAnimation animation)
+    {
+        Start(scale, ScaleTransform.ScaleXProperty, animation);
+        Start(scale, ScaleTransform.ScaleYProperty, animation.Clone());
+    }
+
+    /// <summary>A fade in from clear, easing out.</summary>
+    private static DoubleAnimation Appear(Duration duration) => new(0, 1, duration) { EasingFunction = EaseOut };
+
+    /// <summary>Registers an attached property of Motion, with <paramref name="changed"/> to call when it changes.</summary>
+    private static DependencyProperty Attached<T>(string name, PropertyChangedCallback? changed = null) =>
+        DependencyProperty.RegisterAttached(name, typeof(T), typeof(Motion), new PropertyMetadata(default(T), changed));
 
     private static T Freeze<T>(T freezable) where T : Freezable
     {

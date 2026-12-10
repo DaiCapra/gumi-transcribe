@@ -162,6 +162,7 @@ public sealed class SettingsController : ISettingsController
         {
             ActiveModelId = current.ActiveModelId,
             GpuModelIds = current.GpuModelIds,
+            FavoriteModelIds = current.FavoriteModelIds,
             HistoryEnabled = current.HistoryEnabled,
             HistoryLimit = current.HistoryLimit,
         }));
@@ -250,11 +251,7 @@ public sealed class SettingsController : ISettingsController
             ? CultureInfo.GetCultureInfo(culture)
             : null;
 
-    private Task SaveAsync(Func<AppSettings, AppSettings> change, string message) => Task.Run(() =>
-    {
-        _settings.Update(change);
-        _log.Write(message);
-    });
+    private Task SaveAsync(Func<AppSettings, AppSettings> change, string message) => _settings.SaveAsync(_log, change, message);
 
     private void OnSettingsChanged(AppSettings settings)
     {

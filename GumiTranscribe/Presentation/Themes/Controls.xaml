@@ -6,8 +6,6 @@
     <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
 
     <!-- Text -->
-    <!-- A tab's heading. -->
-
     <!-- Small muted text: details, descriptions, empty states. -->
     <Style x:Key="SecondaryText" TargetType="TextBlock">
         <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
@@ -27,6 +25,64 @@
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
+    <!-- An error under a field, which takes no space while there is none. -->
+    <Style x:Key="FieldError" TargetType="TextBlock" BasedOn="{StaticResource ErrorText}">
+        <Setter Property="Margin" Value="0,6,0,0" />
+        <Style.Triggers>
+            <Trigger Property="Text" Value="{x:Null}">
+                <Setter Property="Visibility" Value="Collapsed" />
+            </Trigger>
+            <Trigger Property="Text" Value="">
+                <Setter Property="Visibility" Value="Collapsed" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Heads a group of settings, with a line under it. Content is the group's name. -->
+    <Style x:Key="SectionHeader" TargetType="ContentControl">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Margin" Value="0,40,0,0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="0,0,0,8">
+                        <ContentPresenter />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--
+        A setting: its label above, and its control below. Header is the label; Padding is the gap between them.
+        Margin is the space above, from the setting before it.
+    -->
+    <Style x:Key="Field" TargetType="HeaderedContentControl">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Margin" Value="0,24,0,0" />
+        <Setter Property="Padding" Value="0,6,0,0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="HeaderedContentControl">
+                    <StackPanel>
+                        <ContentPresenter x:Name="HeaderBox" ContentSource="Header" />
+                        <ContentPresenter Margin="{TemplateBinding Padding}" />
+                    </StackPanel>
+                    <ControlTemplate.Triggers>
+                        <!-- Only the label: the control under it fades itself. -->
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="HeaderBox" Property="Opacity" Value="0.5" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- Panels -->
     <!-- A raised panel: popups and cards. Set Padding per use. -->
     <Style x:Key="Card" TargetType="Border">
@@ -44,18 +100,8 @@
         <Setter Property="CornerRadius" Value="4" />
     </Style>
 
-    <!-- Icons: a 24 x 24 stroked path, for the geometries in Icons.xaml. Scale it with a Viewbox. -->
-    <Style x:Key="Icon" TargetType="Path">
-        <Setter Property="Width" Value="24" />
-        <Setter Property="Height" Value="24" />
-        <Setter Property="StrokeThickness" Value="2" />
-        <Setter Property="StrokeStartLineCap" Value="Round" />
-        <Setter Property="StrokeEndLineCap" Value="Round" />
-        <Setter Property="StrokeLineJoin" Value="Round" />
-    </Style>
-
     <!--
-        A page's title, with its tab's icon from presentation:ControlIcon.Data before it, in the blue that marks
+        A page's title, with its tab's icon from presentation:ControlIcon.Glyph before it, in the blue that marks
         the selected tab. Content is the title text.
     -->
     <Style x:Key="PageTitle" TargetType="ContentControl">
@@ -66,15 +112,16 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ContentControl">
                     <StackPanel Orientation="Horizontal">
-                        <Viewbox x:Name="IconBox" Width="20" Height="20" Margin="0,0,12,0" VerticalAlignment="Center">
-                            <Path Style="{StaticResource Icon}"
-                                  Data="{Binding (presentation:ControlIcon.Data), RelativeSource={RelativeSource TemplatedParent}}"
-                                  Stroke="{DynamicResource SelectionBrush}" />
-                        </Viewbox>
+                        <controls:Icon x:Name="IconBox"
+                                       Width="20" Height="20"
+                                       Margin="0,3,12,0"
+                                       VerticalAlignment="Center"
+                                       Glyph="{Binding (presentation:ControlIcon.Glyph), RelativeSource={RelativeSource TemplatedParent}}"
+                                       Foreground="{DynamicResource SelectionBrush}" />
                         <ContentPresenter VerticalAlignment="Center" />
                     </StackPanel>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="presentation:ControlIcon.Data" Value="{x:Null}">
+                        <Trigger Property="presentation:ControlIcon.Glyph" Value="{x:Null}">
                             <Setter TargetName="IconBox" Property="Visibility" Value="Collapsed" />
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -110,17 +157,18 @@
                                     Margin="{TemplateBinding Padding}"
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Center">
-                            <!-- The optional presentation:ControlIcon.Data, before the text. -->
-                            <Viewbox x:Name="IconBox" Width="14" Height="14" Margin="0,0,8,0" VerticalAlignment="Center">
-                                <Path Style="{StaticResource Icon}"
-                                      Data="{Binding (presentation:ControlIcon.Data), RelativeSource={RelativeSource TemplatedParent}}"
-                                      Stroke="{TemplateBinding Foreground}" />
-                            </Viewbox>
+                            <!-- The optional presentation:ControlIcon.Glyph, before the text. -->
+                            <controls:Icon x:Name="IconBox"
+                                           Width="14" Height="14"
+                                           Margin="0,2,8,0"
+                                           VerticalAlignment="Center"
+                                           Glyph="{Binding (presentation:ControlIcon.Glyph), RelativeSource={RelativeSource TemplatedParent}}"
+                                           Foreground="{TemplateBinding Foreground}" />
                             <ContentPresenter VerticalAlignment="Center" />
                         </StackPanel>
                     </Grid>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="presentation:ControlIcon.Data" Value="{x:Null}">
+                        <Trigger Property="presentation:ControlIcon.Glyph" Value="{x:Null}">
                             <Setter TargetName="IconBox" Property="Visibility" Value="Collapsed" />
                         </Trigger>
                         <Trigger Property="IsDefault" Value="True">
@@ -145,6 +193,13 @@
         </Setter>
     </Style>
 
+    <!-- A button filled with the accent, for the action a window or a header leads with. -->
+    <Style x:Key="AccentButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource ContrastTextBrush}" />
+    </Style>
+
     <!-- A borderless button that only shows a background on hover, e.g. an entry in a list. -->
     <Style x:Key="FlatButton" TargetType="Button">
         <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
@@ -162,7 +217,7 @@
         </Setter>
     </Style>
 
-    <!-- An icon-only button, muted until hovered. Its Content is a geometry from Icons.xaml.
+    <!-- An icon-only button, muted until hovered. Its Content is a glyph from Icons.xaml.
          Give each one a ToolTip saying what it does. -->
     <Style x:Key="IconButton" TargetType="Button" BasedOn="{StaticResource FlatButton}">
         <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
@@ -170,11 +225,9 @@
         <Setter Property="ContentTemplate">
             <Setter.Value>
                 <DataTemplate>
-                    <Viewbox Width="15" Height="15">
-                        <Path Style="{StaticResource Icon}"
-                              Data="{Binding}"
-                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
-                    </Viewbox>
+                    <controls:Icon Width="15" Height="15"
+                                   Glyph="{Binding}"
+                                   Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
                 </DataTemplate>
             </Setter.Value>
         </Setter>
@@ -216,7 +269,7 @@
         </Setter>
     </Style>
 
-    <!-- Loading spinner: a turning arc, shown while a tab fetches its content. -->
+    <!-- Loading spinner: the Fluent ring of dots, turning, shown while a tab fetches its content. -->
     <Style x:Key="Spinner" TargetType="Control">
         <Setter Property="Width" Value="28" />
         <Setter Property="Height" Value="28" />
@@ -227,22 +280,14 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Control">
-                    <Viewbox>
-                        <Grid Width="28" Height="28">
-                            <Ellipse Stroke="{DynamicResource BorderBrush}" StrokeThickness="3" />
-                            <Path x:Name="Arc"
-                                  Data="M 14,1.5 A 12.5,12.5 0 0 1 26.5,14"
-                                  Stroke="{DynamicResource AccentHoverBrush}"
-                                  StrokeThickness="3"
-                                  StrokeStartLineCap="Round"
-                                  StrokeEndLineCap="Round"
-                                  RenderTransformOrigin="0.5,0.5">
-                                <Path.RenderTransform>
-                                    <RotateTransform />
-                                </Path.RenderTransform>
-                            </Path>
-                        </Grid>
-                    </Viewbox>
+                    <controls:Icon x:Name="Arc"
+                                   Glyph="{DynamicResource SpinnerIcon}"
+                                   Foreground="{DynamicResource AccentHoverBrush}"
+                                   RenderTransformOrigin="0.5,0.5">
+                        <controls:Icon.RenderTransform>
+                            <RotateTransform />
+                        </controls:Icon.RenderTransform>
+                    </controls:Icon>
                     <ControlTemplate.Triggers>
                         <!-- Only animates while visible, so hidden spinners cost nothing. -->
                         <Trigger Property="IsVisible" Value="True">
@@ -253,7 +298,7 @@
                                                          Storyboard.TargetProperty="RenderTransform.Angle"
                                                          From="0"
                                                          To="360"
-                                                         Duration="0:0:0.9"
+                                                         Duration="0:0:1.2"
                                                          RepeatBehavior="Forever" />
                                     </Storyboard>
                                 </BeginStoryboard>
@@ -305,16 +350,14 @@
                                 BorderThickness="{TemplateBinding BorderThickness}"
                                 CornerRadius="3">
                             <DockPanel>
-                                <!-- The optional presentation:ControlIcon.Data, such as a magnifier on a search box. -->
-                                <Viewbox x:Name="IconBox"
-                                         DockPanel.Dock="Left"
-                                         Width="14" Height="14"
-                                         Margin="9,0,0,0"
-                                         VerticalAlignment="Center">
-                                    <Path Style="{StaticResource Icon}"
-                                          Data="{Binding (presentation:ControlIcon.Data), RelativeSource={RelativeSource TemplatedParent}}"
-                                          Stroke="{DynamicResource MutedTextBrush}" />
-                                </Viewbox>
+                                <!-- The optional presentation:ControlIcon.Glyph, such as a magnifier on a search box. -->
+                                <controls:Icon x:Name="IconBox"
+                                               DockPanel.Dock="Left"
+                                               Width="14" Height="14"
+                                               Margin="9,2,0,0"
+                                               VerticalAlignment="Center"
+                                               Glyph="{Binding (presentation:ControlIcon.Glyph), RelativeSource={RelativeSource TemplatedParent}}"
+                                               Foreground="{DynamicResource MutedTextBrush}" />
                                 <!-- No Padding binding here: TextBox applies its Padding to the content host itself. -->
                                 <ScrollViewer x:Name="PART_ContentHost"
                                               VerticalAlignment="Center" />
@@ -330,7 +373,7 @@
                     </Grid>
                     <ControlTemplate.Triggers>
                         <!-- Without an icon, the placeholder starts at the box's edge, where the text does. -->
-                        <Trigger Property="presentation:ControlIcon.Data" Value="{x:Null}">
+                        <Trigger Property="presentation:ControlIcon.Glyph" Value="{x:Null}">
                             <Setter TargetName="IconBox" Property="Visibility" Value="Collapsed" />
                             <Setter TargetName="Placeholder" Property="Margin" Value="11,0,0,0" />
                         </Trigger>
@@ -350,10 +393,19 @@
                         <Trigger Property="IsReadOnly" Value="True">
                             <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
                         </Trigger>
+                        <!-- Faded while off, as when the setting it depends on is off. -->
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.5" />
+                        </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+    </Style>
+
+    <!-- A search box: the text box with a magnifier. -->
+    <Style x:Key="SearchBox" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+        <Setter Property="presentation:ControlIcon.Glyph" Value="{DynamicResource SearchIcon}" />
     </Style>
 
     <Style TargetType="CheckBox">
@@ -401,6 +453,10 @@
                             <Setter TargetName="Box" Property="Background" Value="{DynamicResource AccentBrush}" />
                             <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
                             <Setter TargetName="Check" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <!-- Faded while off, as when the setting it depends on is off. -->
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.5" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -453,16 +509,14 @@
                                    IsHitTestVisible="False"
                                    VerticalAlignment="Center"
                                    HorizontalAlignment="Left">
-                            <!-- The optional presentation:ControlIcon.Data, like the language picker's globe. -->
-                            <Viewbox x:Name="IconBox"
-                                     DockPanel.Dock="Left"
-                                     Width="14" Height="14"
-                                     Margin="0,0,8,0"
-                                     VerticalAlignment="Center">
-                                <Path Style="{StaticResource Icon}"
-                                      Data="{Binding (presentation:ControlIcon.Data), RelativeSource={RelativeSource TemplatedParent}}"
-                                      Stroke="{DynamicResource MutedTextBrush}" />
-                            </Viewbox>
+                            <!-- The optional presentation:ControlIcon.Glyph, like the language picker's globe. -->
+                            <controls:Icon x:Name="IconBox"
+                                           DockPanel.Dock="Left"
+                                           Width="14" Height="14"
+                                           Margin="0,2,8,0"
+                                           VerticalAlignment="Center"
+                                           Glyph="{Binding (presentation:ControlIcon.Glyph), RelativeSource={RelativeSource TemplatedParent}}"
+                                           Foreground="{DynamicResource MutedTextBrush}" />
                             <ContentPresenter Content="{TemplateBinding SelectionBoxItem}"
                                               ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
                                               ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
@@ -492,8 +546,12 @@
                         <Trigger Property="IsKeyboardFocusWithin" Value="True">
                             <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
                         </Trigger>
-                        <Trigger Property="presentation:ControlIcon.Data" Value="{x:Null}">
+                        <Trigger Property="presentation:ControlIcon.Glyph" Value="{x:Null}">
                             <Setter TargetName="IconBox" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <!-- Faded while off, as when the setting it depends on is off. -->
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.5" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -625,19 +683,19 @@
                             <!-- The selected tab's icon and name move a little to the right, beside the pill. -->
                             <StackPanel Orientation="Horizontal"
                                         presentation:Motion.Indent="{Binding IsSelected, RelativeSource={RelativeSource TemplatedParent}}">
-                                <!-- The optional presentation:ControlIcon.Data, in the tab's text color; blue like the pill when selected. -->
-                                <Viewbox x:Name="IconBox" Width="16" Height="16" Margin="0,0,10,0" VerticalAlignment="Center">
-                                    <Path x:Name="IconPath"
-                                          Style="{StaticResource Icon}"
-                                          Data="{Binding (presentation:ControlIcon.Data), RelativeSource={RelativeSource TemplatedParent}}"
-                                          Stroke="{TemplateBinding Foreground}" />
-                                </Viewbox>
+                                <!-- The optional presentation:ControlIcon.Glyph, in the tab's text color; blue like the pill when selected. -->
+                                <controls:Icon x:Name="IconBox"
+                                               Width="16" Height="16"
+                                               Margin="0,2,10,0"
+                                               VerticalAlignment="Center"
+                                               Glyph="{Binding (presentation:ControlIcon.Glyph), RelativeSource={RelativeSource TemplatedParent}}"
+                                               Foreground="{TemplateBinding Foreground}" />
                                 <ContentPresenter ContentSource="Header" VerticalAlignment="Center" />
                             </StackPanel>
                         </Border>
                     </Grid>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="presentation:ControlIcon.Data" Value="{x:Null}">
+                        <Trigger Property="presentation:ControlIcon.Glyph" Value="{x:Null}">
                             <Setter TargetName="IconBox" Property="Visibility" Value="Collapsed" />
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
@@ -649,7 +707,7 @@
                         <!-- The tab strip's pill, the blue icon and the indent mark the selected tab, without a background. -->
                         <Trigger Property="IsSelected" Value="True">
                             <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
-                            <Setter TargetName="IconPath" Property="Stroke" Value="{DynamicResource SelectionBrush}" />
+                            <Setter TargetName="IconBox" Property="Foreground" Value="{DynamicResource SelectionBrush}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -676,6 +734,85 @@
                                 CornerRadius="3"
                                 HorizontalAlignment="Left" />
                     </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Sliders: a slim track, filled with the accent up to a round thumb. -->
+    <!-- One side of the track; its Background fills it. -->
+    <Style x:Key="SliderTrackPart" TargetType="RepeatButton">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RepeatButton">
+                    <Grid Background="Transparent">
+                        <Border Height="4" CornerRadius="2" Background="{TemplateBinding Background}" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="SliderThumb" TargetType="Thumb">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Thumb">
+                    <Ellipse x:Name="Dot" Width="16" Height="16" Fill="{DynamicResource AccentBrush}" />
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Dot" Property="Fill" Value="{DynamicResource AccentHoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsDragging" Value="True">
+                            <Setter TargetName="Dot" Property="Fill" Value="{DynamicResource AccentPressedBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="Slider">
+        <Setter Property="IsMoveToPointEnabled" Value="True" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Slider">
+                    <Grid Height="24" Background="Transparent">
+                        <Border Height="4" CornerRadius="2" Background="{DynamicResource BorderBrush}" />
+                        <Track x:Name="PART_Track">
+                            <Track.DecreaseRepeatButton>
+                                <RepeatButton Command="Slider.DecreaseLarge"
+                                              Style="{StaticResource SliderTrackPart}"
+                                              Background="{DynamicResource AccentBrush}" />
+                            </Track.DecreaseRepeatButton>
+                            <Track.IncreaseRepeatButton>
+                                <RepeatButton Command="Slider.IncreaseLarge"
+                                              Style="{StaticResource SliderTrackPart}"
+                                              Background="Transparent" />
+                            </Track.IncreaseRepeatButton>
+                            <Track.Thumb>
+                                <Thumb Style="{StaticResource SliderThumb}" />
+                            </Track.Thumb>
+                        </Track>
+                        <!-- Shows where the keyboard is, as the other controls do. -->
+                        <Border x:Name="FocusRing"
+                                BorderBrush="{DynamicResource AccentHoverBrush}"
+                                BorderThickness="1"
+                                CornerRadius="4"
+                                Margin="-4,0"
+                                IsHitTestVisible="False"
+                                Visibility="Collapsed" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="FocusRing" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.5" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

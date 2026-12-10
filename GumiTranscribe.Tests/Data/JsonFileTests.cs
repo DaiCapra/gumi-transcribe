@@ -49,4 +49,14 @@ public class JsonFileTests : IDisposable
 
         Assert.Equal(["b"], JsonFile.Read<List<string>>(File1));
     }
+
+    [Fact]
+    public void Sets_Aside_Bad_File()
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(File1)!);
+        File.WriteAllText(File1, "{ not json");
+
+        Assert.Empty(JsonFile.ReadOrSetAside<List<string>>(File1, () => []));
+        Assert.True(File.Exists(File1 + ".unreadable"));
+    }
 }

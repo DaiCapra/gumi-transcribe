@@ -49,18 +49,17 @@ public sealed class SoundsController : ISoundsController
 
     public Task<SoundsState> GetAsync() => Task.Run(() => StateOf(_settings.Load()));
 
-    public Task SetEnabledAsync(bool enabled) => Task.Run(() =>
-    {
-        _settings.Update(current => current with { PlaySounds = enabled });
-        _log.Write(enabled ? "Playing sounds" : "Not playing sounds");
-    });
+    public Task SetEnabledAsync(bool enabled) => _settings.SaveAsync(
+        _log,
+        current => current with { PlaySounds = enabled },
+        enabled ? "Playing sounds" : "Not playing sounds");
 
-    public Task SetVolumeAsync(int volume) => Task.Run(() =>
+    public Task SetVolumeAsync(int volume)
     {
         volume = Math.Clamp(volume, 0, 100);
-        _settings.Update(current => current with { SoundVolume = volume });
-        _log.Write($"Sound volume set to {volume}%");
-    });
+
+        return _settings.SaveAsync(_log, current => current with { SoundVolume = volume }, $"Sound volume set to {volume}%");
+    }
 
     public Task<bool> SetFileAsync(SoundCue cue, string? file) => Task.Run(() =>
     {
@@ -125,12 +124,19 @@ public sealed class SoundsController : ISoundsController
 
         try
         {
-            _player.Play(sound, file, volume);
+            try
+            {
+                _player.Play(sound, file, volume);
+            }
+            catch (SoundFileException ex) when (file is not null)
+            {
+                _log.Write($"Could not play {Path.GetFileName(file)}, so the default {Name(cue)} sound played: {ex.Message}");
+                _player.Play(sound, null, volume);
+            }
         }
-        catch (SoundFileException ex) when (file is not null)
+        catch (AudioDeviceException ex)
         {
-            _log.Write($"Could not play {Path.GetFileName(file)}, so the default {Name(cue)} sound played: {ex.Message}");
-            _player.Play(sound, null, volume);
+            _log.Write($"Could not play the {Name(cue)} sound: {ex.Message}");
         }
     }
 

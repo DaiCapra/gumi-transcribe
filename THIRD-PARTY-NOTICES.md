@@ -28,6 +28,10 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE
 ```
 
+## Kenney Interface Sounds
+
+The start and stop sounds in `GumiTranscribe/Data/Sounds` are made from `bong_001` in [Interface Sounds](https://kenney.nl/assets/interface-sounds) by Kenney (www.kenney.nl), under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). No credit is required; it is given here anyway. They were softened, pitched and given an echo tail.
+
 ## Fluent Emoji
 
 The app icon (`GumiTranscribe/Assets/parrot.png`, converted to `icon.ico`) is the 3D `Parrot` emoji from [Fluent Emoji](https://github.com/microsoft/fluentui-emoji).

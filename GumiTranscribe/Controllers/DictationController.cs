@@ -24,14 +24,11 @@ public sealed class DictationController : IDictationController, IDisposable
 
     private readonly IKeyboardHook _hook;
     private readonly IAudioRecorder _recorder;
-    private readonly ITranscriber _transcriber;
     private readonly ISpeechDetector _speech;
     private readonly ISettingsStore _settings;
-    private readonly IModelCatalog _catalog;
-    private readonly IModelStore _store;
     private readonly IModelsController _models;
     private readonly ITextPaster _paster;
-    private readonly ModelPreloader _preloader;
+    private readonly ModelRunner _runner;
     private readonly TimeProvider _time;
     private readonly IAppLog _log;
     private readonly object _lock = new();
@@ -71,16 +68,13 @@ public sealed class DictationController : IDictationController, IDisposable
     {
         _hook = hook;
         _recorder = recorder;
-        _transcriber = transcriber;
         _speech = speech;
         _settings = settings;
-        _catalog = catalog;
-        _store = store;
         _models = models;
         _paster = paster;
         _log = log;
         _time = time ?? TimeProvider.System;
-        _preloader = new ModelPreloader(transcriber, settings, log);
+        _runner = new ModelRunner(transcriber, settings, catalog, store, log);
 
         _recorder.Level += OnLevel;
         _recorder.Samples += OnSamples;
@@ -96,11 +90,11 @@ public sealed class DictationController : IDictationController, IDisposable
 
     public event Action? LoadingChanged
     {
-        add => _preloader.LoadingChanged += value;
-        remove => _preloader.LoadingChanged -= value;
+        add => _runner.LoadingChanged += value;
+        remove => _runner.LoadingChanged -= value;
     }
 
-    public string? LoadingModelId => _preloader.LoadingModelId;
+    public string? LoadingModelId => _runner.LoadingModelId;
 
     public DictationState State
     {
@@ -129,9 +123,9 @@ public sealed class DictationController : IDictationController, IDisposable
             _log.Write($"The hotkey is not available: {ex.Message}");
         }
 
-        _models.Changed += (_, _) => _ = PreloadAsync();
-        _settings.Changed += settings => _ = PreloadAsync();
-        _ = PreloadAsync();
+        _models.Changed += (_, _) => _ = _runner.PreloadAsync();
+        _settings.Changed += settings => _ = _runner.PreloadAsync();
+        _ = _runner.PreloadAsync();
     }
 
     public async Task PressAsync()
@@ -145,7 +139,7 @@ public sealed class DictationController : IDictationController, IDisposable
                 return;
             }
 
-            var model = ActiveModel();
+            var model = _runner.Active();
 
             if (model is null)
             {
@@ -178,29 +172,8 @@ public sealed class DictationController : IDictationController, IDisposable
             recording.Start = Task.Run(async () =>
             {
                 await discarding;
-                // The detector finds both the silence to skip and the pauses to cut at.
-                var detect = settings.SkipSilence || settings.TranscribeWhileSpeaking;
-                var showText = settings.TranscribeWhileSpeaking && settings.ShowTextWhileSpeaking;
-                var live = new LiveTranscription(
-                    detect ? _speech.Open() : null,
-                    piece => TranscribeCountedAsync(started, piece),
-                    split: settings.TranscribeWhileSpeaking,
-                    trim: settings.SkipSilence,
-                    started.Cancelled,
-                    preview: showText ? (piece, stop) => PreviewPieceAsync(started, piece, stop) : null);
-
-                if (showText)
-                {
-                    live.TextChanged += text =>
-                    {
-                        if (!started.Cancelled.IsCancellationRequested)
-                        {
-                            PartialTranscribed?.Invoke(text);
-                        }
-                    };
-                }
-                started.Live = live;
-                _capturing = live;
+                started.Live = StartLive(started, settings);
+                _capturing = started.Live;
                 _recorder.Start(settings.MicrophoneId);
             });
             _recording = recording;
@@ -316,6 +289,34 @@ public sealed class DictationController : IDictationController, IDisposable
         _recording?.Timer.Dispose();
     }
 
+    /// <summary>Sets up the clip's transcription the way the settings ask for.</summary>
+    private LiveTranscription StartLive(Recording recording, AppSettings settings)
+    {
+        // The detector finds both the silence to skip and the pauses to cut at.
+        var detect = settings.SkipSilence || settings.TranscribeWhileSpeaking;
+        var showText = settings.TranscribeWhileSpeaking && settings.ShowTextWhileSpeaking;
+        var live = new LiveTranscription(
+            detect ? _speech.Open() : null,
+            piece => TranscribePieceAsync(recording, piece),
+            split: settings.TranscribeWhileSpeaking,
+            trim: settings.SkipSilence,
+            recording.Cancelled,
+            preview: showText ? (piece, stop) => _runner.PreviewAsync(recording.Model, piece, recording.Language, stop) : null);
+
+        if (showText)
+        {
+            live.TextChanged += text =>
+            {
+                if (!recording.Cancelled.IsCancellationRequested)
+                {
+                    PartialTranscribed?.Invoke(text);
+                }
+            };
+        }
+
+        return live;
+    }
+
     private static string? SkipReason(TimeSpan duration, float peakLevel) =>
         duration < MinDuration ? Strings.Dictation_TooShort
         : peakLevel < SilenceLevel ? Strings.Dictation_NothingHeard
@@ -398,7 +399,7 @@ public sealed class DictationController : IDictationController, IDisposable
             var processing = recording.Processing;
 
             _log.Write(
-                $"Transcribed {duration.TotalSeconds:F1} s with {model.Name} on {_transcriber.Device} in {processing.TotalSeconds:F1} s, " +
+                $"Transcribed {duration.TotalSeconds:F1} s with {model.Name} on {_runner.Device} in {processing.TotalSeconds:F1} s, " +
                 $"done {wait.TotalSeconds:F1} s after release ({recording.Pieces} pieces, {recording.Live.EarlyPieces} while recording, {recording.Live.Previews} previews, {recording.Live.ReusedPreviews} reused)");
 
             if (text.Length == 0)
@@ -413,7 +414,7 @@ public sealed class DictationController : IDictationController, IDisposable
             }
 
             Transcribed?.Invoke(new Transcript(
-                text, recording.StartedAt, duration, model.Id, model.Name, processing, _transcriber.UsesGpu));
+                text, recording.StartedAt, duration, model.Id, model.Name, processing, _runner.UsesGpu));
             await PasteAsync(text, recording.Target);
         }
         catch (OperationCanceledException) when (recording.Cancelled.IsCancellationRequested)
@@ -428,29 +429,13 @@ public sealed class DictationController : IDictationController, IDisposable
     }
 
     /// <summary>Transcribes one piece of a clip, while it is recorded or after, and counts it in the clip's processing.</summary>
-    private async Task<string> TranscribeCountedAsync(Recording recording, float[] piece)
+    private async Task<string> TranscribePieceAsync(Recording recording, float[] piece)
     {
         var started = Stopwatch.GetTimestamp();
-        var text = await TranscribePieceAsync(recording, piece);
+        var text = await _runner.TranscribeAsync(recording.Model, piece, recording.Language, recording.Cancelled);
         recording.AddPiece(Stopwatch.GetElapsedTime(started));
 
         return text;
-    }
-
-    /// <summary>Transcribes a piece of a clip with its model.</summary>
-    private async Task<string> TranscribePieceAsync(Recording recording, float[] piece)
-    {
-        await _preloader.EnsureLoadedAsync(recording.Model, _store.GetPath(recording.Model), CurrentAccelerator(), recording.Cancelled);
-
-        return await _transcriber.TranscribeAsync(piece, recording.Language, recording.Cancelled);
-    }
-
-    /// <summary>Transcribes the unfinished piece of a clip for the overlay, letting its pieces use the model first.</summary>
-    private async Task<string> PreviewPieceAsync(Recording recording, float[] piece, CancellationToken stop)
-    {
-        await _preloader.EnsureLoadedAsync(recording.Model, _store.GetPath(recording.Model), CurrentAccelerator(), stop);
-
-        return await _transcriber.TranscribeInBackgroundAsync(piece, recording.Language, stop);
     }
 
     // Called under _lock.
@@ -482,17 +467,6 @@ public sealed class DictationController : IDictationController, IDisposable
             return _peakLevel;
         }
     }
-
-    private async Task PreloadAsync()
-    {
-        var model = await Task.Run(ActiveModel);
-
-        await _preloader.LoadAsync(model, model is null ? null : _store.GetPath(model), CurrentAccelerator());
-    }
-
-    private Accelerator CurrentAccelerator() => _settings.Load().UseGpu ? Accelerator.Gpu : Accelerator.Cpu;
-
-    private ModelInfo? ActiveModel() => _catalog.FindDownloaded(_store, _settings.Load().ActiveModelId);
 
     /// <summary>
     /// Ends a released clip and goes back to Idle, unless it was cancelled: then Cancel already did,
@@ -526,55 +500,5 @@ public sealed class DictationController : IDictationController, IDisposable
         // Esc cancels a clip, and is left alone for other apps the rest of the time.
         _hook.CatchEscape(state.Status != DictationStatus.Idle);
         StateChanged?.Invoke(state);
-    }
-
-    /// <summary>
-    /// A clip being recorded: the task that opens the microphone, the timer that ends it, its transcription,
-    /// and where its text goes.
-    /// </summary>
-    private sealed class Recording(ModelInfo model, string? language, DateTimeOffset startedAt, ITimer timer, PasteTarget target)
-    {
-        private readonly CancellationTokenSource _cancellation = new();
-        private readonly TaskCompletionSource _stopped = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        private long _processingTicks;
-        private int _pieces;
-
-        /// <summary>Opens the microphone. Set under the controller's lock, right after construction.</summary>
-        public Task Start { get; set; } = Task.CompletedTask;
-
-        /// <summary>Set by <see cref="Start"/> before the microphone opens.</summary>
-        public LiveTranscription? Live { get; set; }
-
-        public ModelInfo Model { get; } = model;
-
-        public string? Language { get; } = language;
-
-        /// <summary>Time the model spent on the clip's pieces.</summary>
-        public TimeSpan Processing => TimeSpan.FromTicks(Interlocked.Read(ref _processingTicks));
-
-        public int Pieces => Volatile.Read(ref _pieces);
-
-        public void AddPiece(TimeSpan processing)
-        {
-            Interlocked.Add(ref _processingTicks, processing.Ticks);
-            Interlocked.Increment(ref _pieces);
-        }
-
-        public DateTimeOffset StartedAt { get; } = startedAt;
-
-        public ITimer Timer { get; } = timer;
-
-        /// <summary>The window in front when the hotkey went down, where the text is pasted.</summary>
-        public PasteTarget Target { get; } = target;
-
-        /// <summary>Set by Cancel. A model that is already running still finishes; its text is dropped.</summary>
-        public CancellationToken Cancelled => _cancellation.Token;
-
-        public void Cancel() => _cancellation.Cancel();
-
-        /// <summary>Completes once the microphone is closed after a release, however that went.</summary>
-        public Task Stopped => _stopped.Task;
-
-        public void MarkStopped() => _stopped.TrySetResult();
     }
 }

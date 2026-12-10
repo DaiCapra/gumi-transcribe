@@ -169,6 +169,15 @@
   <data name="Models_SortStatus_ToolTip" xml:space="preserve">
     <value>Sorteren op gedownload</value>
   </data>
+  <data name="Models_SortFavorite_ToolTip" xml:space="preserve">
+    <value>Sorteren op favoriet</value>
+  </data>
+  <data name="Models_Favorite_ToolTip" xml:space="preserve">
+    <value>Toevoegen aan favorieten</value>
+  </data>
+  <data name="Models_Unfavorite_ToolTip" xml:space="preserve">
+    <value>Verwijderen uit favorieten</value>
+  </data>
   <data name="Models_Header_Name" xml:space="preserve">
     <value>NAAM</value>
   </data>
@@ -425,5 +434,20 @@ Details: {1}</value>
   </data>
   <data name="Sounds_Volume" xml:space="preserve">
     <value>Volume</value>
+  </data>
+  <data name="Settings_Section_Recording" xml:space="preserve">
+    <value>Opnemen</value>
+  </data>
+  <data name="Settings_Section_Transcription" xml:space="preserve">
+    <value>Transcriptie</value>
+  </data>
+  <data name="Settings_Section_Pasting" xml:space="preserve">
+    <value>Plakken</value>
+  </data>
+  <data name="Settings_Section_App" xml:space="preserve">
+    <value>App</value>
+  </data>
+  <data name="Settings_Section_Sounds" xml:space="preserve">
+    <value>Geluiden</value>
   </data>
 </root>

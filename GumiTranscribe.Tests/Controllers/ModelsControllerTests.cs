@@ -149,6 +149,20 @@ public class ModelsControllerTests
     }
 
     [Fact]
+    public async Task Remembers_Filters()
+    {
+        await _controller.SetFiltersAsync(new ModelFilters("sv", HardwareFilter.Gpu));
+
+        Assert.Equal(new ModelFilters("sv", HardwareFilter.Gpu), await _controller.GetFiltersAsync());
+    }
+
+    [Fact]
+    public async Task Filters_Start_Empty()
+    {
+        Assert.Equal(new ModelFilters(null, HardwareFilter.All), await _controller.GetFiltersAsync());
+    }
+
+    [Fact]
     public void Marks_Gpu_Models()
     {
         _settings.Saved = new AppSettings { GpuModelIds = ["base"] };
@@ -167,6 +181,25 @@ public class ModelsControllerTests
         _settings.RaiseChanged();
 
         Assert.True(raised);
+    }
+
+    [Fact]
+    public async Task Stars_Favorite()
+    {
+        await _controller.SetFavoriteAsync("base", true);
+
+        Assert.True(State("base").IsFavorite);
+        Assert.False(State("tiny").IsFavorite);
+    }
+
+    [Fact]
+    public async Task Unstars_Favorite()
+    {
+        _settings.Saved = new AppSettings { FavoriteModelIds = ["base"] };
+
+        await _controller.SetFavoriteAsync("base", false);
+
+        Assert.Empty(_settings.Saved.FavoriteModelIds);
     }
 
     private ModelState State(string id) =>

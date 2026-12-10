@@ -18,12 +18,12 @@
             <Grid Margin="0,0,0,12">
                 <ContentControl Content="{loc:Text Tab_Log}"
                                 Style="{StaticResource PageTitle}"
-                                presentation:ControlIcon.Data="{StaticResource ListIcon}"
+                                presentation:ControlIcon.Glyph="{StaticResource ListIcon}"
                                 Margin="0" />
 
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom">
-                    <Button x:Name="CopyButton" Content="{loc:Text Log_CopyAll}" presentation:ControlIcon.Data="{StaticResource CopyIcon}" MinWidth="80" Click="OnCopyAllClick" />
-                    <Button Content="{loc:Text Clear}" presentation:ControlIcon.Data="{StaticResource TrashIcon}" Margin="8,0,0,0" Command="{Binding ClearCommand}" />
+                    <Button x:Name="CopyButton" Content="{loc:Text Log_CopyAll}" presentation:ControlIcon.Glyph="{StaticResource CopyIcon}" MinWidth="80" Click="OnCopyAllClick" />
+                    <Button Content="{loc:Text Clear}" presentation:ControlIcon.Glyph="{StaticResource TrashIcon}" Margin="8,0,0,0" Command="{Binding ClearCommand}" />
                 </StackPanel>
             </Grid>
 
