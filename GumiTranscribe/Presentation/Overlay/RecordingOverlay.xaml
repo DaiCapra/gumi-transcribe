@@ -3,7 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:GumiTranscribe.Presentation.Overlay"
         Title="Gumi Transcribe recording"
-        Width="200" Height="60"
+        Height="60" MinWidth="200" MaxWidth="480"
+        SizeToContent="Width"
         WindowStyle="None"
         ResizeMode="NoResize"
         AllowsTransparency="True"
@@ -19,58 +20,72 @@
             CornerRadius="30"
             Padding="18,0,8,0">
         <DockPanel>
-        <Button DockPanel.Dock="Right"
-                Style="{StaticResource DangerIconButton}"
-                Content="{StaticResource CrossIcon}"
-                ToolTip="Cancel"
-                Focusable="False"
-                Margin="8,0,0,0"
-                VerticalAlignment="Center"
-                Command="{Binding CancelCommand}" />
+            <Button DockPanel.Dock="Right"
+                    Style="{StaticResource DangerIconButton}"
+                    Content="{StaticResource CrossIcon}"
+                    ToolTip="Cancel"
+                    Focusable="False"
+                    Margin="8,0,0,0"
+                    VerticalAlignment="Center"
+                    Command="{Binding CancelCommand}" />
 
-        <Grid>
-        <DockPanel Visibility="{Binding IsRecording, Converter={StaticResource BoolToVisibility}}">
-            <!-- Recording dot. -->
-            <Ellipse DockPanel.Dock="Left"
-                     Width="10" Height="10"
-                     Margin="0,0,14,0"
-                     VerticalAlignment="Center"
-                     Fill="{StaticResource ErrorTextBrush}" />
+            <Grid>
+                <DockPanel Visibility="{Binding IsRecording, Converter={StaticResource BoolToVisibility}}">
+                    <!-- Recording dot. -->
+                    <Ellipse DockPanel.Dock="Left"
+                             Width="10" Height="10"
+                             Margin="0,0,14,0"
+                             VerticalAlignment="Center"
+                             Fill="{StaticResource ErrorTextBrush}" />
 
-            <ItemsControl ItemsSource="{Binding Bars}" VerticalAlignment="Center" Height="40">
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <UniformGrid Rows="1" />
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                        <Grid Margin="1,0">
-                            <Border Background="{StaticResource MeterBrush}"
-                                    CornerRadius="2.5"
-                                    VerticalAlignment="Center"
-                                    RenderTransformOrigin="0.5,0.5"
-                                    Width="5" Height="40">
-                                <Border.RenderTransform>
-                                    <!-- At least a dot when silent, so the row reads as a meter. -->
-                                    <ScaleTransform ScaleY="{Binding Value, Converter={x:Static local:BarScale.Instance}}" />
-                                </Border.RenderTransform>
-                            </Border>
-                        </Grid>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-        </DockPanel>
+                    <ItemsControl ItemsSource="{Binding Bars}" VerticalAlignment="Center" Height="40">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Rows="1" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{StaticResource MeterBrush}"
+                                        CornerRadius="2.5"
+                                        Margin="1,0"
+                                        VerticalAlignment="Center"
+                                        RenderTransformOrigin="0.5,0.5"
+                                        Width="5" Height="40">
+                                    <Border.RenderTransform>
+                                        <!-- At least a dot when silent, so the row reads as a meter. -->
+                                        <ScaleTransform ScaleY="{Binding Value, Converter={x:Static local:BarScale.Instance}}" />
+                                    </Border.RenderTransform>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </DockPanel>
 
-        <StackPanel Orientation="Horizontal"
-                    HorizontalAlignment="Center"
-                    Visibility="{Binding IsTranscribing, Converter={StaticResource BoolToVisibility}}">
-            <Control Style="{StaticResource Spinner}" Width="16" Height="16" Margin="0,0,10,0" />
-            <TextBlock Text="Transcribing…"
-                       Foreground="{StaticResource TextBrush}"
-                       VerticalAlignment="Center" />
-        </StackPanel>
-        </Grid>
+                <StackPanel Orientation="Horizontal"
+                            HorizontalAlignment="Center"
+                            Visibility="{Binding IsTranscribing, Converter={StaticResource BoolToVisibility}}">
+                    <Control Style="{StaticResource Spinner}" Width="16" Height="16" Margin="0,0,10,0" />
+                    <TextBlock Text="Transcribing…"
+                               Foreground="{StaticResource TextBrush}"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+
+                <DockPanel Visibility="{Binding IsFailed, Converter={StaticResource BoolToVisibility}}">
+                    <Viewbox DockPanel.Dock="Left" Width="16" Height="16" Margin="0,0,10,0" VerticalAlignment="Center">
+                        <Path Style="{StaticResource Icon}"
+                              Data="{StaticResource AlertIcon}"
+                              Stroke="{StaticResource ErrorTextBrush}" />
+                    </Viewbox>
+                    <TextBlock Text="{Binding Error}"
+                               ToolTip="{Binding Error}"
+                               Foreground="{StaticResource TextBrush}"
+                               TextWrapping="Wrap"
+                               TextTrimming="CharacterEllipsis"
+                               MaxHeight="40"
+                               VerticalAlignment="Center" />
+                </DockPanel>
+            </Grid>
         </DockPanel>
     </Border>
 </Window>

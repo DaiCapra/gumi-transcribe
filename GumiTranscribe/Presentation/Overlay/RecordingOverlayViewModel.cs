@@ -1,4 +1,3 @@
-using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GumiTranscribe.Controllers;
@@ -8,6 +7,7 @@ namespace GumiTranscribe.Presentation.Overlay;
 /// <summary>
 /// The small popup shown from pressing the hotkey until the text is ready: while recording, a row of bars,
 /// tallest in the middle, that grows and shrinks with the voice; then a spinner while transcribing.
+/// When a clip fails, it shows why until <see cref="Dismiss"/> is called.
 /// </summary>
 public sealed partial class RecordingOverlayViewModel : ObservableObject
 {
@@ -40,7 +40,6 @@ public sealed partial class RecordingOverlayViewModel : ObservableObject
     public RecordingOverlayViewModel(IDictationController dictation)
     {
         _dictation = dictation;
-        Bars = new ObservableCollection<LevelBar>(Enumerable.Range(0, _profile.Length).Select(_ => new LevelBar()));
         Show(dictation.State);
 
         dictation.StateChanged += state => OnUiThread(() => Show(state));
@@ -56,12 +55,40 @@ public sealed partial class RecordingOverlayViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsTranscribing { get; private set; }
 
-    /// <summary>Left to right. Each bar's <see cref="LevelBar.Value"/> is 0 to 1.</summary>
-    public ObservableCollection<LevelBar> Bars { get; }
+    [ObservableProperty]
+    public partial bool IsFailed { get; private set; }
 
-    /// <summary>The close button: drops the clip, so nothing is typed.</summary>
+    /// <summary>Why the last clip failed, while <see cref="IsFailed"/>.</summary>
+    [ObservableProperty]
+    public partial string? Error { get; private set; }
+
+    /// <summary>Left to right. Each bar's <see cref="LevelBar.Value"/> is 0 to 1.</summary>
+    public IReadOnlyList<LevelBar> Bars { get; } = _profile.Select(_ => new LevelBar()).ToArray();
+
+    /// <summary>The close button: drops the clip, so nothing is typed, or closes an error.</summary>
     [RelayCommand]
-    private void Cancel() => _dictation.Cancel();
+    private void Cancel()
+    {
+        if (IsFailed)
+        {
+            Dismiss();
+        }
+        else
+        {
+            _dictation.Cancel();
+        }
+    }
+
+    /// <summary>Hides the error shown after a failed clip.</summary>
+    public void Dismiss()
+    {
+        if (IsFailed)
+        {
+            IsFailed = false;
+            Error = null;
+            IsVisible = IsRecording || IsTranscribing;
+        }
+    }
 
     /// <summary>Takes a level from any thread; the average since the last <see cref="Tick"/> is drawn.</summary>
     public void AddLevel(float level)
@@ -76,16 +103,7 @@ public sealed partial class RecordingOverlayViewModel : ObservableObject
     /// <summary>Moves the bars toward the latest level, smoothed. Call on the UI thread about every 30 ms.</summary>
     public void Tick()
     {
-        double level;
-
-        lock (_levelLock)
-        {
-            level = _levelCount == 0 ? 0 : _levelSum / _levelCount;
-            _levelSum = 0;
-            _levelCount = 0;
-        }
-
-        var target = Scale((float)level);
+        var target = Scale((float)TakeLevel());
         _envelope += (target - _envelope) * (target > _envelope ? Attack : Release);
 
         for (var i = 0; i < Bars.Count; i++)
@@ -119,17 +137,27 @@ public sealed partial class RecordingOverlayViewModel : ObservableObject
             }
 
             _envelope = 0;
-
-            lock (_levelLock)
-            {
-                _levelSum = 0;
-                _levelCount = 0;
-            }
+            TakeLevel();
         }
 
         IsRecording = recording;
         IsTranscribing = state.Status == DictationStatus.Transcribing;
-        IsVisible = IsRecording || IsTranscribing;
+        Error = state.Failed ? state.Message : null;
+        IsFailed = state.Failed;
+        IsVisible = IsRecording || IsTranscribing || IsFailed;
+    }
+
+    // The average level since the last call, which starts a new average.
+    private double TakeLevel()
+    {
+        lock (_levelLock)
+        {
+            var level = _levelCount == 0 ? 0 : _levelSum / _levelCount;
+            _levelSum = 0;
+            _levelCount = 0;
+
+            return level;
+        }
     }
 
     private void OnUiThread(Action action)

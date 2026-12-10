@@ -20,11 +20,19 @@ public sealed class HistoryController : IHistoryController
 
     public event Action? Changed;
 
-    public Task<HistoryState> GetAsync() => Task.Run(() => new HistoryState(
-        _settings.Load().HistoryEnabled,
-        _store.List().Select(entry => new SavedTranscript(entry.Id, ToTranscript(entry))).ToList()));
+    public Task<HistoryState> GetAsync() => Task.Run(() =>
+    {
+        var settings = _settings.Load();
+        return new HistoryState(
+            settings.HistoryEnabled,
+            settings.HistoryLimit,
+            _store.List().Select(entry => new SavedTranscript(entry.Id, ToTranscript(entry))).ToList());
+    });
 
     public Task SetEnabledAsync(bool enabled) => Run(() => _settings.Update(settings => settings with { HistoryEnabled = enabled }));
+
+    public Task SetLimitAsync(int limit) =>
+        Run(() => _settings.Update(settings => settings with { HistoryLimit = Math.Max(0, limit) }));
 
     public Task DeleteAsync(string id) => Run(() => _store.Delete(id));
 
@@ -38,7 +46,8 @@ public sealed class HistoryController : IHistoryController
 
     private void OnTranscribed(Transcript transcript)
     {
-        if (!_settings.Load().HistoryEnabled)
+        var settings = _settings.Load();
+        if (!settings.HistoryEnabled)
         {
             return;
         }
@@ -53,7 +62,8 @@ public sealed class HistoryController : IHistoryController
                 transcript.ModelId,
                 transcript.ModelName,
                 transcript.ProcessingTime,
-                transcript.UsedGpu));
+                transcript.UsedGpu),
+                settings.HistoryLimit);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

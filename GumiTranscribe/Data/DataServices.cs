@@ -22,6 +22,7 @@ public static class DataServices
         services.AddSingleton<IAudioDevices, AudioDevices>();
         services.AddSingleton<IAudioRecorder, AudioRecorder>();
         services.AddSingleton<ITranscriber, TranscribeCppTranscriber>();
+        services.AddSingleton<ISpeechDetector, SileroSpeechDetector>();
         services.AddSingleton<IKeyboardHook, KeyboardHook>();
         services.AddSingleton<ITextPaster, TextPaster>();
         services.AddSingleton<ICrashLog>(provider => new CrashLog(provider.GetRequiredService<AppPaths>()));

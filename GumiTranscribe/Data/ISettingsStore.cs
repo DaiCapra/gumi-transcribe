@@ -26,8 +26,17 @@ public sealed record AppSettings
     /// <summary>Paste each transcript into the focused app. On by default.</summary>
     public bool PasteText { get; init; } = true;
 
+    /// <summary>
+    /// Paste into the window that was in front when recording started, switching to it and back when focus
+    /// moved meanwhile. Off pastes wherever the focus is when the text is ready. On by default.
+    /// </summary>
+    public bool PasteWhereStarted { get; init; } = true;
+
     /// <summary>Save each transcript to the history folder. Off by default, so nothing is written until asked.</summary>
     public bool HistoryEnabled { get; init; }
+
+    /// <summary>How many transcripts the history keeps, dropping the oldest past it; 0 keeps them all.</summary>
+    public int HistoryLimit { get; init; } = 10000;
 
     /// <summary>Minimizing hides the window to the system tray instead of the taskbar. On by default.</summary>
     public bool MinimizeToTray { get; init; } = true;

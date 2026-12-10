@@ -19,6 +19,7 @@ public sealed record SettingsState(
     bool MinimizeToTray = true,
     bool StartMinimized = true,
     bool PasteText = true,
+    bool PasteWhereStarted = true,
     string? Microphone = null,
     IReadOnlyList<MicrophoneOption>? Microphones = null);
 
@@ -50,6 +51,9 @@ public interface ISettingsController
 
     /// <summary>Pastes each transcript into the focused app.</summary>
     Task SetPasteTextAsync(bool paste);
+
+    /// <summary>Pastes into the app where recording started, even if the focus moved meanwhile.</summary>
+    Task SetPasteWhereStartedAsync(bool whereStarted);
 
     /// <summary>Starts the app when the user signs in to Windows.</summary>
     Task SetStartWithWindowsAsync(bool enabled);

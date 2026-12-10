@@ -8,135 +8,135 @@
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=local:LanguagePickerViewModel}">
     <Grid>
-    <ToggleButton x:Name="LanguageButton"
-                  IsChecked="{Binding IsOpen}">
-        <ToggleButton.Style>
-            <Style TargetType="ToggleButton">
-                <Setter Property="Cursor" Value="Hand" />
-                <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
-                <Setter Property="Template">
-                    <Setter.Value>
-                        <ControlTemplate TargetType="ToggleButton">
-                            <Border x:Name="Box"
-                                    Background="{DynamicResource ControlBrush}"
-                                    BorderBrush="{DynamicResource BorderBrush}"
-                                    BorderThickness="1"
-                                    CornerRadius="3"
-                                    Padding="10,6">
-                                <ContentPresenter VerticalAlignment="Center" />
-                            </Border>
-                            <ControlTemplate.Triggers>
-                                <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource BorderHoverBrush}" />
-                                </Trigger>
-                                <Trigger Property="IsChecked" Value="True">
-                                    <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource AccentHoverBrush}" />
-                                </Trigger>
-                            </ControlTemplate.Triggers>
-                        </ControlTemplate>
-                    </Setter.Value>
-                </Setter>
-                <Style.Triggers>
-                    <!-- While open, a click on the button only closes the popup, instead of closing then reopening it. -->
-                    <DataTrigger Binding="{Binding IsOpen, ElementName=Popup}" Value="True">
-                        <Setter Property="IsHitTestVisible" Value="False" />
-                    </DataTrigger>
-                </Style.Triggers>
-            </Style>
-        </ToggleButton.Style>
-        <Grid>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-            <Viewbox Width="14" Height="14" Margin="0,0,8,0" VerticalAlignment="Center">
-                <Path Style="{StaticResource Icon}"
-                      Data="{StaticResource GlobeIcon}"
-                      Stroke="{DynamicResource MutedTextBrush}" />
-            </Viewbox>
-            <TextBlock Grid.Column="1" Text="{Binding Text}" VerticalAlignment="Center" />
-            <!-- Chevron -->
-            <Path Grid.Column="2"
-                  Data="M0,0 L4,4 L8,0"
-                  Stroke="{DynamicResource MutedTextBrush}"
-                  StrokeThickness="1.5"
-                  Margin="10,0,0,0"
-                  VerticalAlignment="Center" />
-        </Grid>
-    </ToggleButton>
+        <ToggleButton x:Name="LanguageButton"
+                      IsChecked="{Binding IsOpen}">
+            <ToggleButton.Style>
+                <Style TargetType="ToggleButton">
+                    <Setter Property="Cursor" Value="Hand" />
+                    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ToggleButton">
+                                <Border x:Name="Box"
+                                        Background="{DynamicResource ControlBrush}"
+                                        BorderBrush="{DynamicResource BorderBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="3"
+                                        Padding="10,6">
+                                    <ContentPresenter VerticalAlignment="Center" />
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource BorderHoverBrush}" />
+                                    </Trigger>
+                                    <Trigger Property="IsChecked" Value="True">
+                                        <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource AccentHoverBrush}" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                    <Style.Triggers>
+                        <!-- While open, a click on the button only closes the popup, instead of closing then reopening it. -->
+                        <DataTrigger Binding="{Binding IsOpen, ElementName=Popup}" Value="True">
+                            <Setter Property="IsHitTestVisible" Value="False" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </ToggleButton.Style>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Viewbox Width="14" Height="14" Margin="0,0,8,0" VerticalAlignment="Center">
+                    <Path Style="{StaticResource Icon}"
+                          Data="{StaticResource GlobeIcon}"
+                          Stroke="{DynamicResource MutedTextBrush}" />
+                </Viewbox>
+                <TextBlock Grid.Column="1" Text="{Binding Text}" VerticalAlignment="Center" />
+                <!-- Chevron -->
+                <Path Grid.Column="2"
+                      Data="M0,0 L4,4 L8,0"
+                      Stroke="{DynamicResource MutedTextBrush}"
+                      StrokeThickness="1.5"
+                      Margin="10,0,0,0"
+                      VerticalAlignment="Center" />
+            </Grid>
+        </ToggleButton>
 
-    <Popup x:Name="Popup"
-           PlacementTarget="{Binding ElementName=LanguageButton}"
-           Placement="Bottom"
-           VerticalOffset="4"
-           AllowsTransparency="True"
-           StaysOpen="False"
-           IsOpen="{Binding IsOpen}"
-           Opened="OnPopupOpened">
-        <Border Width="{Binding ActualWidth, ElementName=LanguageButton}"
-                MinWidth="200"
-                Style="{StaticResource Card}"
-                Padding="6">
-            <StackPanel>
-                <TextBox x:Name="SearchBox"
-                         Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"
-                         controls:Placeholder.Text="Search languages"
-                         Margin="0,0,0,6">
-                    <TextBox.InputBindings>
-                        <KeyBinding Key="Enter" Command="{Binding PickFirstCommand}" />
-                    </TextBox.InputBindings>
-                </TextBox>
+        <Popup x:Name="Popup"
+               PlacementTarget="{Binding ElementName=LanguageButton}"
+               Placement="Bottom"
+               VerticalOffset="4"
+               AllowsTransparency="True"
+               StaysOpen="False"
+               IsOpen="{Binding IsOpen}"
+               Opened="OnPopupOpened">
+            <Border Width="{Binding ActualWidth, ElementName=LanguageButton}"
+                    MinWidth="200"
+                    Style="{StaticResource Card}"
+                    Padding="6">
+                <StackPanel>
+                    <TextBox x:Name="SearchBox"
+                             Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"
+                             controls:Placeholder.Text="Search languages"
+                             Margin="0,0,0,6">
+                        <TextBox.InputBindings>
+                            <KeyBinding Key="Enter" Command="{Binding PickFirstCommand}" />
+                        </TextBox.InputBindings>
+                    </TextBox>
 
-                <ScrollViewer MaxHeight="280" VerticalScrollBarVisibility="Auto">
-                    <ItemsControl ItemsSource="{Binding Options}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate DataType="{x:Type local:LanguagePickerOption}">
-                                <StackPanel>
-                                    <Button Style="{StaticResource FlatButton}"
-                                            Command="{Binding DataContext.PickCommand, RelativeSource={RelativeSource AncestorType={x:Type local:LanguagePicker}}}"
-                                            CommandParameter="{Binding}">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Text="{Binding Name}" FontSize="13" />
-                                            <!-- Check on the selected entry -->
-                                            <Path Grid.Column="1"
-                                                  Data="M0,4 L3.5,7.5 L10,0"
-                                                  Stroke="{DynamicResource AccentHoverBrush}"
-                                                  StrokeThickness="2"
-                                                  VerticalAlignment="Center"
-                                                  Margin="8,0,0,0"
-                                                  Visibility="{Binding IsSelected, Converter={StaticResource BoolToVisibility}}" />
-                                        </Grid>
-                                    </Button>
-                                    <!-- Divider below the item, e.g. after English. -->
-                                    <Border Height="1"
-                                            Margin="4,4"
-                                            Background="{DynamicResource BorderBrush}"
-                                            Visibility="{Binding ShowsDivider, Converter={StaticResource BoolToVisibility}}" />
-                                </StackPanel>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </ScrollViewer>
+                    <ScrollViewer MaxHeight="280" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding Options}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type local:LanguagePickerOption}">
+                                    <StackPanel>
+                                        <Button Style="{StaticResource FlatButton}"
+                                                Command="{Binding DataContext.PickCommand, RelativeSource={RelativeSource AncestorType={x:Type local:LanguagePicker}}}"
+                                                CommandParameter="{Binding}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding Name}" FontSize="13" />
+                                                <!-- Check on the selected entry -->
+                                                <Path Grid.Column="1"
+                                                      Data="M0,4 L3.5,7.5 L10,0"
+                                                      Stroke="{DynamicResource AccentHoverBrush}"
+                                                      StrokeThickness="2"
+                                                      VerticalAlignment="Center"
+                                                      Margin="8,0,0,0"
+                                                      Visibility="{Binding IsSelected, Converter={StaticResource BoolToVisibility}}" />
+                                            </Grid>
+                                        </Button>
+                                        <!-- Divider below the item, e.g. after English. -->
+                                        <Border Height="1"
+                                                Margin="4,4"
+                                                Background="{DynamicResource BorderBrush}"
+                                                Visibility="{Binding ShowsDivider, Converter={StaticResource BoolToVisibility}}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
 
-                <TextBlock Text="No languages match." Margin="8,4">
-                    <TextBlock.Style>
-                        <Style TargetType="TextBlock" BasedOn="{StaticResource SecondaryText}">
-                            <Setter Property="Visibility" Value="Collapsed" />
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding Options.Count}" Value="0">
-                                    <Setter Property="Visibility" Value="Visible" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </TextBlock.Style>
-                </TextBlock>
-            </StackPanel>
-        </Border>
-    </Popup>
+                    <TextBlock Text="No languages match." Margin="8,4">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource SecondaryText}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Options.Count}" Value="0">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </StackPanel>
+            </Border>
+        </Popup>
     </Grid>
 </UserControl>

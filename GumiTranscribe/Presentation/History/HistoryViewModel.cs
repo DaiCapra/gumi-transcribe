@@ -15,6 +15,9 @@ public sealed partial class HistoryViewModel : LoadableViewModel
     private readonly IHistoryController _history;
     private DictationState _state;
 
+    // Every saved transcript, newest first; Items shows those matching the search.
+    private IReadOnlyList<HistoryItemViewModel> _allItems = [];
+
     public HistoryViewModel(IDictationController dictation, IHistoryController history)
     {
         _dictation = dictation;
@@ -49,8 +52,9 @@ public sealed partial class HistoryViewModel : LoadableViewModel
     [ObservableProperty]
     public partial bool SaveHistory { get; set; }
 
-    // Every saved transcript, newest first; Items shows those matching the search.
-    private IReadOnlyList<HistoryItemViewModel> _allItems = [];
+    /// <summary>How many transcripts to keep; 0 keeps them all. Saved as soon as it changes.</summary>
+    [ObservableProperty]
+    public partial int HistoryLimit { get; set; }
 
     /// <summary>The saved transcripts that match the search, newest first.</summary>
     [ObservableProperty]
@@ -65,15 +69,6 @@ public sealed partial class HistoryViewModel : LoadableViewModel
 
     public bool HasNoMatches => HasItems && Items.Count == 0;
 
-    partial void OnSearchTextChanged(string value) => ApplyFilter();
-
-    [RelayCommand]
-    private void ClearSearch() => SearchText = "";
-
-    private void ApplyFilter() =>
-        Items = _allItems.Where(item => FuzzyMatch.MatchesWords(SearchText, item.Text)).ToList();
-
-
     protected override async Task LoadContentAsync()
     {
         Show(_state);
@@ -82,6 +77,16 @@ public sealed partial class HistoryViewModel : LoadableViewModel
 
     // async void is safe here: a failure reaches the app's UI-thread error handler, which logs it.
     async partial void OnSaveHistoryChanged(bool value) => await SaveUnlessShowingAsync(() => _history.SetEnabledAsync(value));
+
+    async partial void OnHistoryLimitChanged(int value) => await SaveUnlessShowingAsync(() => _history.SetLimitAsync(value));
+
+    partial void OnSearchTextChanged(string value) => ApplyFilter();
+
+    [RelayCommand]
+    private void ClearSearch() => SearchText = "";
+
+    [RelayCommand(CanExecute = nameof(HasResult))]
+    private void Copy() => Clipboard.SetText(ResultText!);
 
     [RelayCommand]
     private static void CopyItem(HistoryItemViewModel item) => Clipboard.SetText(item.Text);
@@ -96,7 +101,11 @@ public sealed partial class HistoryViewModel : LoadableViewModel
     {
         var state = await _history.GetAsync();
 
-        ShowSaved(() => SaveHistory = state.Enabled);
+        ShowSaved(() =>
+        {
+            SaveHistory = state.Enabled;
+            HistoryLimit = state.Limit;
+        });
 
         _allItems = state.Items
             .Select(item => new HistoryItemViewModel(
@@ -111,8 +120,8 @@ public sealed partial class HistoryViewModel : LoadableViewModel
         OnPropertyChanged(nameof(HasItems));
     }
 
-    [RelayCommand(CanExecute = nameof(HasResult))]
-    private void Copy() => Clipboard.SetText(ResultText!);
+    private void ApplyFilter() =>
+        Items = _allItems.Where(item => FuzzyMatch.MatchesWords(SearchText, item.Text)).ToList();
 
     private void Show(DictationState state)
     {

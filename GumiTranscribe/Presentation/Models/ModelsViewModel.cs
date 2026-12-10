@@ -49,6 +49,19 @@ public sealed partial class ModelsViewModel : LoadableViewModel
 
     partial void OnSelectedLanguageChanged(string? value) => ApplyFilter();
 
+    /// <summary>Filters the rows by whether they have run on the GPU.</summary>
+    public IReadOnlyList<HardwareOption> HardwareOptions { get; } =
+    [
+        new(HardwareFilter.All, "All hardware"),
+        new(HardwareFilter.Gpu, "GPU"),
+        new(HardwareFilter.CpuOnly, "CPU only"),
+    ];
+
+    [ObservableProperty]
+    public partial HardwareFilter Hardware { get; set; } = HardwareFilter.All;
+
+    partial void OnHardwareChanged(HardwareFilter value) => ApplyFilter();
+
     // Every language any model lists, keyed by name.
     private void CollectLanguages()
     {
@@ -61,11 +74,11 @@ public sealed partial class ModelsViewModel : LoadableViewModel
         LanguagePicker.SetItems(items);
     }
 
-    /// <summary>The column the rows are sorted by, or null for catalog order. Starts with ready-to-use models first.</summary>
+    /// <summary>The column the rows are sorted by. Starts with ready-to-use models first.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(
         nameof(StatusSortArrow), nameof(NameHeader), nameof(SizeHeader), nameof(SpeedHeader), nameof(AccuracyHeader))]
-    public partial ModelSortColumn? SortColumn { get; private set; } = ModelSortColumn.Status;
+    public partial ModelSortColumn SortColumn { get; private set; } = ModelSortColumn.Status;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(
@@ -196,12 +209,11 @@ public sealed partial class ModelsViewModel : LoadableViewModel
 
         var sorted = SortColumn switch
         {
-            ModelSortColumn.Status => Order(byCatalog, row => row.Status, Comparer<ModelStatus>.Default),
             ModelSortColumn.Name => Order(byCatalog, row => row.Name, StringComparer.CurrentCultureIgnoreCase),
-            ModelSortColumn.Size => Order(byCatalog, row => row.SizeBytes, Comparer<long>.Default),
-            ModelSortColumn.Speed => Order(byCatalog, row => row.SpeedScore, Comparer<int>.Default),
-            ModelSortColumn.Accuracy => Order(byCatalog, row => row.AccuracyScore, Comparer<int>.Default),
-            _ => byCatalog,
+            ModelSortColumn.Size => Order(byCatalog, row => row.SizeBytes),
+            ModelSortColumn.Speed => Order(byCatalog, row => row.SpeedScore),
+            ModelSortColumn.Accuracy => Order(byCatalog, row => row.AccuracyScore),
+            _ => Order(byCatalog, row => row.Status),
         };
 
         for (var i = 0; i < sorted.Count; i++)
@@ -218,7 +230,7 @@ public sealed partial class ModelsViewModel : LoadableViewModel
     private List<ModelRowViewModel> Order<TKey>(
         List<ModelRowViewModel> rows,
         Func<ModelRowViewModel, TKey> key,
-        IComparer<TKey> comparer) =>
+        IComparer<TKey>? comparer = null) =>
         SortDescending
             ? rows.OrderByDescending(key, comparer).ToList()
             : rows.OrderBy(key, comparer).ToList();
@@ -234,8 +246,14 @@ public sealed partial class ModelsViewModel : LoadableViewModel
             var matchesText = FuzzyMatch.Matches(SearchText, row.Name)
                 || row.Description.Contains(SearchText.Trim(), StringComparison.OrdinalIgnoreCase);
             var matchesLanguage = SelectedLanguage is null || row.LanguageNames.Contains(SelectedLanguage);
+            var matchesHardware = Hardware switch
+            {
+                HardwareFilter.Gpu => row.RanOnGpu,
+                HardwareFilter.CpuOnly => !row.RanOnGpu,
+                _ => true,
+            };
 
-            row.IsVisible = matchesText && matchesLanguage;
+            row.IsVisible = matchesText && matchesLanguage && matchesHardware;
         }
 
         OnPropertyChanged(nameof(HasNoMatches));

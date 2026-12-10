@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
+using static GumiTranscribe.Data.KeyboardInput;
 
 namespace GumiTranscribe.Data;
 
@@ -15,15 +16,6 @@ public sealed class KeyboardHook : IKeyboardHook, IDisposable
     private const int WmSysKeyDown = 0x0104;
     private const int WmSysKeyUp = 0x0105;
     private const uint LlkhfInjected = 0x10;
-
-    private const int VkShift = 0x10;
-    private const int VkControl = 0x11;
-    private const int VkMenu = 0x12;
-    private const int VkLWin = 0x5B;
-    private const int VkRWin = 0x5C;
-
-    /// <summary>An unassigned key code, sent so that letting go of Alt or Win alone doesn't open a menu or Start.</summary>
-    private const ushort VkMask = 0xE8;
 
     private readonly LowLevelKeyboardProc _callback;
     private readonly object _lock = new();
@@ -150,13 +142,11 @@ public sealed class KeyboardHook : IKeyboardHook, IDisposable
 
         if (mask)
         {
-            SendMaskKey();
+            // Sent so that letting go of Alt or Win alone doesn't open a menu or Start.
+            Press(VkUnassigned);
         }
 
-        if (raise is not null)
-        {
-            Raise(raise);
-        }
+        Raise(raise);
 
         return swallow;
     }
@@ -205,28 +195,6 @@ public sealed class KeyboardHook : IKeyboardHook, IDisposable
         return modifiers;
     }
 
-    private static bool IsDown(int virtualKey) => (GetAsyncKeyState(virtualKey) & 0x8000) != 0;
-
-    private static void SendMaskKey()
-    {
-        var inputs = new[]
-        {
-            KeyInput(VkMask, keyUp: false),
-            KeyInput(VkMask, keyUp: true),
-        };
-
-        SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<Input>());
-    }
-
-    private static Input KeyInput(ushort virtualKey, bool keyUp) => new()
-    {
-        Type = 1, // INPUT_KEYBOARD
-        Union = new InputUnion
-        {
-            Keyboard = new KeybdInput { VirtualKey = virtualKey, Flags = keyUp ? 0x0002u : 0u },
-        },
-    };
-
     private delegate IntPtr LowLevelKeyboardProc(int code, IntPtr message, IntPtr data);
 
     [StructLayout(LayoutKind.Sequential)]
@@ -234,45 +202,6 @@ public sealed class KeyboardHook : IKeyboardHook, IDisposable
     {
         public int VkCode;
         public int ScanCode;
-        public uint Flags;
-        public uint Time;
-        public IntPtr ExtraInfo;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct Input
-    {
-        public uint Type;
-        public InputUnion Union;
-    }
-
-    // The mouse member is never used, but it is the largest, so it sets the union's size to what SendInput expects.
-    [StructLayout(LayoutKind.Explicit)]
-    private struct InputUnion
-    {
-        [FieldOffset(0)]
-        public MouseInput Mouse;
-
-        [FieldOffset(0)]
-        public KeybdInput Keyboard;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct MouseInput
-    {
-        public int X;
-        public int Y;
-        public uint MouseData;
-        public uint Flags;
-        public uint Time;
-        public IntPtr ExtraInfo;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct KeybdInput
-    {
-        public ushort VirtualKey;
-        public ushort ScanCode;
         public uint Flags;
         public uint Time;
         public IntPtr ExtraInfo;
@@ -286,12 +215,6 @@ public sealed class KeyboardHook : IKeyboardHook, IDisposable
 
     [DllImport("user32.dll")]
     private static extern IntPtr CallNextHookEx(IntPtr hook, int code, IntPtr message, IntPtr data);
-
-    [DllImport("user32.dll")]
-    private static extern short GetAsyncKeyState(int virtualKey);
-
-    [DllImport("user32.dll", SetLastError = true)]
-    private static extern uint SendInput(uint count, Input[] inputs, int size);
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
     private static extern IntPtr GetModuleHandle(string? name);

@@ -13,7 +13,7 @@ public class HistoryViewModelTests
     public HistoryViewModelTests()
     {
         _dictation.State.Returns(new DictationState(DictationStatus.Idle));
-        _history.GetAsync().Returns(new HistoryState(true, [Saved("a"), Saved("b")]));
+        _history.GetAsync().Returns(new HistoryState(true, 1000, [Saved("a"), Saved("b")]));
         _viewModel = new HistoryViewModel(_dictation, _history);
         _viewModel.LoadAsync().GetAwaiter().GetResult();
     }
@@ -53,7 +53,7 @@ public class HistoryViewModelTests
     [Fact]
     public void Reloads_When_History_Changes()
     {
-        _history.GetAsync().Returns(new HistoryState(true, [Saved("c")]));
+        _history.GetAsync().Returns(new HistoryState(true, 1000, [Saved("c")]));
 
         _history.Changed += Raise.Event<Action>();
 

@@ -8,7 +8,8 @@ public enum DictationStatus
 }
 
 /// <param name="Message">Why the last clip produced no text, such as an error or a clip that was too short. Null otherwise.</param>
-public sealed record DictationState(DictationStatus Status, string? Message = null);
+/// <param name="Failed">True when the last clip ended with <paramref name="Message"/> as an error, false when it worked or was cancelled.</param>
+public sealed record DictationState(DictationStatus Status, string? Message = null, bool Failed = false);
 
 /// <param name="Duration">Length of the recorded clip.</param>
 /// <param name="ProcessingTime">How long the model took to transcribe it.</param>

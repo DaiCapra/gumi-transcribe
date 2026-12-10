@@ -13,6 +13,8 @@ public sealed class AudioRecorder : IAudioRecorder, IDisposable
 
     public event Action<float>? Level;
 
+    public event Action<float[]>? Samples;
+
     public bool IsRecording
     {
         get
@@ -33,7 +35,7 @@ public sealed class AudioRecorder : IAudioRecorder, IDisposable
                 throw new InvalidOperationException("Already recording.");
             }
 
-            _recording = Recording.Start(OpenDevice(deviceId), level => Level?.Invoke(level));
+            _recording = Recording.Start(OpenDevice(deviceId), level => Level?.Invoke(level), samples => Samples?.Invoke(samples));
         }
     }
 
@@ -98,19 +100,25 @@ public sealed class AudioRecorder : IAudioRecorder, IDisposable
         private readonly WasapiRecorder _capture;
         private readonly SampleFormat _format;
         private readonly Action<float> _level;
+        private readonly Action<float[]> _samplesAdded;
+        private readonly StreamResampler _resampler;
+
+        // Already at 16 kHz.
         private readonly List<float> _samples = [];
         private readonly ManualResetEventSlim _stopped = new(false);
         private Exception? _error;
 
-        private Recording(MMDevice device, WasapiRecorder capture, SampleFormat format, Action<float> level)
+        private Recording(MMDevice device, WasapiRecorder capture, SampleFormat format, Action<float> level, Action<float[]> samplesAdded)
         {
             _device = device;
             _capture = capture;
             _format = format;
             _level = level;
+            _samplesAdded = samplesAdded;
+            _resampler = new StreamResampler(format.SampleRate);
         }
 
-        public static Recording Start(MMDevice device, Action<float> level)
+        public static Recording Start(MMDevice device, Action<float> level, Action<float[]> samplesAdded)
         {
             WasapiRecorder? capture = null;
 
@@ -120,7 +128,7 @@ public sealed class AudioRecorder : IAudioRecorder, IDisposable
                     .WithDevice(device)
                     .WithSharedMode()
                     .Build();
-                var recording = new Recording(device, capture, ToSampleFormat(capture.WaveFormat), level);
+                var recording = new Recording(device, capture, ToSampleFormat(capture.WaveFormat), level, samplesAdded);
 
                 capture.DataAvailable += recording.OnDataAvailable;
                 capture.RecordingStopped += recording.OnRecordingStopped;
@@ -149,14 +157,10 @@ public sealed class AudioRecorder : IAudioRecorder, IDisposable
                 throw new AudioDeviceException("The microphone stopped working while recording.", _error);
             }
 
-            float[] mono;
-
             lock (_samples)
             {
-                mono = _samples.ToArray();
+                return _samples.ToArray();
             }
-
-            return AudioSamples.Resample(mono, _format.SampleRate);
         }
 
         public void Dispose()
@@ -176,12 +180,16 @@ public sealed class AudioRecorder : IAudioRecorder, IDisposable
                 ? new float[data.Length / _format.BlockAlign]
                 : AudioSamples.ToMono(data, _format);
 
+            // Resampled as it arrives, so listeners can work on the clip while it is recorded.
+            var resampled = _resampler.Process(mono);
+
             lock (_samples)
             {
-                _samples.AddRange(mono);
+                _samples.AddRange(resampled);
             }
 
             _level(AudioSamples.Rms(mono));
+            _samplesAdded(resampled);
         }
 
         private void OnRecordingStopped(object? sender, StoppedEventArgs e)

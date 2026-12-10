@@ -19,7 +19,4 @@ public sealed record ModelInfo(
 
     /// <summary>True when it can tell the language itself; otherwise it must be told.</summary>
     public bool DetectsLanguage { get; init; }
-
-    /// <summary>How many languages it transcribes; 1 means English only.</summary>
-    public int LanguageCount => Languages.Count;
 }

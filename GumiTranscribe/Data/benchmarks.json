@@ -125,8 +125,8 @@
     },
     "medium-q5": {
       "sha256": "19fea4b380c3a618ec4723c3eef2eb785ffba0d0538cf43f8f235e7b3b34220f",
-      "wordErrorRate": 4.54,
-      "realTimeFactor": 1.25,
+      "wordErrorRate": 7.07,
+      "realTimeFactor": 1.81,
       "measured": "2026-12-10"
     },
     "small": {

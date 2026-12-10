@@ -12,6 +12,12 @@ public interface IAudioRecorder
     /// </summary>
     event Action<float>? Level;
 
+    /// <summary>
+    /// New audio, as 16 kHz mono samples, about every 10 ms while recording. Together they make up the clip
+    /// <see cref="Stop"/> returns. Raised on the capture thread.
+    /// </summary>
+    event Action<float[]>? Samples;
+
     bool IsRecording { get; }
 
     /// <summary>Starts recording. A null id means the Windows default microphone.</summary>

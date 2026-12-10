@@ -35,7 +35,14 @@ public partial class App : Application
                 .AddGumiTranscribe()
                 .BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true });
 
-            _services.GetRequiredService<IAppLog>().Write("Gumi Transcribe started");
+            var log = _services.GetRequiredService<IAppLog>();
+            log.Write("Gumi Transcribe started");
+
+            if (!PowerThrottling.Disable())
+            {
+                log.Write("Windows may slow transcribing down while the app is in the background");
+            }
+
             _services.GetRequiredService<MainWindow>().ShowOnStartup();
 
             // Hidden until the hotkey is held; it shows and hides itself.

@@ -14,6 +14,7 @@ public class DictationControllerTests
     private readonly IKeyboardHook _hook = Substitute.For<IKeyboardHook>();
     private readonly IAudioRecorder _recorder = Substitute.For<IAudioRecorder>();
     private readonly ITranscriber _transcriber = Substitute.For<ITranscriber>();
+    private readonly ISpeechDetector _speech = Substitute.For<ISpeechDetector>();
     private readonly IModelStore _store = Substitute.For<IModelStore>();
     private readonly IAppLog _log = Substitute.For<IAppLog>();
     private readonly ITextPaster _paster = Substitute.For<ITextPaster>();
@@ -26,10 +27,11 @@ public class DictationControllerTests
         _store.IsDownloaded(_tiny).Returns(true);
         _store.GetPath(_tiny).Returns("C:\\models\\ggml-tiny.bin");
         _recorder.Stop().Returns(new float[OneSecond]);
+        _speech.Open().Returns((ISpeechStream?)null);
         _transcriber.TranscribeAsync(Arg.Any<float[]>(), Arg.Any<string?>(), Arg.Any<CancellationToken>()).Returns("hello world");
 
         _controller = new DictationController(
-            _hook, _recorder, _transcriber, _settings.Store, TestModels.Catalog(_tiny), _store,
+            _hook, _recorder, _transcriber, _speech, _settings.Store, TestModels.Catalog(_tiny), _store,
             Substitute.For<IModelsController>(), _paster, _log);
         _controller.Transcribed += _transcripts.Add;
     }
@@ -64,7 +66,28 @@ public class DictationControllerTests
     {
         await RecordAsync();
 
-        _paster.Received(1).Paste("hello world");
+        _paster.Received(1).Paste("hello world", Arg.Any<PasteTarget?>());
+    }
+
+    [Fact]
+    public async Task Pastes_Where_Started()
+    {
+        _paster.CaptureTarget().Returns(new PasteTarget(42));
+
+        await RecordAsync();
+
+        _paster.Received(1).Paste("hello world", new PasteTarget(42));
+    }
+
+    [Fact]
+    public async Task Pastes_Into_Focused_App()
+    {
+        _settings.Saved = _settings.Saved with { PasteWhereStarted = false };
+        _paster.CaptureTarget().Returns(new PasteTarget(42));
+
+        await RecordAsync();
+
+        _paster.Received(1).Paste("hello world", null);
     }
 
     [Fact]
@@ -74,7 +97,7 @@ public class DictationControllerTests
 
         await RecordAsync();
 
-        _paster.DidNotReceive().Paste(Arg.Any<string>());
+        _paster.DidNotReceive().Paste(Arg.Any<string>(), Arg.Any<PasteTarget?>());
     }
 
     [Fact]
@@ -226,6 +249,26 @@ public class DictationControllerTests
 
         Assert.Equal(DictationStatus.Idle, _controller.State.Status);
         Assert.Contains("boom", _controller.State.Message);
+    }
+
+    [Fact]
+    public async Task Marks_Failure()
+    {
+        _transcriber.TranscribeAsync(Arg.Any<float[]>(), Arg.Any<string?>(), Arg.Any<CancellationToken>()).ThrowsAsync(new InvalidOperationException("boom"));
+
+        await RecordAsync();
+
+        Assert.True(_controller.State.Failed);
+    }
+
+    [Fact]
+    public async Task Cancel_Is_Not_Failure()
+    {
+        await _controller.PressAsync();
+
+        _controller.Cancel();
+
+        Assert.False(_controller.State.Failed);
     }
 
     [Fact]

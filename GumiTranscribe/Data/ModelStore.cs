@@ -4,7 +4,6 @@ namespace GumiTranscribe.Data;
 
 public sealed class ModelStore(AppPaths paths) : IModelStore
 {
-    private readonly AppPaths _paths = paths;
 
     public bool IsDownloaded(ModelInfo model) => File.Exists(GetPath(model));
 
@@ -15,11 +14,11 @@ public sealed class ModelStore(AppPaths paths) : IModelStore
         return partial.Exists ? partial.Length : 0;
     }
 
-    public string GetPath(ModelInfo model) => Path.Combine(_paths.ModelsFolder, model.FileName);
+    public string GetPath(ModelInfo model) => Path.Combine(paths.ModelsFolder, model.FileName);
 
     public string GetPartialPath(ModelInfo model)
     {
-        Directory.CreateDirectory(_paths.ModelsFolder);
+        Directory.CreateDirectory(paths.ModelsFolder);
 
         return PartialPath(model);
     }

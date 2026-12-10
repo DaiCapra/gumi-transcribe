@@ -85,6 +85,48 @@ public static class AudioSamples
         return padded;
     }
 
+    /// <summary>Length of the windows <see cref="TrimSilence"/> measures: 20 ms at 16 kHz.</summary>
+    private const int TrimWindow = WhisperSampleRate / 50;
+
+    /// <summary>
+    /// Cuts the quiet stretches at the start and end of a 16 kHz clip, such as the pause before speaking and
+    /// after the last word, so the model has less audio to work through. A window counts as quiet when it is
+    /// under <paramref name="relativeLevel"/> of the loudest one; <paramref name="padding"/> of the quiet part
+    /// is kept on each side so soft first and last sounds aren't clipped. Returns the clip unchanged when
+    /// there is nothing to cut.
+    /// </summary>
+    public static float[] TrimSilence(float[] samples, float relativeLevel = 0.05f, TimeSpan? padding = null)
+    {
+        var windows = samples.Length / TrimWindow;
+
+        if (windows == 0)
+        {
+            return samples;
+        }
+
+        var levels = new float[windows];
+
+        for (var i = 0; i < windows; i++)
+        {
+            levels[i] = Rms(samples.AsSpan(i * TrimWindow, TrimWindow));
+        }
+
+        var threshold = levels.Max() * relativeLevel;
+        var first = Array.FindIndex(levels, level => level > threshold);
+        var last = Array.FindLastIndex(levels, level => level > threshold);
+
+        if (first < 0)
+        {
+            return samples;
+        }
+
+        var pad = (int)((padding ?? TimeSpan.FromMilliseconds(300)).TotalSeconds * WhisperSampleRate);
+        var start = Math.Max(0, first * TrimWindow - pad);
+        var end = Math.Min(samples.Length, (last + 1) * TrimWindow + pad);
+
+        return start == 0 && end == samples.Length ? samples : samples[start..end];
+    }
+
     /// <summary>Root mean square loudness, from 0 for silence to 1 for a full-scale square wave.</summary>
     public static float Rms(ReadOnlySpan<float> samples)
     {

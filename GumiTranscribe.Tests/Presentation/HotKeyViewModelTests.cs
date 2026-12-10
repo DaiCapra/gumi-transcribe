@@ -91,7 +91,7 @@ public class HotKeyViewModelTests
     }
 
     [Fact]
-    public async Task Empties_Box_While_Capturing_And_Restores_It_After()
+    public async Task Empties_Box_While_Capturing()
     {
         await _viewModel.LoadAsync();
 

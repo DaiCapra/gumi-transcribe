@@ -76,11 +76,25 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
-                <CheckBox IsChecked="{Binding SaveHistory}"
-                          ToolTip="Saves your transcripts in the data folder, on this computer only."
-                          VerticalAlignment="Center">
-                    <TextBlock Text="Save history" />
-                </CheckBox>
+                <StackPanel Orientation="Horizontal">
+                    <CheckBox IsChecked="{Binding SaveHistory}"
+                              ToolTip="Saves your transcripts in the data folder, on this computer only."
+                              VerticalAlignment="Center">
+                        <TextBlock Text="Save history" />
+                    </CheckBox>
+
+                    <TextBlock Text="Keep the last"
+                               Margin="24,0,8,0"
+                               VerticalAlignment="Center" />
+                    <TextBox Text="{Binding HistoryLimit}"
+                             Width="72"
+                             VerticalAlignment="Center"
+                             ToolTip="0 keeps every transcript. The oldest past the limit are dropped when the next one is saved." />
+                    <TextBlock Text="transcripts (0 for all)"
+                               Margin="8,0,0,0"
+                               Style="{StaticResource SecondaryText}"
+                               VerticalAlignment="Center" />
+                </StackPanel>
 
                 <Button Grid.Column="2"
                         Content="Clear"

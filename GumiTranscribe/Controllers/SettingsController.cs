@@ -60,6 +60,7 @@ public sealed class SettingsController : ISettingsController
             current.MinimizeToTray,
             current.StartMinimized,
             current.PasteText,
+            current.PasteWhereStarted,
             current.MicrophoneId,
             Microphones(current.MicrophoneId));
     });
@@ -81,6 +82,10 @@ public sealed class SettingsController : ISettingsController
     public Task SetUseGpuAsync(bool useGpu) => SaveAsync(
         current => current with { UseGpu = useGpu },
         useGpu ? "Using the GPU when there is one" : "Using the CPU");
+
+    public Task SetPasteWhereStartedAsync(bool whereStarted) => SaveAsync(
+        current => current with { PasteWhereStarted = whereStarted },
+        whereStarted ? "Pasting into the app where recording started" : "Pasting into the focused app");
 
     public Task SetPasteTextAsync(bool paste) => SaveAsync(
         current => current with { PasteText = paste },

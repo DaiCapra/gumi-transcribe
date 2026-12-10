@@ -7,7 +7,6 @@ namespace GumiTranscribe.Presentation.HotKey;
 public sealed partial class HotKeyViewModel : LoadableViewModel
 {
     private readonly IHotKeyController _controller;
-    private Shortcut? _pending;
     private Shortcut? _shown;
 
     public HotKeyViewModel(IHotKeyController controller)
@@ -34,15 +33,7 @@ public sealed partial class HotKeyViewModel : LoadableViewModel
     }
 
     // async void is safe here: a failure reaches the app's UI-thread error handler, which logs it.
-    async partial void OnConsumeChanged(bool value)
-    {
-        if (IsShowingSaved || !IsLoaded)
-        {
-            return;
-        }
-
-        await _controller.SetConsumeAsync(value);
-    }
+    async partial void OnConsumeChanged(bool value) => await SaveUnlessShowingAsync(() => _controller.SetConsumeAsync(value));
 
     /// <summary>
     /// The shortcut box got focus: stop the hotkey so pressing it is recorded instead of starting a recording,
@@ -51,7 +42,6 @@ public sealed partial class HotKeyViewModel : LoadableViewModel
     public void BeginCapture()
     {
         _controller.Pause();
-        _pending = null;
         Error = null;
         BoxText = "";
     }
@@ -79,7 +69,6 @@ public sealed partial class HotKeyViewModel : LoadableViewModel
 
         if (virtualKey is null)
         {
-            _pending = null;
             BoxText = new Shortcut(modifiers, 0).Display;
             return false;
         }
@@ -92,7 +81,6 @@ public sealed partial class HotKeyViewModel : LoadableViewModel
 
     private async Task<bool> SaveAsync(Shortcut shortcut)
     {
-        _pending = shortcut;
         BoxText = shortcut.Display;
 
         if (await _controller.TrySetAsync(shortcut))
@@ -107,7 +95,6 @@ public sealed partial class HotKeyViewModel : LoadableViewModel
 
     private void Show(Shortcut shortcut)
     {
-        _pending = null;
         _shown = shortcut;
         BoxText = shortcut.Display;
     }

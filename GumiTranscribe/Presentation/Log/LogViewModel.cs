@@ -24,6 +24,8 @@ public sealed partial class LogViewModel : LoadableViewModel
         _controller.Added += OnAdded;
     }
 
+    public LogLineCollection Lines { get; } = new(Capacity);
+
     protected override async Task LoadContentAsync()
     {
         var backlog = await _controller.GetLinesAsync();
@@ -32,8 +34,6 @@ public sealed partial class LogViewModel : LoadableViewModel
         _backlogShown = true;
         Flush();
     }
-
-    public LogLineCollection Lines { get; } = new(Capacity);
 
     public string GetAllText() => string.Join(Environment.NewLine, Lines);
 

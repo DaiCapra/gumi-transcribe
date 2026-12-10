@@ -12,11 +12,18 @@ public class ModelsViewModelTests
     private readonly IDictationController _dictation = Substitute.For<IDictationController>();
 
     [Fact]
+    public void Starts_Empty()
+    {
+        var viewModel = new ModelsViewModel(_controller, _dictation);
+
+        Assert.Empty(viewModel.Rows);
+        Assert.False(viewModel.IsLoaded);
+    }
+
+    [Fact]
     public void Lists_Rows()
     {
-        _controller.GetModelsAsync().Returns(Models(State("tiny"), State("base")));
-
-        var viewModel = Load();
+        var viewModel = Load(State("tiny"), State("base"));
 
         Assert.Equal(["tiny", "base"], viewModel.Rows.Select(r => r.Id));
     }
@@ -24,10 +31,29 @@ public class ModelsViewModelTests
     [Fact]
     public void Filters_Rows()
     {
-        _controller.GetModelsAsync().Returns(Models(State("tiny"), State("base")));
-        var viewModel = Load();
+        var viewModel = Load(State("tiny"), State("base"));
 
         viewModel.SearchText = "tny";
+
+        Assert.Equal(["tiny"], viewModel.Rows.Where(r => r.IsVisible).Select(r => r.Id));
+    }
+
+    [Fact]
+    public void Filters_Gpu_Models()
+    {
+        var viewModel = Load(State("tiny"), State("base") with { RanOnGpu = true });
+
+        viewModel.Hardware = HardwareFilter.Gpu;
+
+        Assert.Equal(["base"], viewModel.Rows.Where(r => r.IsVisible).Select(r => r.Id));
+    }
+
+    [Fact]
+    public void Filters_Cpu_Only_Models()
+    {
+        var viewModel = Load(State("tiny"), State("base") with { RanOnGpu = true });
+
+        viewModel.Hardware = HardwareFilter.CpuOnly;
 
         Assert.Equal(["tiny"], viewModel.Rows.Where(r => r.IsVisible).Select(r => r.Id));
     }
@@ -189,7 +215,7 @@ public class ModelsViewModelTests
     [Fact]
     public async Task Downloads_Model()
     {
-        var viewModel = WithModel(State("base"));
+        var viewModel = Load(State("base"));
 
         await viewModel.DownloadCommand.ExecuteAsync(viewModel.Rows[0]);
 
@@ -199,7 +225,7 @@ public class ModelsViewModelTests
     [Fact]
     public void Sets_Active_Model()
     {
-        var viewModel = WithModel(State("base", ModelStatus.Downloaded));
+        var viewModel = Load(State("base", ModelStatus.Downloaded));
 
         viewModel.SetActiveCommand.Execute(viewModel.Rows[0]);
 
@@ -209,7 +235,7 @@ public class ModelsViewModelTests
     [Fact]
     public void Cannot_Set_Active_Model_Twice()
     {
-        var viewModel = WithModel(State("base", ModelStatus.Active));
+        var viewModel = Load(State("base", ModelStatus.Active));
 
         Assert.False(viewModel.SetActiveCommand.CanExecute(viewModel.Rows[0]));
     }
@@ -217,7 +243,7 @@ public class ModelsViewModelTests
     [Fact]
     public void Shows_Switching()
     {
-        var viewModel = WithModel(State("base", ModelStatus.Active));
+        var viewModel = Load(State("base", ModelStatus.Active));
 
         _dictation.LoadingModelId.Returns("base");
         _dictation.LoadingChanged += Raise.Event<Action>();
@@ -288,7 +314,7 @@ public class ModelsViewModelTests
     [Fact]
     public void Deletes_Model()
     {
-        var viewModel = WithModel(State("base", ModelStatus.Downloaded));
+        var viewModel = Load(State("base", ModelStatus.Downloaded));
 
         viewModel.DeleteCommand.Execute(viewModel.Rows[0]);
 
@@ -298,9 +324,9 @@ public class ModelsViewModelTests
     [Fact]
     public void Refreshes_On_Change()
     {
-        var viewModel = WithModel(State("base"));
+        var viewModel = Load(State("base"));
         var row = viewModel.Rows[0];
-        _controller.GetModelsAsync().Returns(Models(State("base", ModelStatus.Active)));
+        _controller.GetModelsAsync().Returns(new[] { State("base", ModelStatus.Active) });
 
         _controller.Changed += Raise.Event();
 
@@ -309,55 +335,24 @@ public class ModelsViewModelTests
     }
 
     // Catalog order is deliberately not sorted by any column.
-    private ModelsViewModel Sortable()
-    {
-        _controller.GetModelsAsync().Returns(Models(
-            Scored("big", 500, speed: 60, accuracy: 70),
-            Scored("huge", 1500, speed: 30, accuracy: 90),
-            Scored("small", 100, speed: 90, accuracy: 40)));
-
-        return Load();
-    }
+    private ModelsViewModel Sortable() => Load(
+        Scored("big", 500, speed: 60, accuracy: 70),
+        Scored("huge", 1500, speed: 30, accuracy: 90),
+        Scored("small", 100, speed: 90, accuracy: 40));
 
     private static IEnumerable<string> Ids(ModelsViewModel viewModel) => viewModel.Rows.Select(r => r.Id);
 
     private static ModelState Scored(string id, long size, int speed, int accuracy) =>
         new(id, id, "A model", size, ModelStatus.NotDownloaded, 0, null, speed, accuracy);
 
-    private ModelsViewModel WithModel(ModelState state)
-    {
-        _controller.GetModelsAsync().Returns(Models(state));
-
-        return Load();
-    }
-
     private ModelsViewModel Load(params ModelState[] states)
     {
-        _controller.GetModelsAsync().Returns(Models(states));
-
-        return Load();
-    }
-
-    private ModelsViewModel Load()
-    {
+        _controller.GetModelsAsync().Returns(states);
         var viewModel = new ModelsViewModel(_controller, _dictation);
         viewModel.LoadAsync().GetAwaiter().GetResult();
 
         return viewModel;
     }
-
-    [Fact]
-    public void Starts_Empty()
-    {
-        _controller.GetModelsAsync().Returns(Models(State("tiny")));
-
-        var viewModel = new ModelsViewModel(_controller, _dictation);
-
-        Assert.Empty(viewModel.Rows);
-        Assert.False(viewModel.IsLoaded);
-    }
-
-    private static IReadOnlyList<ModelState> Models(params ModelState[] states) => states;
 
     private static ModelState State(string id, ModelStatus status = ModelStatus.NotDownloaded, long downloaded = 0) =>
         new(id, id, "A model", Size, status, downloaded, null);

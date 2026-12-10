@@ -1,5 +1,7 @@
 ﻿using System.Windows;
 using System.Windows.Input;
+using System.Windows.Interop;
+using Forms = System.Windows.Forms;
 using GumiTranscribe.Controllers;
 using GumiTranscribe.Presentation.History;
 using GumiTranscribe.Presentation.HotKey;
@@ -99,6 +101,11 @@ public partial class MainWindow : Window
     {
         if (WindowState != WindowState.Minimized)
         {
+            if (_stateBeforeMinimize == WindowState.Maximized && WindowState == WindowState.Normal)
+            {
+                CenterOnScreen();
+            }
+
             _stateBeforeMinimize = WindowState;
             UpdateMaximizeButton();
             return;
@@ -117,6 +124,27 @@ public partial class MainWindow : Window
         WindowState = _stateBeforeMinimize;
         Activate();
         _tray.Visible = false;
+    }
+
+    /// <summary>Centers the window in the work area of the screen it is on.</summary>
+    private void CenterOnScreen()
+    {
+        var handle = new WindowInteropHelper(this).Handle;
+        var source = PresentationSource.FromVisual(this);
+
+        if (handle == IntPtr.Zero || source?.CompositionTarget is null)
+        {
+            return;
+        }
+
+        // The screen's work area is in device pixels; the window is placed in DIPs.
+        var pixels = Forms.Screen.FromHandle(handle).WorkingArea;
+        var toDips = source.CompositionTarget.TransformFromDevice;
+        var topLeft = toDips.Transform(new Point(pixels.Left, pixels.Top));
+        var bottomRight = toDips.Transform(new Point(pixels.Right, pixels.Bottom));
+
+        Left = topLeft.X + (bottomRight.X - topLeft.X - Width) / 2;
+        Top = topLeft.Y + (bottomRight.Y - topLeft.Y - Height) / 2;
     }
 
     private void UpdateMaximizeButton()

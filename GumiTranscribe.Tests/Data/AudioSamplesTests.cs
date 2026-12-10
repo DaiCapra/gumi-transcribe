@@ -92,6 +92,43 @@ public class AudioSamplesTests
         Assert.Equal(0f, AudioSamples.Rms([]));
     }
 
+    [Fact]
+    public void Trims_Quiet_Edges()
+    {
+        var clip = Clip(silent: 16000, loud: 16000);
+
+        var trimmed = AudioSamples.TrimSilence(clip, padding: TimeSpan.Zero);
+
+        Assert.Equal(16000, trimmed.Length);
+    }
+
+    [Fact]
+    public void Keeps_Trim_Padding()
+    {
+        var clip = Clip(silent: 16000, loud: 16000);
+
+        var trimmed = AudioSamples.TrimSilence(clip, padding: TimeSpan.FromMilliseconds(100));
+
+        Assert.Equal(16000 + 2 * 1600, trimmed.Length);
+    }
+
+    [Fact]
+    public void Keeps_Silent_Clip()
+    {
+        var clip = new float[16000];
+
+        Assert.Same(clip, AudioSamples.TrimSilence(clip));
+    }
+
+    // Silence, then a loud stretch, then silence again.
+    private static float[] Clip(int silent, int loud)
+    {
+        var clip = new float[2 * silent + loud];
+        Array.Fill(clip, 0.5f, silent, loud);
+
+        return clip;
+    }
+
     private static readonly FloatTolerance Tolerance = new();
 
     private static byte[] Floats(params float[] values) =>

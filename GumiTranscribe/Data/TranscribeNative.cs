@@ -61,6 +61,8 @@ internal static unsafe partial class TranscribeNative
         Segment = 6,
         DeviceInfo = 13,
         BackendInitParams = 15,
+        VadInfo = 24,
+        VadResult = 27,
     }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -139,6 +141,23 @@ internal static unsafe partial class TranscribeNative
         public byte* DeviceUuid;
     }
 
+    [StructLayout(LayoutKind.Sequential)]
+    public struct VadInfo
+    {
+        public ulong StructSize;
+        public int SampleRate;
+        public int FrameSamples;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct VadResult
+    {
+        public ulong StructSize;
+        public int ProbCount;
+        public long FirstFrame;
+        public int SegmentCount;
+    }
+
     [LibraryImport(Library, EntryPoint = "transcribe_version")]
     private static partial byte* VersionNative();
 
@@ -181,6 +200,39 @@ internal static unsafe partial class TranscribeNative
 
     [LibraryImport(Library, EntryPoint = "transcribe_open")]
     public static partial Status Open(byte* path, ModelLoadParams* load, SessionParams* session, nint* outSession);
+
+    [LibraryImport(Library, EntryPoint = "transcribe_model_load_file")]
+    public static partial Status ModelLoadFile(byte* path, ModelLoadParams* load, nint* outModel);
+
+    [LibraryImport(Library, EntryPoint = "transcribe_model_free")]
+    public static partial void ModelFree(nint model);
+
+    [LibraryImport(Library, EntryPoint = "transcribe_vad_info_init")]
+    public static partial void VadInfoInit(VadInfo* p);
+
+    [LibraryImport(Library, EntryPoint = "transcribe_vad_get_info")]
+    public static partial Status VadGetInfo(nint model, VadInfo* info);
+
+    [LibraryImport(Library, EntryPoint = "transcribe_vad_session_init")]
+    public static partial Status VadSessionInit(nint model, void* sessionParams, nint* outSession);
+
+    [LibraryImport(Library, EntryPoint = "transcribe_vad_session_free")]
+    public static partial void VadSessionFree(nint session);
+
+    [LibraryImport(Library, EntryPoint = "transcribe_vad_stream_feed")]
+    public static partial Status VadStreamFeed(nint session, float* pcm, int sampleCount);
+
+    [LibraryImport(Library, EntryPoint = "transcribe_vad_stream_flush")]
+    public static partial Status VadStreamFlush(nint session);
+
+    [LibraryImport(Library, EntryPoint = "transcribe_vad_result_init")]
+    public static partial void VadResultInit(VadResult* p);
+
+    [LibraryImport(Library, EntryPoint = "transcribe_vad_get_result")]
+    public static partial Status VadGetResult(nint session, VadResult* result);
+
+    [LibraryImport(Library, EntryPoint = "transcribe_vad_probs")]
+    public static partial float* VadProbs(nint session);
 
     [LibraryImport(Library, EntryPoint = "transcribe_session_free")]
     public static partial void SessionFree(nint session);
@@ -229,6 +281,8 @@ internal static unsafe partial class TranscribeNative
         Check<RunParams>(AbiStruct.RunParams);
         Check<Segment>(AbiStruct.Segment);
         Check<DeviceInfo>(AbiStruct.DeviceInfo);
+        Check<VadInfo>(AbiStruct.VadInfo);
+        Check<VadResult>(AbiStruct.VadResult);
     }
 
     public static string? Utf8(byte* text) => text is null ? null : Marshal.PtrToStringUTF8((nint)text);

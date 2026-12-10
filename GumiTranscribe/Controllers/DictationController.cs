@@ -25,6 +25,7 @@ public sealed class DictationController : IDictationController, IDisposable
     private readonly IKeyboardHook _hook;
     private readonly IAudioRecorder _recorder;
     private readonly ITranscriber _transcriber;
+    private readonly ISpeechDetector _speech;
     private readonly ISettingsStore _settings;
     private readonly IModelCatalog _catalog;
     private readonly IModelStore _store;
@@ -51,10 +52,15 @@ public sealed class DictationController : IDictationController, IDisposable
     private Task _discarding = Task.CompletedTask;
     private float _peakLevel;
 
+    // The clip the recorder's audio goes to. Set before each recorder start, so late audio from a clip
+    // being stopped still reaches its own.
+    private volatile LiveTranscription? _capturing;
+
     public DictationController(
         IKeyboardHook hook,
         IAudioRecorder recorder,
         ITranscriber transcriber,
+        ISpeechDetector speech,
         ISettingsStore settings,
         IModelCatalog catalog,
         IModelStore store,
@@ -66,6 +72,7 @@ public sealed class DictationController : IDictationController, IDisposable
         _hook = hook;
         _recorder = recorder;
         _transcriber = transcriber;
+        _speech = speech;
         _settings = settings;
         _catalog = catalog;
         _store = store;
@@ -76,6 +83,7 @@ public sealed class DictationController : IDictationController, IDisposable
         _preloader = new ModelPreloader(transcriber, settings, log);
 
         _recorder.Level += OnLevel;
+        _recorder.Samples += OnSamples;
     }
 
     public event Action<DictationState>? StateChanged;
@@ -138,7 +146,7 @@ public sealed class DictationController : IDictationController, IDisposable
 
             if (model is null)
             {
-                SetIdle("Download a model on the Models tab first.");
+                SetState(Idle("Download a model on the Models tab first."));
                 return;
             }
 
@@ -147,19 +155,32 @@ public sealed class DictationController : IDictationController, IDisposable
                 _peakLevel = 0;
             }
 
-            var microphoneId = _settings.Load().MicrophoneId;
+            var settings = _settings.Load();
             var discarding = _discarding;
 
-            // Opening the device can take a moment, so it runs off the UI thread. Release waits for it.
             recording = new Recording(
-                Task.Run(async () =>
-                {
-                    await discarding;
-                    _recorder.Start(microphoneId);
-                }),
                 model,
+                LanguageFor(model, settings.Language),
                 _time.GetUtcNow(),
-                _time.CreateTimer(_ => _ = ReleaseAsync(), null, MaxDuration, Timeout.InfiniteTimeSpan));
+                _time.CreateTimer(_ => _ = ReleaseAsync(), null, MaxDuration, Timeout.InfiniteTimeSpan),
+                _paster.CaptureTarget());
+
+            if (settings.Language is not null && recording.Language != settings.Language)
+            {
+                _log.Write($"{model.Name} doesn't transcribe '{settings.Language}', using {recording.Language ?? "automatic"} instead");
+            }
+
+            // Opening the device can take a moment, so it runs off the UI thread. Release waits for it.
+            var started = recording;
+            recording.Start = Task.Run(async () =>
+            {
+                await discarding;
+                var live = new LiveTranscription(
+                    _speech.Open(), piece => TranscribePieceAsync(started, piece), started.Cancelled);
+                started.Live = live;
+                _capturing = live;
+                _recorder.Start(settings.MicrophoneId);
+            });
             _recording = recording;
             SetState(new DictationState(DictationStatus.Recording));
         }
@@ -179,7 +200,7 @@ public sealed class DictationController : IDictationController, IDisposable
                 if (_recording == recording)
                 {
                     EndRecording();
-                    SetIdle(ex.Message);
+                    SetState(Idle(ex.Message));
                 }
             }
         }
@@ -269,6 +290,7 @@ public sealed class DictationController : IDictationController, IDisposable
     public void Dispose()
     {
         _recorder.Level -= OnLevel;
+        _recorder.Samples -= OnSamples;
         _recording?.Timer.Dispose();
     }
 
@@ -286,10 +308,7 @@ public sealed class DictationController : IDictationController, IDisposable
     {
         try
         {
-            await recording.Start;
-
-            // Stopping waits for the audio driver and resamples the whole clip, so it runs off the UI thread.
-            return await Task.Run(_recorder.Stop);
+            return await StopAsync(recording);
         }
         catch (AudioDeviceException ex)
         {
@@ -303,16 +322,18 @@ public sealed class DictationController : IDictationController, IDisposable
         }
     }
 
-    private async Task PasteAsync(string text)
+    private async Task PasteAsync(string text, PasteTarget target)
     {
-        if (!_settings.Load().PasteText)
+        var settings = _settings.Load();
+
+        if (!settings.PasteText)
         {
             return;
         }
 
         try
         {
-            await Task.Run(() => _paster.Paste(text));
+            await Task.Run(() => _paster.Paste(text, settings.PasteWhereStarted ? target : null));
         }
         catch (Exception ex)
         {
@@ -325,8 +346,7 @@ public sealed class DictationController : IDictationController, IDisposable
     {
         try
         {
-            await recording.Start;
-            await Task.Run(_recorder.Stop);
+            await StopAsync(recording);
         }
         catch (AudioDeviceException)
         {
@@ -334,27 +354,30 @@ public sealed class DictationController : IDictationController, IDisposable
         }
     }
 
+    /// <summary>Waits for the microphone to open, then closes it and returns the clip.</summary>
+    private async Task<float[]> StopAsync(Recording recording)
+    {
+        await recording.Start;
+
+        // Stopping waits for the audio driver, so it runs off the UI thread.
+        return await Task.Run(_recorder.Stop);
+    }
+
+    /// <summary>Finishes the clip's transcription: only what wasn't transcribed while recording is left.</summary>
     private async Task TranscribeAsync(float[] samples, Recording recording, TimeSpan duration)
     {
         var model = recording.Model;
 
         try
         {
-            await _transcriber.LoadAsync(_store.GetPath(model), CurrentAccelerator(), recording.Cancelled);
+            var released = Stopwatch.GetTimestamp();
+            var text = await recording.Live!.FinishAsync(samples);
+            var wait = Stopwatch.GetElapsedTime(released);
+            var processing = recording.Processing;
 
-            var wanted = _settings.Load().Language;
-            var language = LanguageFor(model, wanted);
-
-            if (wanted is not null && language != wanted)
-            {
-                _log.Write($"{model.Name} doesn't transcribe '{wanted}', using {language ?? "automatic"} instead");
-            }
-
-            var started = Stopwatch.GetTimestamp();
-            var text = await _transcriber.TranscribeAsync(samples, language, recording.Cancelled);
-            var processing = Stopwatch.GetElapsedTime(started);
-
-            _log.Write($"Transcribed {duration.TotalSeconds:F1} s with {model.Name} on {_transcriber.Device} in {processing.TotalSeconds:F1} s");
+            _log.Write(
+                $"Transcribed {duration.TotalSeconds:F1} s with {model.Name} on {_transcriber.Device} in {processing.TotalSeconds:F1} s, " +
+                $"done {wait.TotalSeconds:F1} s after release ({recording.Pieces} pieces, {recording.Live.EarlyPieces} while recording)");
 
             if (text.Length == 0)
             {
@@ -369,7 +392,7 @@ public sealed class DictationController : IDictationController, IDisposable
 
             Transcribed?.Invoke(new Transcript(
                 text, recording.StartedAt, duration, model.Id, model.Name, processing, _transcriber.UsesGpu));
-            await PasteAsync(text);
+            await PasteAsync(text, recording.Target);
         }
         catch (OperationCanceledException) when (recording.Cancelled.IsCancellationRequested)
         {
@@ -380,6 +403,18 @@ public sealed class DictationController : IDictationController, IDisposable
             _log.Write($"Transcription failed: {ex.Message}");
             Finish(recording, $"Transcription failed: {ex.Message}");
         }
+    }
+
+    /// <summary>Transcribes one piece of a clip, while it is recorded or after.</summary>
+    private async Task<string> TranscribePieceAsync(Recording recording, float[] piece)
+    {
+        await _transcriber.LoadAsync(_store.GetPath(recording.Model), CurrentAccelerator(), recording.Cancelled);
+
+        var started = Stopwatch.GetTimestamp();
+        var text = await _transcriber.TranscribeAsync(piece, recording.Language, recording.Cancelled);
+        recording.AddPiece(Stopwatch.GetElapsedTime(started));
+
+        return text;
     }
 
     // Called under _lock.
@@ -401,6 +436,8 @@ public sealed class DictationController : IDictationController, IDisposable
 
         LevelChanged?.Invoke(level);
     }
+
+    private void OnSamples(float[] samples) => _capturing?.Add(samples);
 
     private float PeakLevel()
     {
@@ -435,19 +472,15 @@ public sealed class DictationController : IDictationController, IDisposable
             }
 
             _transcribing = null;
-            SetState(new DictationState(DictationStatus.Idle, message));
+            SetState(Idle(message));
 
             return true;
         }
     }
 
-    private void SetIdle(string? message)
-    {
-        lock (_lock)
-        {
-            SetState(new DictationState(DictationStatus.Idle, message));
-        }
-    }
+    /// <summary>Idle after a clip that produced no text because of <paramref name="message"/>, or after one that worked.</summary>
+    private static DictationState Idle(string? message) =>
+        new(DictationStatus.Idle, message, Failed: message is not null);
 
     // Called under _lock, so state changes are raised in order.
     private void SetState(DictationState state)
@@ -456,19 +489,44 @@ public sealed class DictationController : IDictationController, IDisposable
         StateChanged?.Invoke(state);
     }
 
-    /// <summary>A clip being recorded: the task that opens the microphone, and the timer that ends it.</summary>
-    private sealed class Recording(Task start, ModelInfo model, DateTimeOffset startedAt, ITimer timer)
+    /// <summary>
+    /// A clip being recorded: the task that opens the microphone, the timer that ends it, its transcription,
+    /// and where its text goes.
+    /// </summary>
+    private sealed class Recording(ModelInfo model, string? language, DateTimeOffset startedAt, ITimer timer, PasteTarget target)
     {
         private readonly CancellationTokenSource _cancellation = new();
         private readonly TaskCompletionSource _stopped = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private long _processingTicks;
+        private int _pieces;
 
-        public Task Start { get; } = start;
+        /// <summary>Opens the microphone. Set under the controller's lock, right after construction.</summary>
+        public Task Start { get; set; } = Task.CompletedTask;
+
+        /// <summary>Set by <see cref="Start"/> before the microphone opens.</summary>
+        public LiveTranscription? Live { get; set; }
 
         public ModelInfo Model { get; } = model;
+
+        public string? Language { get; } = language;
+
+        /// <summary>Time the model spent on the clip's pieces.</summary>
+        public TimeSpan Processing => TimeSpan.FromTicks(Interlocked.Read(ref _processingTicks));
+
+        public int Pieces => Volatile.Read(ref _pieces);
+
+        public void AddPiece(TimeSpan processing)
+        {
+            Interlocked.Add(ref _processingTicks, processing.Ticks);
+            Interlocked.Increment(ref _pieces);
+        }
 
         public DateTimeOffset StartedAt { get; } = startedAt;
 
         public ITimer Timer { get; } = timer;
+
+        /// <summary>The window in front when the hotkey went down, where the text is pasted.</summary>
+        public PasteTarget Target { get; } = target;
 
         /// <summary>Set by Cancel. A model that is already running still finishes; its text is dropped.</summary>
         public CancellationToken Cancelled => _cancellation.Token;

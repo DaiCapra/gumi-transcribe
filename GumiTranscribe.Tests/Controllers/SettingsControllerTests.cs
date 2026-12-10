@@ -119,6 +119,15 @@ public class SettingsControllerTests
     }
 
     [Fact]
+    public async Task Saves_Paste_Where_Started()
+    {
+        await _controller.SetPasteWhereStartedAsync(false);
+
+        Assert.False(_settings.Saved.PasteWhereStarted);
+        Assert.False((await _controller.GetSettingsAsync()).PasteWhereStarted);
+    }
+
+    [Fact]
     public async Task Saves_Paste_Text()
     {
         await _controller.SetPasteTextAsync(false);

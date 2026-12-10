@@ -1,3 +1,4 @@
+using NSubstitute;
 using GumiTranscribe.Data;
 
 namespace GumiTranscribe.Tests.Data;
@@ -5,15 +6,19 @@ namespace GumiTranscribe.Tests.Data;
 public class HistoryStoreTests : IDisposable
 {
     private readonly AppPaths _paths = new(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName()));
+    private readonly IAppLog _log = Substitute.For<IAppLog>();
     private readonly HistoryStore _store;
 
     public HistoryStoreTests()
     {
-        _store = new HistoryStore(_paths);
+        // Long enough that the timer never fires mid-test; tests write with Flush or Dispose.
+        _store = new HistoryStore(_paths, _log, TimeSpan.FromHours(1));
     }
 
     public void Dispose()
     {
+        _store.Dispose();
+
         if (Directory.Exists(_paths.Root))
         {
             Directory.Delete(_paths.Root, recursive: true);
@@ -23,36 +28,60 @@ public class HistoryStoreTests : IDisposable
     [Fact]
     public void Saves_Newest_First()
     {
-        _store.Add(Entry("a"));
-        _store.Add(Entry("b"));
+        _store.Add(Entry("a"), 0);
+        _store.Add(Entry("b"), 0);
 
-        Assert.Equal(["b", "a"], new HistoryStore(_paths).List().Select(e => e.Id));
+        _store.Flush();
+
+        Assert.Equal(["b", "a"], Reloaded().Select(e => e.Id));
     }
 
     [Fact]
     public void Keeps_Every_Field()
     {
         var entry = Entry("a");
-        _store.Add(entry);
+        _store.Add(entry, 0);
+        _store.Flush();
 
-        Assert.Equal(entry, new HistoryStore(_paths).List().Single());
+        Assert.Equal(entry, Reloaded().Single());
+    }
+
+    [Fact]
+    public void Drops_Oldest_Past_Limit()
+    {
+        _store.Add(Entry("a"), 2);
+        _store.Add(Entry("b"), 2);
+        _store.Add(Entry("c"), 2);
+        _store.Flush();
+
+        Assert.Equal(["c", "b"], Reloaded().Select(e => e.Id));
+    }
+
+    [Fact]
+    public void Zero_Keeps_All()
+    {
+        _store.Add(Entry("a"), 0);
+        _store.Add(Entry("b"), 0);
+
+        Assert.Equal(2, _store.List().Count);
     }
 
     [Fact]
     public void Deletes_Entry()
     {
-        _store.Add(Entry("a"));
-        _store.Add(Entry("b"));
+        _store.Add(Entry("a"), 0);
+        _store.Add(Entry("b"), 0);
 
         _store.Delete("a");
+        _store.Flush();
 
-        Assert.Equal(["b"], new HistoryStore(_paths).List().Select(e => e.Id));
+        Assert.Equal(["b"], Reloaded().Select(e => e.Id));
     }
 
     [Fact]
     public void Clears_Folder()
     {
-        _store.Add(Entry("a"));
+        _store.Add(Entry("a"), 0);
 
         _store.Clear();
 
@@ -68,6 +97,45 @@ public class HistoryStoreTests : IDisposable
     }
 
     [Fact]
+    public void Waits_Before_Writing()
+    {
+        _store.Add(Entry("a"), 0);
+
+        Assert.False(File.Exists(_paths.HistoryFile));
+    }
+
+    [Fact]
+    public void Writes_After_Delay()
+    {
+        using var store = new HistoryStore(_paths, _log, TimeSpan.FromMilliseconds(10));
+
+        store.Add(Entry("a"), 0);
+
+        Assert.True(SpinWait.SpinUntil(() => File.Exists(_paths.HistoryFile), TimeSpan.FromSeconds(5)));
+    }
+
+    [Fact]
+    public void Writes_On_Dispose()
+    {
+        _store.Add(Entry("a"), 0);
+
+        _store.Dispose();
+
+        Assert.Equal(["a"], Reloaded().Select(e => e.Id));
+    }
+
+    [Fact]
+    public void Clear_Drops_Pending_Write()
+    {
+        _store.Add(Entry("a"), 0);
+
+        _store.Clear();
+        _store.Flush();
+
+        Assert.False(Directory.Exists(_paths.HistoryFolder));
+    }
+
+    [Fact]
     public void Keeps_Unreadable_File_Aside()
     {
         Directory.CreateDirectory(_paths.HistoryFolder);
@@ -75,6 +143,12 @@ public class HistoryStoreTests : IDisposable
 
         Assert.Empty(_store.List());
         Assert.True(File.Exists(_paths.HistoryFile + ".unreadable"));
+    }
+
+    private IReadOnlyList<HistoryEntry> Reloaded()
+    {
+        using var store = new HistoryStore(_paths, _log);
+        return store.List();
     }
 
     private static HistoryEntry Entry(string id) => new(

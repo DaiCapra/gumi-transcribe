@@ -6,12 +6,8 @@ public static class FuzzyMatch
     /// True when every word of the query appears in the text with its letters in order,
     /// not necessarily next to each other ("lgtrb" matches "Large v3 Turbo"). Case is ignored.
     /// </summary>
-    public static bool Matches(string? query, string text)
-    {
-        var words = (query ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
-
-        return words.All(word => IsSubsequence(word, text));
-    }
+    public static bool Matches(string? query, string text) =>
+        QueryWords(query).All(word => IsSubsequence(word, text));
 
     /// <summary>
     /// Like <see cref="Matches"/>, but each word of the query must fit inside a single word of the text,
@@ -19,11 +15,12 @@ public static class FuzzyMatch
     /// </summary>
     public static bool MatchesWords(string? query, string text)
     {
-        var queryWords = (query ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
         var textWords = text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
 
-        return queryWords.All(word => textWords.Any(textWord => IsSubsequence(word, textWord)));
+        return QueryWords(query).All(word => textWords.Any(textWord => IsSubsequence(word, textWord)));
     }
+
+    private static string[] QueryWords(string? query) => (query ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
     private static bool IsSubsequence(string word, string text)
     {

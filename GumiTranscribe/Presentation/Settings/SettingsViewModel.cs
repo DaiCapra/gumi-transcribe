@@ -5,6 +5,7 @@ using GumiTranscribe.Presentation.Languages;
 
 namespace GumiTranscribe.Presentation.Settings;
 
+/// <summary>The app's settings. Each one is saved as soon as it changes.</summary>
 public sealed partial class SettingsViewModel : LoadableViewModel
 {
     private readonly ISettingsController _controller;
@@ -20,40 +21,35 @@ public sealed partial class SettingsViewModel : LoadableViewModel
     [ObservableProperty]
     public partial string DataFolder { get; private set; } = "";
 
-    /// <summary>Auto first, then the active model's languages, keyed by code. Saved as soon as one is picked.</summary>
+    /// <summary>Auto first, then the active model's languages, keyed by code.</summary>
     public LanguagePickerViewModel LanguagePicker { get; } = new();
 
     /// <summary>The Windows default first, then the connected microphones.</summary>
     [ObservableProperty]
     public partial IReadOnlyList<MicrophoneOption> Microphones { get; private set; } = [];
 
-    /// <summary>Saved as soon as it changes.</summary>
     [ObservableProperty]
     public partial MicrophoneOption? Microphone { get; set; }
 
-    /// <summary>Saved as soon as it changes.</summary>
     [ObservableProperty]
     public partial bool UseGpu { get; set; }
 
-    /// <summary>Saved as soon as it changes.</summary>
     [ObservableProperty]
     public partial bool PasteText { get; set; }
 
-    /// <summary>Saved as soon as it changes.</summary>
+    [ObservableProperty]
+    public partial bool PasteWhereStarted { get; set; }
+
     [ObservableProperty]
     public partial bool StartWithWindows { get; set; }
 
-    public IReadOnlyList<MinimizeOption> MinimizeOptions { get; } =
-        [new(ToTray: false, "Taskbar"), new(ToTray: true, "System tray")];
+    public IReadOnlyList<Choice> MinimizeOptions { get; } = [new(false, "Taskbar"), new(true, "System tray")];
 
-    /// <summary>Saved as soon as it changes.</summary>
     [ObservableProperty]
     public partial bool MinimizeToTray { get; set; }
 
-    public IReadOnlyList<StartupOption> StartupOptions { get; } =
-        [new(Minimized: false, "Normal"), new(Minimized: true, "Minimized")];
+    public IReadOnlyList<Choice> StartupOptions { get; } = [new(false, "Normal"), new(true, "Minimized")];
 
-    /// <summary>Saved as soon as it changes.</summary>
     [ObservableProperty]
     public partial bool StartMinimized { get; set; }
 
@@ -77,6 +73,8 @@ public sealed partial class SettingsViewModel : LoadableViewModel
     }
 
     async partial void OnUseGpuChanged(bool value) => await SaveUnlessShowingAsync(() => _controller.SetUseGpuAsync(value));
+
+    async partial void OnPasteWhereStartedChanged(bool value) => await SaveUnlessShowingAsync(() => _controller.SetPasteWhereStartedAsync(value));
 
     async partial void OnPasteTextChanged(bool value) => await SaveUnlessShowingAsync(() => _controller.SetPasteTextAsync(value));
 
@@ -111,6 +109,7 @@ public sealed partial class SettingsViewModel : LoadableViewModel
             ShowMicrophones(state.Microphones ?? [], state.Microphone);
             UseGpu = state.UseGpu;
             PasteText = state.PasteText;
+            PasteWhereStarted = state.PasteWhereStarted;
             StartWithWindows = state.StartWithWindows;
             MinimizeToTray = state.MinimizeToTray;
             StartMinimized = state.StartMinimized;
@@ -125,12 +124,10 @@ public sealed partial class SettingsViewModel : LoadableViewModel
 
     private void OnLanguagesChanged(object? sender, EventArgs e)
     {
-        if (!IsLoaded)
+        if (IsLoaded)
         {
-            return;
+            OnUiThread(() => _ = RefreshAsync());
         }
-
-        OnUiThread(() => _ = RefreshAsync());
     }
 
     private async Task RefreshAsync() => Show(await _controller.GetSettingsAsync());

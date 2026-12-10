@@ -17,12 +17,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Card"
-                                Background="{DynamicResource PanelBrush}"
-                                BorderBrush="{DynamicResource BorderBrush}"
-                                BorderThickness="1"
-                                CornerRadius="8"
-                                Padding="14,12">
+                        <Border x:Name="Card" Style="{StaticResource Card}" CornerRadius="8" Padding="14,12">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
@@ -80,22 +75,14 @@
         <StackPanel MaxWidth="640" HorizontalAlignment="Left" Margin="0,0,0,8">
 
             <!-- Hero -->
-            <Border CornerRadius="12"
-                    Padding="24,22"
-                    Margin="0,0,10,0"
-                    Background="{DynamicResource PanelBrush}"
-                    BorderBrush="{DynamicResource BorderBrush}"
-                    BorderThickness="1">
+            <Border Style="{StaticResource Card}" CornerRadius="12" Padding="24,22" Margin="0,0,10,0">
                 <StackPanel Orientation="Horizontal">
                     <Image Source="/Assets/parrot.png"
                            Width="72"
                            Height="72"
                            RenderOptions.BitmapScalingMode="HighQuality" />
                     <StackPanel VerticalAlignment="Center" Margin="20,0,0,0">
-                        <TextBlock Text="Gumi Transcribe"
-                                   FontSize="28"
-                                   FontWeight="SemiBold"
-                                   Foreground="{DynamicResource TextBrush}" />
+                        <TextBlock Text="Gumi Transcribe" FontSize="28" FontWeight="SemiBold" />
                         <TextBlock Text="Local speech to text."
                                    Style="{StaticResource SecondaryText}"
                                    TextWrapping="Wrap"

@@ -25,8 +25,12 @@ public partial class RecordingOverlay : Window
     /// <summary>Gap between the popup and the taskbar.</summary>
     private const double BottomMargin = 12;
 
+    /// <summary>How long an error stays up before the popup hides on its own.</summary>
+    private static readonly TimeSpan ErrorDuration = TimeSpan.FromSeconds(4);
+
     private readonly RecordingOverlayViewModel _viewModel;
-    private readonly DispatcherTimer _timer;
+    private readonly DispatcherTimer _barsTimer;
+    private readonly DispatcherTimer _errorTimer;
 
     public RecordingOverlay(RecordingOverlayViewModel viewModel)
     {
@@ -34,8 +38,14 @@ public partial class RecordingOverlay : Window
         _viewModel = viewModel;
         DataContext = viewModel;
 
-        _timer = new DispatcherTimer(TimeSpan.FromMilliseconds(30), DispatcherPriority.Render, (_, _) => _viewModel.Tick(), Dispatcher);
-        _timer.Stop();
+        _barsTimer = new DispatcherTimer(TimeSpan.FromMilliseconds(30), DispatcherPriority.Render, (_, _) => _viewModel.Tick(), Dispatcher);
+        _barsTimer.Stop();
+
+        _errorTimer = new DispatcherTimer(ErrorDuration, DispatcherPriority.Normal, (_, _) => _viewModel.Dismiss(), Dispatcher);
+        _errorTimer.Stop();
+
+        // The width follows the content, such as a long error, so it is centered again whenever that changes.
+        SizeChanged += (_, _) => PlaceOnPrimaryScreen();
 
         SourceInitialized += (_, _) => MakeNonActivating();
         _viewModel.PropertyChanged += OnViewModelChanged;
@@ -57,7 +67,13 @@ public partial class RecordingOverlay : Window
 
             // The bars only move while recording.
             case nameof(RecordingOverlayViewModel.IsRecording):
-                _timer.IsEnabled = _viewModel.IsRecording;
+                _barsTimer.IsEnabled = _viewModel.IsRecording;
+                break;
+
+            // Restarted for each error, so a new one gets its full time.
+            case nameof(RecordingOverlayViewModel.IsFailed):
+                _errorTimer.Stop();
+                _errorTimer.IsEnabled = _viewModel.IsFailed;
                 break;
         }
     }
@@ -67,7 +83,10 @@ public partial class RecordingOverlay : Window
         // The primary screen's area without the taskbar.
         var area = SystemParameters.WorkArea;
 
-        Left = area.Left + (area.Width - Width) / 2;
+        // Not measured yet before the first show.
+        var width = ActualWidth > 0 ? ActualWidth : MinWidth;
+
+        Left = area.Left + (area.Width - width) / 2;
         Top = area.Bottom - Height - BottomMargin;
     }
 

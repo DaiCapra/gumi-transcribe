@@ -30,9 +30,16 @@
             </CheckBox>
 
             <CheckBox IsChecked="{Binding PasteText}"
-                      ToolTip="Pastes with Ctrl+V into the app you're typing in. The text stays on the clipboard."
+                      ToolTip="The text is pasted where you're typing. It's also kept on the clipboard."
                       Margin="0,12,0,0">
-                <TextBlock Text="Paste text into the focused app" />
+                <TextBlock Text="Paste text automatically" />
+            </CheckBox>
+
+            <CheckBox IsChecked="{Binding PasteWhereStarted}"
+                      IsEnabled="{Binding PasteText}"
+                      ToolTip="Even if you click into another app while speaking."
+                      Margin="0,12,0,0">
+                <TextBlock Text="Always paste where I started" />
             </CheckBox>
 
             <CheckBox IsChecked="{Binding StartWithWindows}" Margin="0,12,0,0">
@@ -42,13 +49,13 @@
             <TextBlock Text="Minimize to" Margin="0,24,0,6" />
             <ComboBox ItemsSource="{Binding MinimizeOptions}"
                       DisplayMemberPath="Name"
-                      SelectedValuePath="ToTray"
+                      SelectedValuePath="Value"
                       SelectedValue="{Binding MinimizeToTray}" />
 
             <TextBlock Text="On startup" Margin="0,24,0,6" />
             <ComboBox ItemsSource="{Binding StartupOptions}"
                       DisplayMemberPath="Name"
-                      SelectedValuePath="Minimized"
+                      SelectedValuePath="Value"
                       SelectedValue="{Binding StartMinimized}"
                       ToolTip="Minimized goes to the tray or the taskbar, as chosen above." />
 

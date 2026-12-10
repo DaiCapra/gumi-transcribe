@@ -5,7 +5,6 @@ namespace GumiTranscribe.Data;
 
 public sealed class SettingsStore(AppPaths paths) : ISettingsStore
 {
-    private readonly AppPaths _paths = paths;
     private readonly object _lock = new();
     private AppSettings? _cached;
 
@@ -29,7 +28,7 @@ public sealed class SettingsStore(AppPaths paths) : ISettingsStore
         lock (_lock)
         {
             settings = change(_cached ??= Read());
-            JsonFile.Write(_paths.SettingsFile, settings);
+            JsonFile.Write(paths.SettingsFile, settings);
             _cached = settings;
         }
 
@@ -43,7 +42,7 @@ public sealed class SettingsStore(AppPaths paths) : ISettingsStore
     {
         try
         {
-            return JsonFile.Read<AppSettings>(_paths.SettingsFile) ?? new AppSettings();
+            return JsonFile.Read<AppSettings>(paths.SettingsFile) ?? new AppSettings();
         }
         catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
         {

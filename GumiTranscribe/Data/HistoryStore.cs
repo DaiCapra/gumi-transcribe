@@ -3,13 +3,34 @@ using System.Text.Json;
 
 namespace GumiTranscribe.Data;
 
-public sealed class HistoryStore(AppPaths paths) : IHistoryStore
+/// <summary>
+/// Keeps the history in memory and writes it out a short while after a change, so a burst of changes
+/// is one write. Disposing writes anything still pending, which the app does when it closes.
+/// </summary>
+public sealed class HistoryStore : IHistoryStore, IDisposable
 {
-    private readonly AppPaths _paths = paths;
+    private static readonly TimeSpan _defaultSaveDelay = TimeSpan.FromSeconds(2);
+
+    private readonly AppPaths _paths;
+    private readonly IAppLog _log;
+    private readonly TimeSpan _saveDelay;
+    private readonly Timer _saveTimer;
     private readonly object _lock = new();
 
     // Oldest first, as in the file, so a new entry is appended.
     private List<HistoryEntry>? _cached;
+    private bool _dirty;
+    private bool _saveScheduled;
+    private bool _disposed;
+
+    /// <param name="saveDelay">How long after a change to write the file; two seconds when null.</param>
+    public HistoryStore(AppPaths paths, IAppLog log, TimeSpan? saveDelay = null)
+    {
+        _paths = paths;
+        _log = log;
+        _saveDelay = saveDelay ?? _defaultSaveDelay;
+        _saveTimer = new Timer(_ => Flush());
+    }
 
     public IReadOnlyList<HistoryEntry> List()
     {
@@ -19,12 +40,19 @@ public sealed class HistoryStore(AppPaths paths) : IHistoryStore
         }
     }
 
-    public void Add(HistoryEntry entry)
+    public void Add(HistoryEntry entry, int limit)
     {
         lock (_lock)
         {
-            Entries().Add(entry);
-            Write();
+            var entries = Entries();
+            entries.Add(entry);
+
+            if (limit > 0 && entries.Count > limit)
+            {
+                entries.RemoveRange(0, entries.Count - limit);
+            }
+
+            ScheduleSave();
         }
     }
 
@@ -34,7 +62,7 @@ public sealed class HistoryStore(AppPaths paths) : IHistoryStore
         {
             if (Entries().RemoveAll(entry => entry.Id == id) > 0)
             {
-                Write();
+                ScheduleSave();
             }
         }
     }
@@ -48,7 +76,62 @@ public sealed class HistoryStore(AppPaths paths) : IHistoryStore
                 Directory.Delete(_paths.HistoryFolder, recursive: true);
             }
 
+            // A pending save would bring the folder back.
+            _dirty = false;
             _cached = [];
+        }
+    }
+
+    /// <summary>Writes the file now if there are unsaved changes.</summary>
+    public void Flush()
+    {
+        lock (_lock)
+        {
+            _saveScheduled = false;
+            if (!_dirty)
+            {
+                return;
+            }
+
+            try
+            {
+                JsonFile.Write(_paths.HistoryFile, _cached);
+                _dirty = false;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // Runs on a timer thread, where a throw would end the process. The changes stay
+                // pending and go out with the next save. The message names the file, never a transcript.
+                _log.Write($"Couldn't save history: {ex.Message}");
+            }
+        }
+    }
+
+    public void Dispose()
+    {
+        lock (_lock)
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            _disposed = true;
+            _saveTimer.Dispose();
+        }
+
+        Flush();
+    }
+
+    // Called under the lock. The first change starts the countdown and later ones ride along,
+    // so steady changes still get written every few seconds.
+    private void ScheduleSave()
+    {
+        _dirty = true;
+        if (!_saveScheduled && !_disposed)
+        {
+            _saveScheduled = true;
+            _saveTimer.Change(_saveDelay, Timeout.InfiniteTimeSpan);
         }
     }
 
@@ -67,6 +150,4 @@ public sealed class HistoryStore(AppPaths paths) : IHistoryStore
             return [];
         }
     }
-
-    private void Write() => JsonFile.Write(_paths.HistoryFile, _cached);
 }

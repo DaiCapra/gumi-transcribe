@@ -22,7 +22,7 @@ public class HistoryControllerTests
     {
         _dictation.Transcribed += Raise.Event<Action<Transcript>>(Transcript());
 
-        _store.DidNotReceive().Add(Arg.Any<HistoryEntry>());
+        _store.DidNotReceive().Add(Arg.Any<HistoryEntry>(), Arg.Any<int>());
     }
 
     [Fact]
@@ -34,7 +34,7 @@ public class HistoryControllerTests
 
         _dictation.Transcribed += Raise.Event<Action<Transcript>>(Transcript());
 
-        _store.Received(1).Add(Arg.Is<HistoryEntry>(e => e.Text == "Hello" && e.ModelId == "tiny"));
+        _store.Received(1).Add(Arg.Is<HistoryEntry>(e => e.Text == "Hello" && e.ModelId == "tiny"), 10000);
         Assert.Equal(1, changed);
     }
 
@@ -42,7 +42,7 @@ public class HistoryControllerTests
     public void Logs_Failed_Save_Without_Text()
     {
         _settings.Saved = _settings.Saved with { HistoryEnabled = true };
-        _store.When(s => s.Add(Arg.Any<HistoryEntry>())).Do(_ => throw new IOException("Disk full"));
+        _store.When(s => s.Add(Arg.Any<HistoryEntry>(), Arg.Any<int>())).Do(_ => throw new IOException("Disk full"));
 
         _dictation.Transcribed += Raise.Event<Action<Transcript>>(Transcript());
 
@@ -56,6 +56,22 @@ public class HistoryControllerTests
 
         Assert.True(_settings.Saved.HistoryEnabled);
         Assert.True((await _controller.GetAsync()).Enabled);
+    }
+
+    [Fact]
+    public async Task Saves_Limit()
+    {
+        await _controller.SetLimitAsync(50);
+
+        Assert.Equal(50, (await _controller.GetAsync()).Limit);
+    }
+
+    [Fact]
+    public async Task Clamps_Negative_Limit()
+    {
+        await _controller.SetLimitAsync(-5);
+
+        Assert.Equal(0, _settings.Saved.HistoryLimit);
     }
 
     [Fact]

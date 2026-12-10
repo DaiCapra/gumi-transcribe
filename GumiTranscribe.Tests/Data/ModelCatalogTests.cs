@@ -90,7 +90,7 @@ public class ModelCatalogTests
     {
         var cohere = _catalog.Models.Single(m => m.Id == "cohere");
 
-        Assert.Equal(14, cohere.LanguageCount);
+        Assert.Equal(14, cohere.Languages.Count);
         Assert.False(cohere.DetectsLanguage);
         Assert.All(_catalog.Models, m => Assert.Contains("en", m.Languages));
     }

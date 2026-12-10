@@ -33,8 +33,35 @@
     <Touch Files="$(TranscribeCppDone)" AlwaysCreate="true" />
   </Target>
 
+  <!--
+    Silero VAD, the speech detector (Data/SileroSpeechDetector.cs): 1.2 MB, shipped next to the exe so users
+    download nothing extra. Pinned to a Hugging Face revision and checked against its SHA-256.
+  -->
+  <PropertyGroup>
+    <SileroVadFile>silero-vad-v6.2-F32.gguf</SileroVadFile>
+    <SileroVadSha256>0d871a800c420fdd5d1b17a3aea4296d1c39608f0ff4a9295eb76457eb1c88e6</SileroVadSha256>
+    <SileroVadUrl>https://huggingface.co/handy-computer/silero-vad-v6.2-gguf/resolve/a9b2d61c20ae4ddf3644edb34969e8185a485448/$(SileroVadFile)</SileroVadUrl>
+    <SileroVadCache>$(MSBuildThisFileDirectory)obj\silero-vad\</SileroVadCache>
+    <SileroVadDone>$(SileroVadCache)verified</SileroVadDone>
+  </PropertyGroup>
+
+  <Target Name="DownloadSileroVad" Condition="!Exists('$(SileroVadDone)')">
+    <DownloadFile SourceUrl="$(SileroVadUrl)" DestinationFolder="$(SileroVadCache)" Retries="2" />
+
+    <GetFileHash Files="$(SileroVadCache)$(SileroVadFile)" Algorithm="SHA256">
+      <Output TaskParameter="Hash" PropertyName="SileroVadActualSha256" />
+    </GetFileHash>
+
+    <Delete Files="$(SileroVadCache)$(SileroVadFile)"
+            Condition="'$(SileroVadActualSha256.ToLowerInvariant())' != '$(SileroVadSha256)'" />
+    <Error Text="$(SileroVadFile) has SHA-256 $(SileroVadActualSha256), expected $(SileroVadSha256)."
+           Condition="'$(SileroVadActualSha256.ToLowerInvariant())' != '$(SileroVadSha256)'" />
+
+    <Touch Files="$(SileroVadDone)" AlwaysCreate="true" />
+  </Target>
+
   <!-- Runs before the copy list is built, so projects that reference this one copy the DLLs too. -->
-  <Target Name="IncludeTranscribeCpp" DependsOnTargets="DownloadTranscribeCpp" BeforeTargets="AssignTargetPaths">
+  <Target Name="IncludeTranscribeCpp" DependsOnTargets="DownloadTranscribeCpp;DownloadSileroVad" BeforeTargets="AssignTargetPaths">
     <ItemGroup>
       <_TranscribeCppDll Include="$(TranscribeCppFiles)*.dll" />
       <_TranscribeCppLicense Include="$(TranscribeCppFiles)licenses\**\LICENSE" />
@@ -42,6 +69,10 @@
       <!-- The cache is inside the project folder, so without a link the files would keep its path under bin. -->
       <None Include="@(_TranscribeCppDll)"
             Link="%(_TranscribeCppDll.Filename)%(_TranscribeCppDll.Extension)"
+            CopyToOutputDirectory="PreserveNewest"
+            Visible="false" />
+      <None Include="$(SileroVadCache)$(SileroVadFile)"
+            Link="$(SileroVadFile)"
             CopyToOutputDirectory="PreserveNewest"
             Visible="false" />
       <None Include="@(_TranscribeCppLicense)"

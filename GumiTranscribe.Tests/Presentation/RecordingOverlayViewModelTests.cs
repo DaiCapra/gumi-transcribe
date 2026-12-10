@@ -50,6 +50,54 @@ public class RecordingOverlayViewModelTests
     }
 
     [Fact]
+    public void Shows_Failure()
+    {
+        Fail("Transcription failed: boom");
+
+        Assert.True(_viewModel.IsVisible);
+        Assert.Equal("Transcription failed: boom", _viewModel.Error);
+    }
+
+    [Fact]
+    public void Hides_After_Cancel()
+    {
+        SetState(new DictationState(DictationStatus.Idle, "Cancelled."));
+
+        Assert.False(_viewModel.IsVisible);
+    }
+
+    [Fact]
+    public void Dismisses_Failure()
+    {
+        Fail("boom");
+
+        _viewModel.Dismiss();
+
+        Assert.False(_viewModel.IsVisible);
+    }
+
+    [Fact]
+    public void Close_Dismisses_Failure()
+    {
+        Fail("boom");
+
+        _viewModel.CancelCommand.Execute(null);
+
+        Assert.False(_viewModel.IsVisible);
+        _dictation.DidNotReceive().Cancel();
+    }
+
+    [Fact]
+    public void New_Clip_Clears_Failure()
+    {
+        Fail("boom");
+
+        SetStatus(DictationStatus.Recording);
+
+        Assert.False(_viewModel.IsFailed);
+    }
+
+    [Fact]
     public void Rises_With_Voice()
     {
         Speak(ticks: 20);
@@ -109,6 +157,10 @@ public class RecordingOverlayViewModelTests
         }
     }
 
-    private void SetStatus(DictationStatus status) =>
-        _dictation.StateChanged += Raise.Event<Action<DictationState>>(new DictationState(status));
+    private void SetStatus(DictationStatus status) => SetState(new DictationState(status));
+
+    private void Fail(string message) => SetState(new DictationState(DictationStatus.Idle, message, Failed: true));
+
+    private void SetState(DictationState state) =>
+        _dictation.StateChanged += Raise.Event<Action<DictationState>>(state);
 }

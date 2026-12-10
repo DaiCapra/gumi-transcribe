@@ -103,6 +103,14 @@ public class SettingsViewModelTests
     }
 
     [Fact]
+    public void Saves_Paste_Where_Started()
+    {
+        _viewModel.PasteWhereStarted = false;
+
+        _controller.Received(1).SetPasteWhereStartedAsync(false);
+    }
+
+    [Fact]
     public void Saves_Start_With_Windows()
     {
         _viewModel.StartWithWindows = true;

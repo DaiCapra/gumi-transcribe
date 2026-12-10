@@ -1,78 +1,107 @@
 using System.Diagnostics;
-using System.IO;
 using System.Runtime.InteropServices;
-using System.Windows;
+using static GumiTranscribe.Data.KeyboardInput;
 
 namespace GumiTranscribe.Data;
 
 /// <summary>
 /// Pastes through the clipboard and an injected Ctrl+V, which every kind of text box accepts. Typing each
 /// character instead is slow for long text and garbled by some apps, such as terminals and remote desktops.
+/// The text is kept out of clipboard history; see <see cref="ClipboardOwner"/>.
 /// </summary>
-public sealed class TextPaster : ITextPaster
+public sealed class TextPaster : ITextPaster, IDisposable
 {
     /// <summary>How long to wait for the user to let go of Alt, Shift or Win, which would turn Ctrl+V into another shortcut.</summary>
     private static readonly TimeSpan _modifierTimeout = TimeSpan.FromSeconds(2);
 
-    private const ushort VkControl = 0x11;
-    private const ushort VkV = 0x56;
-    private const int VkShift = 0x10;
-    private const int VkMenu = 0x12;
-    private const int VkLWin = 0x5B;
-    private const int VkRWin = 0x5C;
-    private const uint KeyEventFKeyUp = 0x0002;
+    /// <summary>How long to wait for the target window to come to the front.</summary>
+    private static readonly TimeSpan _activateTimeout = TimeSpan.FromMilliseconds(500);
 
-    public void Paste(string text)
+    /// <summary>Time for a window that just came to the front to put the caret back in its text box.</summary>
+    private static readonly TimeSpan _settleDelay = TimeSpan.FromMilliseconds(20);
+
+    /// <summary>
+    /// Longest wait for the target to read the text before switching back. Windows hands keys to whichever
+    /// window is in front when it gets to them, so switching too soon would paste into the wrong one.
+    /// </summary>
+    private static readonly TimeSpan _readTimeout = TimeSpan.FromMilliseconds(500);
+
+    /// <summary>Used instead when the read can't be seen, because a clipboard tool read the text first.</summary>
+    private static readonly TimeSpan _pasteDelay = TimeSpan.FromMilliseconds(150);
+
+    /// <summary>After the target has read the text, time for it to finish inserting it.</summary>
+    private static readonly TimeSpan _insertDelay = TimeSpan.FromMilliseconds(10);
+
+    private readonly Lazy<ClipboardOwner> _clipboard = new(ClipboardOwner.Start);
+
+    public PasteTarget CaptureTarget() => new(GetForegroundWindow());
+
+    public void Paste(string text, PasteTarget? target = null)
     {
-        SetClipboard(text);
+        var clipboard = _clipboard.Value;
+        clipboard.Offer(text);
         WaitForModifiersReleased();
-        SendCtrlV();
+
+        var previous = target is { } t ? BringToFront(t.Window) : 0;
+        var read = previous == 0 ? null : clipboard.NextRead();
+
+        Press(VkControl, VkV);
+
+        if (previous == 0)
+        {
+            return;
+        }
+
+        // Switch back the moment the target has the text.
+        if (read is null)
+        {
+            Thread.Sleep(_pasteDelay);
+        }
+        else if (read.Wait(_readTimeout))
+        {
+            Thread.Sleep(_insertDelay);
+        }
+
+        BringToFront(previous);
     }
 
-    /// <summary>The clipboard needs an STA thread, and the caller is on a pool thread.</summary>
-    private static void SetClipboard(string text)
+    public void Dispose()
     {
-        Exception? error = null;
-        var thread = new Thread(() =>
+        if (_clipboard.IsValueCreated)
         {
-            try
-            {
-                // Copy, so the text stays on the clipboard after this thread ends. WPF retries while another app holds it.
-                Clipboard.SetDataObject(PrivateText(text), copy: true);
-            }
-            catch (Exception ex)
-            {
-                error = ex;
-            }
-        });
-
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
-        thread.Join();
-
-        if (error is not null)
-        {
-            throw error;
+            _clipboard.Value.Dispose();
         }
     }
 
     /// <summary>
-    /// The text, marked so Windows keeps it out of clipboard history (Win+V) and doesn't sync it to other
-    /// devices. The last marker asks clipboard managers to ignore it too. It still pastes everywhere as usual.
+    /// Activating a window puts the focus back on the control that last had it there, such as the text box
+    /// being typed into. Returns the window that was in front before, or 0 when nothing was switched.
     /// </summary>
-    private static DataObject PrivateText(string text)
+    private static nint BringToFront(nint window)
     {
-        var data = new DataObject();
-        data.SetText(text);
-        data.SetData("CanIncludeInClipboardHistory", Dword(0));
-        data.SetData("CanUploadToCloudClipboard", Dword(0));
-        data.SetData("ExcludeClipboardContentFromMonitorProcessing", Dword(0));
+        var previous = GetForegroundWindow();
 
-        return data;
+        if (window == 0 || previous == window || !IsWindow(window) || IsIconic(window))
+        {
+            return 0;
+        }
+
+        // Windows only lets the app that sent the last input take over the foreground. Sending a key no app
+        // uses makes that this one.
+        Press(VkUnassigned);
+        SetForegroundWindow(window);
+
+        var started = Stopwatch.GetTimestamp();
+
+        while (GetForegroundWindow() != window && Stopwatch.GetElapsedTime(started) < _activateTimeout)
+        {
+            Thread.Sleep(10);
+        }
+
+        Thread.Sleep(_settleDelay);
+
+        return previous;
     }
-
-    // A stream is written to the clipboard as raw bytes, which is how these markers are read.
-    private static MemoryStream Dword(int value) => new(BitConverter.GetBytes(value));
 
     private static void WaitForModifiersReleased()
     {
@@ -89,72 +118,15 @@ public sealed class TextPaster : ITextPaster
         }
     }
 
-    private static void SendCtrlV()
-    {
-        var inputs = new[]
-        {
-            KeyInput(VkControl, keyUp: false),
-            KeyInput(VkV, keyUp: false),
-            KeyInput(VkV, keyUp: true),
-            KeyInput(VkControl, keyUp: true),
-        };
-
-        SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<Input>());
-    }
-
-    private static bool IsDown(int virtualKey) => (GetAsyncKeyState(virtualKey) & 0x8000) != 0;
-
-    private static Input KeyInput(ushort virtualKey, bool keyUp) => new()
-    {
-        Type = 1, // INPUT_KEYBOARD
-        Union = new InputUnion
-        {
-            Keyboard = new KeybdInput { VirtualKey = virtualKey, Flags = keyUp ? KeyEventFKeyUp : 0u },
-        },
-    };
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct Input
-    {
-        public uint Type;
-        public InputUnion Union;
-    }
-
-    // The mouse member is never used, but it is the largest, so it sets the union's size to what SendInput expects.
-    [StructLayout(LayoutKind.Explicit)]
-    private struct InputUnion
-    {
-        [FieldOffset(0)]
-        public MouseInput Mouse;
-
-        [FieldOffset(0)]
-        public KeybdInput Keyboard;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct MouseInput
-    {
-        public int X;
-        public int Y;
-        public uint MouseData;
-        public uint Flags;
-        public uint Time;
-        public IntPtr ExtraInfo;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct KeybdInput
-    {
-        public ushort VirtualKey;
-        public ushort ScanCode;
-        public uint Flags;
-        public uint Time;
-        public IntPtr ExtraInfo;
-    }
+    [DllImport("user32.dll")]
+    private static extern nint GetForegroundWindow();
 
     [DllImport("user32.dll")]
-    private static extern short GetAsyncKeyState(int virtualKey);
+    private static extern bool SetForegroundWindow(nint window);
 
-    [DllImport("user32.dll", SetLastError = true)]
-    private static extern uint SendInput(uint count, Input[] inputs, int size);
+    [DllImport("user32.dll")]
+    private static extern bool IsWindow(nint window);
+
+    [DllImport("user32.dll")]
+    private static extern bool IsIconic(nint window);
 }

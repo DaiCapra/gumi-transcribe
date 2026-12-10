@@ -9,15 +9,10 @@ namespace GumiTranscribe.Presentation;
 public abstract partial class LoadableViewModel : ObservableObject
 {
     private Task? _load;
+    private bool _showingSaved;
 
     /// <summary>The UI thread's context, captured when the view model is made; null in tests.</summary>
     protected SynchronizationContext? UiContext { get; } = SynchronizationContext.Current;
-
-    /// <summary>
-    /// True while saved values are being shown, so the change handlers that save them
-    /// can tell the change came from the controller and not the user.
-    /// </summary>
-    protected bool IsShowingSaved { get; private set; }
 
     /// <summary>True while content is being fetched; the view shows a spinner.</summary>
     [ObservableProperty]
@@ -46,10 +41,13 @@ public abstract partial class LoadableViewModel : ObservableObject
         }
     }
 
-    /// <summary>Sets properties from saved values with <see cref="IsShowingSaved"/> on, so they aren't saved back.</summary>
+    /// <summary>
+    /// Sets properties from saved values, so the change handlers that save them can tell the change
+    /// came from the controller and not the user, and don't save it back.
+    /// </summary>
     protected void ShowSaved(Action show)
     {
-        IsShowingSaved = true;
+        _showingSaved = true;
 
         try
         {
@@ -57,12 +55,12 @@ public abstract partial class LoadableViewModel : ObservableObject
         }
         finally
         {
-            IsShowingSaved = false;
+            _showingSaved = false;
         }
     }
 
     /// <summary>Runs the save, unless the change came from <see cref="ShowSaved"/>.</summary>
-    protected Task SaveUnlessShowingAsync(Func<Task> save) => IsShowingSaved ? Task.CompletedTask : save();
+    protected Task SaveUnlessShowingAsync(Func<Task> save) => _showingSaved ? Task.CompletedTask : save();
 
     private async Task LoadOnceAsync()
     {
