@@ -11,6 +11,7 @@ public sealed partial class ModelsViewModel : LoadableViewModel
     private readonly SynchronizationContext? _context;
     private bool _refreshing;
     private bool _refreshAgain;
+    private Dictionary<string, int> _catalogOrder = [];
 
     public ModelsViewModel(IModelsController controller)
     {
@@ -34,6 +35,41 @@ public sealed partial class ModelsViewModel : LoadableViewModel
 
     [RelayCommand]
     private void ClearSearch() => SearchText = "";
+
+    /// <summary>The column the rows are sorted by, or null for catalog order.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(NameHeader), nameof(SizeHeader), nameof(SpeedHeader), nameof(AccuracyHeader))]
+    public partial ModelSortColumn? SortColumn { get; private set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(NameHeader), nameof(SizeHeader), nameof(SpeedHeader), nameof(AccuracyHeader))]
+    public partial bool SortDescending { get; private set; }
+
+    public string NameHeader => Header("Name", ModelSortColumn.Name);
+
+    public string SizeHeader => Header("Size", ModelSortColumn.Size);
+
+    public string SpeedHeader => Header("Speed", ModelSortColumn.Speed);
+
+    public string AccuracyHeader => Header("Accuracy", ModelSortColumn.Accuracy);
+
+    // A new column starts with the best models first: A to Z, smallest, fastest, most accurate.
+    // Clicking the same column again reverses it.
+    [RelayCommand]
+    private void Sort(ModelSortColumn column)
+    {
+        if (SortColumn == column)
+        {
+            SortDescending = !SortDescending;
+        }
+        else
+        {
+            SortColumn = column;
+            SortDescending = column is ModelSortColumn.Speed or ModelSortColumn.Accuracy;
+        }
+
+        ApplySort();
+    }
 
     // Concurrent so one running download does not disable the other rows' buttons.
     [RelayCommand(AllowConcurrentExecutions = true)]
@@ -101,6 +137,8 @@ public sealed partial class ModelsViewModel : LoadableViewModel
 
     private void Show(IReadOnlyList<ModelState> states)
     {
+        _catalogOrder = states.Select((state, index) => (state.Id, index)).ToDictionary(p => p.Id, p => p.index);
+
         foreach (var state in states)
         {
             var row = Rows.FirstOrDefault(r => r.Id == state.Id);
@@ -115,8 +153,46 @@ public sealed partial class ModelsViewModel : LoadableViewModel
             }
         }
 
+        ApplySort();
         ApplyFilter();
     }
+
+    // Sorts on top of catalog order, so ties keep their catalog places. Rows are moved, not
+    // replaced, so their bindings and state survive.
+    private void ApplySort()
+    {
+        var byCatalog = Rows.OrderBy(row => _catalogOrder.GetValueOrDefault(row.Id, int.MaxValue)).ToList();
+
+        var sorted = SortColumn switch
+        {
+            ModelSortColumn.Name => Order(byCatalog, row => row.Name, StringComparer.CurrentCultureIgnoreCase),
+            ModelSortColumn.Size => Order(byCatalog, row => row.SizeBytes, Comparer<long>.Default),
+            ModelSortColumn.Speed => Order(byCatalog, row => row.SpeedScore, Comparer<int>.Default),
+            ModelSortColumn.Accuracy => Order(byCatalog, row => row.AccuracyScore, Comparer<int>.Default),
+            _ => byCatalog,
+        };
+
+        for (var i = 0; i < sorted.Count; i++)
+        {
+            var current = Rows.IndexOf(sorted[i]);
+
+            if (current != i)
+            {
+                Rows.Move(current, i);
+            }
+        }
+    }
+
+    private List<ModelRowViewModel> Order<TKey>(
+        List<ModelRowViewModel> rows,
+        Func<ModelRowViewModel, TKey> key,
+        IComparer<TKey> comparer) =>
+        SortDescending
+            ? rows.OrderByDescending(key, comparer).ToList()
+            : rows.OrderBy(key, comparer).ToList();
+
+    private string Header(string text, ModelSortColumn column) =>
+        SortColumn != column ? text : SortDescending ? $"{text} ▼" : $"{text} ▲";
 
     // Names match fuzzily; descriptions only as plain text, or nearly any letters would match them.
     private void ApplyFilter()

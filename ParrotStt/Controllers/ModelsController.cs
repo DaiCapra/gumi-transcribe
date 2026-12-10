@@ -174,7 +174,16 @@ public sealed class ModelsController(
     }
 
     private static ModelState CreateState(ModelInfo model, ModelStatus status, long downloadedBytes, string? error) =>
-        new(model.Id, model.Name, model.Description, model.SizeBytes, status, downloadedBytes, error);
+        new(
+            model.Id,
+            model.Name,
+            model.Description,
+            model.SizeBytes,
+            status,
+            downloadedBytes,
+            error,
+            model.SpeedScore,
+            model.AccuracyScore);
 
     private void OnProgress(string id, RunningDownload download, DownloadProgress progress)
     {

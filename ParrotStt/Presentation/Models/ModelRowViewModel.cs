@@ -25,6 +25,16 @@ public sealed partial class ModelRowViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(SizeText), nameof(Progress), nameof(ProgressText))]
     public partial long SizeBytes { get; private set; }
 
+    /// <summary>Rough speed, 0 to 100, higher is faster.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SpeedText))]
+    public partial int SpeedScore { get; private set; }
+
+    /// <summary>Rough accuracy, 0 to 100, higher is more accurate.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AccuracyText))]
+    public partial int AccuracyScore { get; private set; }
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Progress), nameof(ProgressText), nameof(DownloadText), nameof(ShowProgress))]
     public partial long DownloadedBytes { get; private set; }
@@ -44,6 +54,10 @@ public sealed partial class ModelRowViewModel : ObservableObject
     public partial bool IsVisible { get; set; } = true;
 
     public string SizeText => $"{Math.Round(SizeBytes / BytesPerMegabyte):0} MB";
+
+    public string SpeedText => $"Speed {SpeedScore} of 100";
+
+    public string AccuracyText => $"Accuracy {AccuracyScore} of 100";
 
     /// <summary>Download progress, 0 to 100.</summary>
     public double Progress => SizeBytes > 0 ? Math.Clamp(DownloadedBytes * 100.0 / SizeBytes, 0, 100) : 0;
@@ -72,6 +86,8 @@ public sealed partial class ModelRowViewModel : ObservableObject
         Name = state.Name;
         Description = state.Description;
         SizeBytes = state.SizeBytes;
+        SpeedScore = state.SpeedScore;
+        AccuracyScore = state.AccuracyScore;
         DownloadedBytes = state.DownloadedBytes;
         Status = state.Status;
         Error = state.Error;

@@ -10,6 +10,7 @@ public static class DataServices
     {
         services.AddSingleton(AppPaths.Default);
         services.AddSingleton<HttpClient>();
+        services.AddSingleton<IModelBenchmarks>(_ => ModelBenchmarks.FromEmbeddedFile());
         services.AddSingleton<IModelCatalog, ModelCatalog>();
         services.AddSingleton<IModelStore, ModelStore>();
         services.AddSingleton<IModelDownloader, ModelDownloader>();

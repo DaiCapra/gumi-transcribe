@@ -32,6 +32,69 @@ public class ModelsViewModelTests
     }
 
     [Fact]
+    public void Sorts_By_Size()
+    {
+        var viewModel = Sortable();
+
+        viewModel.SortCommand.Execute(ModelSortColumn.Size);
+
+        Assert.Equal(["small", "big", "huge"], Ids(viewModel));
+    }
+
+    [Fact]
+    public void Reverses_Sort()
+    {
+        var viewModel = Sortable();
+
+        viewModel.SortCommand.Execute(ModelSortColumn.Size);
+        viewModel.SortCommand.Execute(ModelSortColumn.Size);
+
+        Assert.Equal(["huge", "big", "small"], Ids(viewModel));
+    }
+
+    [Fact]
+    public void Sorts_Fastest_First()
+    {
+        var viewModel = Sortable();
+
+        viewModel.SortCommand.Execute(ModelSortColumn.Speed);
+
+        Assert.Equal(["small", "big", "huge"], Ids(viewModel));
+    }
+
+    [Fact]
+    public void Sorts_Most_Accurate_First()
+    {
+        var viewModel = Sortable();
+
+        viewModel.SortCommand.Execute(ModelSortColumn.Accuracy);
+
+        Assert.Equal(["huge", "big", "small"], Ids(viewModel));
+    }
+
+    [Fact]
+    public void Keeps_Sort_On_Refresh()
+    {
+        var viewModel = Sortable();
+        viewModel.SortCommand.Execute(ModelSortColumn.Size);
+
+        _controller.Changed += Raise.Event();
+
+        Assert.Equal(["small", "big", "huge"], Ids(viewModel));
+    }
+
+    [Fact]
+    public void Marks_Sorted_Column()
+    {
+        var viewModel = Sortable();
+
+        viewModel.SortCommand.Execute(ModelSortColumn.Size);
+
+        Assert.Equal("Size ▲", viewModel.SizeHeader);
+        Assert.Equal("Name", viewModel.NameHeader);
+    }
+
+    [Fact]
     public void Shows_Paused_Progress()
     {
         var row = new ModelRowViewModel(State("base", downloaded: Size / 2));
@@ -113,6 +176,22 @@ public class ModelsViewModelTests
         Assert.Same(row, viewModel.Rows[0]);
         Assert.True(row.IsActive);
     }
+
+    // Catalog order is deliberately not sorted by any column.
+    private ModelsViewModel Sortable()
+    {
+        _controller.GetModelsAsync().Returns(Models(
+            Scored("big", 500, speed: 60, accuracy: 70),
+            Scored("huge", 1500, speed: 30, accuracy: 90),
+            Scored("small", 100, speed: 90, accuracy: 40)));
+
+        return Load();
+    }
+
+    private static IEnumerable<string> Ids(ModelsViewModel viewModel) => viewModel.Rows.Select(r => r.Id);
+
+    private static ModelState Scored(string id, long size, int speed, int accuracy) =>
+        new(id, id, "A model", size, ModelStatus.NotDownloaded, 0, null, speed, accuracy);
 
     private ModelsViewModel WithModel(ModelState state)
     {

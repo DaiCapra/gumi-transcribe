@@ -9,6 +9,18 @@
              d:DataContext="{d:DesignInstance Type=local:ModelsViewModel}">
     <presentation:LoadingView.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+        <GridLength x:Key="SizeColumnWidth">72</GridLength>
+        <GridLength x:Key="ScoreColumnWidth">80</GridLength>
+
+        <!-- A fixed-width grey bar for a 0 to 100 score, kept apart from the accent download bar. -->
+        <Style x:Key="ScoreBar" TargetType="ProgressBar" BasedOn="{StaticResource {x:Type ProgressBar}}">
+            <Setter Property="Width" Value="56" />
+            <Setter Property="Minimum" Value="0" />
+            <Setter Property="Maximum" Value="100" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
+        </Style>
     </presentation:LoadingView.Resources>
 
     <Grid>
@@ -57,7 +69,51 @@
                 BorderThickness="1"
                 CornerRadius="4"
                 Padding="8,8,4,0">
-        <Grid>
+        <!-- Header and rows share their column widths; the actions column sizes to its widest row. -->
+        <Grid Grid.IsSharedSizeScope="True">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Margins line the headers up with the row contents: card border and padding on the left,
+                 list margin, card border and padding on the right, plus the scroll bar when it shows. -->
+            <Grid Margin="13,0,17,6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="{StaticResource SizeColumnWidth}" />
+                    <ColumnDefinition Width="{StaticResource ScoreColumnWidth}" />
+                    <ColumnDefinition Width="{StaticResource ScoreColumnWidth}" />
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="Actions" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Button Style="{StaticResource ColumnHeader}"
+                        Content="{Binding NameHeader}"
+                        Command="{Binding SortCommand}"
+                        CommandParameter="{x:Static local:ModelSortColumn.Name}" />
+                <Button Grid.Column="1"
+                        Style="{StaticResource ColumnHeader}"
+                        Content="{Binding SizeHeader}"
+                        Command="{Binding SortCommand}"
+                        CommandParameter="{x:Static local:ModelSortColumn.Size}" />
+                <Button Grid.Column="2"
+                        Style="{StaticResource ColumnHeader}"
+                        Content="{Binding SpeedHeader}"
+                        Command="{Binding SortCommand}"
+                        CommandParameter="{x:Static local:ModelSortColumn.Speed}" />
+                <Button Grid.Column="3"
+                        Style="{StaticResource ColumnHeader}"
+                        Content="{Binding AccuracyHeader}"
+                        Command="{Binding SortCommand}"
+                        CommandParameter="{x:Static local:ModelSortColumn.Accuracy}" />
+                <!-- The vertical scroll bar's width and margin. -->
+                <Border Grid.Column="5"
+                        Width="12"
+                        Visibility="{Binding ComputedVerticalScrollBarVisibility, ElementName=Scroller}" />
+            </Grid>
+
+        <Grid Grid.Row="1">
         <!-- Shown inside the list frame while the models are being fetched. -->
         <Control Style="{StaticResource Spinner}"
                  Margin="0,0,4,8"
@@ -70,7 +126,8 @@
                    Visibility="{Binding HasNoMatches, Converter={StaticResource BoolToVisibility}}" />
 
         <!-- Not focusable, so clicks on empty space fall through to the window's drag-anywhere. -->
-        <ScrollViewer Focusable="False"
+        <ScrollViewer x:Name="Scroller"
+                      Focusable="False"
                       VerticalScrollBarVisibility="Auto"
                       HorizontalScrollBarVisibility="Disabled">
             <ItemsControl ItemsSource="{Binding Rows}" Focusable="False" Margin="0,0,4,0">
@@ -86,7 +143,10 @@
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="{StaticResource SizeColumnWidth}" />
+                                    <ColumnDefinition Width="{StaticResource ScoreColumnWidth}" />
+                                    <ColumnDefinition Width="{StaticResource ScoreColumnWidth}" />
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="Actions" />
                                 </Grid.ColumnDefinitions>
 
                                 <StackPanel Margin="0,0,12,0" VerticalAlignment="Center">
@@ -96,10 +156,6 @@
                                                FontSize="12"
                                                TextWrapping="Wrap"
                                                Margin="0,2,0,0" />
-                                    <TextBlock Text="{Binding SizeText}"
-                                               Foreground="{DynamicResource MutedTextBrush}"
-                                               FontSize="12"
-                                               Margin="0,2,0,0" />
                                     <TextBlock Text="{Binding Error}"
                                                Foreground="{DynamicResource ErrorTextBrush}"
                                                FontSize="12"
@@ -108,11 +164,27 @@
                                                Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}" />
                                 </StackPanel>
 
-                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Grid.Column="1"
+                                           Text="{Binding SizeText}"
+                                           Foreground="{DynamicResource MutedTextBrush}"
+                                           FontSize="12"
+                                           VerticalAlignment="Center" />
+
+                                <ProgressBar Grid.Column="2"
+                                             Style="{StaticResource ScoreBar}"
+                                             Value="{Binding SpeedScore, Mode=OneWay}"
+                                             ToolTip="{Binding SpeedText}" />
+
+                                <ProgressBar Grid.Column="3"
+                                             Style="{StaticResource ScoreBar}"
+                                             Value="{Binding AccuracyScore, Mode=OneWay}"
+                                             ToolTip="{Binding AccuracyText}" />
+
+                                <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
                                     <!-- Downloading, or cancelled part-way and waiting to resume -->
                                     <StackPanel Orientation="Horizontal"
                                                 Visibility="{Binding ShowProgress, Converter={StaticResource BoolToVisibility}}">
-                                        <ProgressBar Width="120"
+                                        <ProgressBar Width="80"
                                                      Minimum="0"
                                                      Maximum="100"
                                                      Value="{Binding Progress, Mode=OneWay}"
@@ -165,6 +237,7 @@
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
         </ScrollViewer>
+        </Grid>
         </Grid>
         </Border>
     </Grid>

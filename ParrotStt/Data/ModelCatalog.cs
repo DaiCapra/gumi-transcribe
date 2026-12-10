@@ -1,6 +1,6 @@
 namespace ParrotStt.Data;
 
-public sealed class ModelCatalog(ISettingsStore settings) : IModelCatalog
+public sealed class ModelCatalog(ISettingsStore settings, IModelBenchmarks benchmarks) : IModelCatalog
 {
     // Built on every read so a changed repository setting applies to the next download.
     public IReadOnlyList<ModelInfo> Models
@@ -11,11 +11,26 @@ public sealed class ModelCatalog(ISettingsStore settings) : IModelCatalog
             var repository = ModelRepository.IsValid(saved) ? saved : ModelRepository.Default;
 
             return _files
-                .Select(file => file with { Url = ModelRepository.FileUrl(repository, file.FileName) })
+                .Select(file => WithScores(file) with { Url = ModelRepository.FileUrl(repository, file.FileName) })
                 .ToList();
         }
     }
 
+    // A result measured on a different file, such as an older upload, does not count.
+    private ModelInfo WithScores(ModelInfo model)
+    {
+        var result = benchmarks.Find(model.Id);
+
+        return result is null || !string.Equals(result.Sha256, model.Sha256, StringComparison.OrdinalIgnoreCase)
+            ? model
+            : model with
+            {
+                SpeedScore = ModelScores.Speed(result.RealTimeFactor),
+                AccuracyScore = ModelScores.Accuracy(result.WordErrorRate),
+            };
+    }
+
+    // Speed and accuracy come from benchmarks.json, written by the ParrotStt.Benchmark tool.
     private static readonly ModelInfo[] _files =
     [
         Create(

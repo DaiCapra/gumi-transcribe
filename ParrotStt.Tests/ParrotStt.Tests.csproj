@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\ParrotStt\ParrotStt.csproj" />
+    <ProjectReference Include="..\ParrotStt.Benchmark\ParrotStt.Benchmark.csproj" />
   </ItemGroup>
 
 </Project>

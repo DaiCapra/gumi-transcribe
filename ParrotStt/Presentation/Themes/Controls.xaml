@@ -50,6 +50,28 @@
         </Setter>
     </Style>
 
+    <!-- Column header: muted text that brightens on hover; clicking it sorts by the column. -->
+    <Style x:Key="ColumnHeader" TargetType="Button">
+        <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border Background="Transparent">
+                        <ContentPresenter />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- Loading spinner: a turning arc, shown while a tab fetches its content. -->
     <Style x:Key="Spinner" TargetType="Control">
         <Setter Property="Width" Value="28" />

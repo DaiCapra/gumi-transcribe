@@ -11,6 +11,8 @@ public enum ModelStatus
 /// <summary>A model and its current state, flattened so Presentation needs nothing from Data.</summary>
 /// <param name="DownloadedBytes">Bytes on disk so far: live while downloading, the partial file size otherwise.</param>
 /// <param name="Error">Short message from the last failed download, or null.</param>
+/// <param name="SpeedScore">Rough speed, 0 to 100, higher is faster.</param>
+/// <param name="AccuracyScore">Rough accuracy, 0 to 100, higher is more accurate.</param>
 public sealed record ModelState(
     string Id,
     string Name,
@@ -18,7 +20,9 @@ public sealed record ModelState(
     long SizeBytes,
     ModelStatus Status,
     long DownloadedBytes,
-    string? Error);
+    string? Error,
+    int SpeedScore = 0,
+    int AccuracyScore = 0);
 
 /// <summary>
 /// Every method that touches the disk or network is async and does that work off the
