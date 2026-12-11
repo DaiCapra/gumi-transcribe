@@ -1,6 +1,10 @@
 # Gumiko Transcribe
 
 [![Tests](https://github.com/DaiCapra/gumiko-transcribe/actions/workflows/tests.yml/badge.svg?branch=master)](https://github.com/DaiCapra/gumiko-transcribe/actions/workflows/tests.yml)
+[![Release](https://img.shields.io/github/v/release/DaiCapra/gumiko-transcribe?logo=github)](https://github.com/DaiCapra/gumiko-transcribe/releases/latest)
+[![.NET 10](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet)](https://dotnet.microsoft.com/download/dotnet/10.0)
+[![Windows](https://img.shields.io/badge/platform-Windows-0078D4)](https://github.com/DaiCapra/gumiko-transcribe/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 A Windows app that types what you say when you press a hotkey. Everything runs on your computer.
 
