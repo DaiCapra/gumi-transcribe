@@ -34,6 +34,9 @@
   <data name="Tab_History" xml:space="preserve">
     <value>Cronologia</value>
   </data>
+  <data name="Tab_Words" xml:space="preserve">
+    <value>Parole</value>
+  </data>
   <data name="Tab_Log" xml:space="preserve">
     <value>Registro</value>
   </data>
@@ -272,7 +275,7 @@
     <value>Esegue il modello vocale sulla scheda grafica. È molto più veloce. Se non c'è una scheda grafica usa il processore.</value>
   </data>
   <data name="Settings_SkipSilence" xml:space="preserve">
-    <value>Salta il silenzio</value>
+    <value>Taglia il silenzio</value>
   </data>
   <data name="Settings_SkipSilence_ToolTip" xml:space="preserve">
     <value>Taglia il silenzio prima e dopo che parli. Così il testo è pronto prima. Le registrazioni senza parlato vengono ignorate.</value>
@@ -418,9 +421,6 @@
   <data name="Update_Latest" xml:space="preserve">
     <value>Hai la versione più recente.</value>
   </data>
-  <data name="Update_Available" xml:space="preserve">
-    <value>È disponibile la versione {0}.</value>
-  </data>
   <data name="Update_CheckFailed" xml:space="preserve">
     <value>Impossibile cercare aggiornamenti.</value>
   </data>
@@ -493,5 +493,44 @@ Dettagli: {1}</value>
     <value>Eliminare anche le impostazioni, la cronologia delle trascrizioni e i modelli scaricati?
 
 Scegli No per conservarli per un’installazione futura.</value>
+  </data>
+  <data name="Words_Section_Vocabulary" xml:space="preserve">
+    <value>Le tue parole</value>
+  </data>
+  <data name="Words_Vocabulary_Hint" xml:space="preserve">
+    <value>Nomi, prodotti e termini che il modello deve scrivere come vuoi tu, uno per riga, i più importanti per primi. Non tutti i modelli usano questo elenco.</value>
+  </data>
+  <data name="Words_Section_Replacements" xml:space="preserve">
+    <value>Sostituzioni</value>
+  </data>
+  <data name="Words_Replacements_Hint" xml:space="preserve">
+    <value>Frasi che il modello continua a sbagliare e cosa scrivere al loro posto. Valgono solo parole intere e le maiuscole non contano.</value>
+  </data>
+  <data name="Words_Heard" xml:space="preserve">
+    <value>Quando scrive</value>
+  </data>
+  <data name="Words_Written" xml:space="preserve">
+    <value>Scrivi invece</value>
+  </data>
+  <data name="Words_AddReplacement" xml:space="preserve">
+    <value>Aggiungi sostituzione</value>
+  </data>
+  <data name="Words_Section_Corrections" xml:space="preserve">
+    <value>Frasi corrette</value>
+  </data>
+  <data name="Words_Corrections_Hint" xml:space="preserve">
+    <value>Frasi che il modello ha sbagliato e ciò che hai detto. Non cambiano ancora le trascrizioni: servono a provare e istruire un passaggio futuro che correggerà parole e grammatica. Aggiungine una dalla Cronologia con il suo pulsante di modifica.</value>
+  </data>
+  <data name="Words_Wrote" xml:space="preserve">
+    <value>Ha scritto</value>
+  </data>
+  <data name="Words_Meant" xml:space="preserve">
+    <value>Hai detto</value>
+  </data>
+  <data name="Words_AddCorrection" xml:space="preserve">
+    <value>Aggiungi frase</value>
+  </data>
+  <data name="History_AddCorrection" xml:space="preserve">
+    <value>Aggiungi alle frasi corrette</value>
   </data>
 </root>

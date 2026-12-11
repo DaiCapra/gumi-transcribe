@@ -38,6 +38,10 @@
     <value>History</value>
     <comment>Tab and page title.</comment>
   </data>
+  <data name="Tab_Words" xml:space="preserve">
+    <value>Words</value>
+    <comment>Tab and page title.</comment>
+  </data>
   <data name="Tab_Log" xml:space="preserve">
     <value>Log</value>
     <comment>Tab and page title.</comment>
@@ -293,7 +297,7 @@
     <value>Runs the speech model on your graphics card. This is much faster. The processor is used if there is no graphics card.</value>
   </data>
   <data name="Settings_SkipSilence" xml:space="preserve">
-    <value>Skip silence</value>
+    <value>Trim silence</value>
   </data>
   <data name="Settings_SkipSilence_ToolTip" xml:space="preserve">
     <value>Cuts the silence before and after you speak. Your text is ready sooner. Recordings without speech are ignored.</value>
@@ -446,9 +450,6 @@
   <data name="Update_Latest" xml:space="preserve">
     <value>You have the latest version.</value>
   </data>
-  <data name="Update_Available" xml:space="preserve">
-    <value>Version {0} is available.</value>
-  </data>
   <data name="Update_CheckFailed" xml:space="preserve">
     <value>Could not check for updates.</value>
   </data>
@@ -523,5 +524,46 @@ Details: {1}</value>
 
 Choose No to keep them for a later install.</value>
     <comment>Asked while uninstalling, with Yes and No buttons.</comment>
+  </data>
+  <data name="Words_Section_Vocabulary" xml:space="preserve">
+    <value>Your words</value>
+  </data>
+  <data name="Words_Vocabulary_Hint" xml:space="preserve">
+    <value>Names, products and terms the model should spell your way, one per line, most important first. Not every model uses this list.</value>
+  </data>
+  <data name="Words_Section_Replacements" xml:space="preserve">
+    <value>Replacements</value>
+  </data>
+  <data name="Words_Replacements_Hint" xml:space="preserve">
+    <value>Phrases the model keeps getting wrong, and what to write instead. Only whole words match, and case doesn't matter.</value>
+  </data>
+  <data name="Words_Heard" xml:space="preserve">
+    <value>When it writes</value>
+    <comment>Column header over what the model transcribed, such as "get hub".</comment>
+  </data>
+  <data name="Words_Written" xml:space="preserve">
+    <value>Write instead</value>
+    <comment>Column header over what to write instead, such as "GitHub".</comment>
+  </data>
+  <data name="Words_AddReplacement" xml:space="preserve">
+    <value>Add replacement</value>
+  </data>
+  <data name="Words_Section_Corrections" xml:space="preserve">
+    <value>Corrected sentences</value>
+  </data>
+  <data name="Words_Corrections_Hint" xml:space="preserve">
+    <value>Sentences the model got wrong, and what you said. They don't change transcripts yet: they're kept to test and teach a later step that fixes wrong words and grammar. Add one from the History tab with its edit button.</value>
+  </data>
+  <data name="Words_Wrote" xml:space="preserve">
+    <value>It wrote</value>
+  </data>
+  <data name="Words_Meant" xml:space="preserve">
+    <value>You said</value>
+  </data>
+  <data name="Words_AddCorrection" xml:space="preserve">
+    <value>Add sentence</value>
+  </data>
+  <data name="History_AddCorrection" xml:space="preserve">
+    <value>Add to corrected sentences</value>
   </data>
 </root>

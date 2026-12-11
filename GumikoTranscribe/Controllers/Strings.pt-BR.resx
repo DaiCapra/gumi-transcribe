@@ -34,6 +34,9 @@
   <data name="Tab_History" xml:space="preserve">
     <value>Histórico</value>
   </data>
+  <data name="Tab_Words" xml:space="preserve">
+    <value>Palavras</value>
+  </data>
   <data name="Tab_Log" xml:space="preserve">
     <value>Registro</value>
   </data>
@@ -272,7 +275,7 @@
     <value>Executa o modelo de voz na placa de vídeo. É muito mais rápido. Sem placa de vídeo o processador é usado.</value>
   </data>
   <data name="Settings_SkipSilence" xml:space="preserve">
-    <value>Ignorar silêncio</value>
+    <value>Cortar silêncio</value>
   </data>
   <data name="Settings_SkipSilence_ToolTip" xml:space="preserve">
     <value>Corta o silêncio antes e depois da sua fala. Assim o texto fica pronto mais rápido. Gravações sem fala são ignoradas.</value>
@@ -418,9 +421,6 @@
   <data name="Update_Latest" xml:space="preserve">
     <value>Você tem a versão mais recente.</value>
   </data>
-  <data name="Update_Available" xml:space="preserve">
-    <value>A versão {0} está disponível.</value>
-  </data>
   <data name="Update_CheckFailed" xml:space="preserve">
     <value>Não foi possível verificar atualizações.</value>
   </data>
@@ -493,5 +493,44 @@ Detalhes: {1}</value>
     <value>Excluir também suas configurações, o histórico de transcrições e os modelos baixados?
 
 Escolha Não para mantê-los para uma instalação futura.</value>
+  </data>
+  <data name="Words_Section_Vocabulary" xml:space="preserve">
+    <value>Suas palavras</value>
+  </data>
+  <data name="Words_Vocabulary_Hint" xml:space="preserve">
+    <value>Nomes, produtos e termos que o modelo deve escrever do seu jeito, um por linha, os mais importantes primeiro. Nem todo modelo usa esta lista.</value>
+  </data>
+  <data name="Words_Section_Replacements" xml:space="preserve">
+    <value>Substituições</value>
+  </data>
+  <data name="Words_Replacements_Hint" xml:space="preserve">
+    <value>Frases que o modelo continua errando e o que escrever no lugar. Só palavras inteiras correspondem, e maiúsculas não importam.</value>
+  </data>
+  <data name="Words_Heard" xml:space="preserve">
+    <value>Quando escrever</value>
+  </data>
+  <data name="Words_Written" xml:space="preserve">
+    <value>Escrever no lugar</value>
+  </data>
+  <data name="Words_AddReplacement" xml:space="preserve">
+    <value>Adicionar substituição</value>
+  </data>
+  <data name="Words_Section_Corrections" xml:space="preserve">
+    <value>Frases corrigidas</value>
+  </data>
+  <data name="Words_Corrections_Hint" xml:space="preserve">
+    <value>Frases que o modelo errou e o que você disse. Elas ainda não mudam as transcrições: ficam guardadas para testar e ensinar uma etapa futura que corrige palavras e gramática. Adicione uma pelo Histórico com o botão de editar.</value>
+  </data>
+  <data name="Words_Wrote" xml:space="preserve">
+    <value>Ele escreveu</value>
+  </data>
+  <data name="Words_Meant" xml:space="preserve">
+    <value>Você disse</value>
+  </data>
+  <data name="Words_AddCorrection" xml:space="preserve">
+    <value>Adicionar frase</value>
+  </data>
+  <data name="History_AddCorrection" xml:space="preserve">
+    <value>Adicionar às frases corrigidas</value>
   </data>
 </root>

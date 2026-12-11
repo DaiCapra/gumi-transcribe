@@ -34,6 +34,9 @@
   <data name="Tab_History" xml:space="preserve">
     <value>履歴</value>
   </data>
+  <data name="Tab_Words" xml:space="preserve">
+    <value>単語</value>
+  </data>
   <data name="Tab_Log" xml:space="preserve">
     <value>ログ</value>
   </data>
@@ -272,7 +275,7 @@
     <value>音声モデルをグラフィックス カードで実行します。処理が大幅に速くなります。グラフィックス カードがない場合はプロセッサを使います。</value>
   </data>
   <data name="Settings_SkipSilence" xml:space="preserve">
-    <value>無音をスキップ</value>
+    <value>無音をカット</value>
   </data>
   <data name="Settings_SkipSilence_ToolTip" xml:space="preserve">
     <value>話す前後の無音を取り除きます。テキストが早く仕上がります。音声のない録音は無視されます。</value>
@@ -418,9 +421,6 @@
   <data name="Update_Latest" xml:space="preserve">
     <value>最新バージョンです。</value>
   </data>
-  <data name="Update_Available" xml:space="preserve">
-    <value>バージョン {0} を利用できます。</value>
-  </data>
   <data name="Update_CheckFailed" xml:space="preserve">
     <value>更新を確認できませんでした。</value>
   </data>
@@ -493,5 +493,44 @@
     <value>設定、文字起こしの履歴、ダウンロードしたモデルも削除しますか？
 
 後で再インストールするときのために残すには「いいえ」を選んでください。</value>
+  </data>
+  <data name="Words_Section_Vocabulary" xml:space="preserve">
+    <value>あなたの単語</value>
+  </data>
+  <data name="Words_Vocabulary_Hint" xml:space="preserve">
+    <value>モデルにあなたの書き方で書いてほしい名前、製品名、用語を 1 行に 1 つずつ、重要なものから順に入力します。この一覧を使わないモデルもあります。</value>
+  </data>
+  <data name="Words_Section_Replacements" xml:space="preserve">
+    <value>置き換え</value>
+  </data>
+  <data name="Words_Replacements_Hint" xml:space="preserve">
+    <value>モデルがいつも間違えるフレーズと、代わりに書く内容です。単語単位でのみ一致し、大文字と小文字は区別しません。</value>
+  </data>
+  <data name="Words_Heard" xml:space="preserve">
+    <value>書き起こされた語</value>
+  </data>
+  <data name="Words_Written" xml:space="preserve">
+    <value>置き換え後</value>
+  </data>
+  <data name="Words_AddReplacement" xml:space="preserve">
+    <value>置き換えを追加</value>
+  </data>
+  <data name="Words_Section_Corrections" xml:space="preserve">
+    <value>修正した文</value>
+  </data>
+  <data name="Words_Corrections_Hint" xml:space="preserve">
+    <value>モデルが間違えた文と、実際に話した内容です。まだ書き起こしは変わりません。今後追加する、単語や文法を直すステップのテストと学習に使います。履歴タブの編集ボタンから追加できます。</value>
+  </data>
+  <data name="Words_Wrote" xml:space="preserve">
+    <value>モデルの出力</value>
+  </data>
+  <data name="Words_Meant" xml:space="preserve">
+    <value>話した内容</value>
+  </data>
+  <data name="Words_AddCorrection" xml:space="preserve">
+    <value>文を追加</value>
+  </data>
+  <data name="History_AddCorrection" xml:space="preserve">
+    <value>修正した文に追加</value>
   </data>
 </root>

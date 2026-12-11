@@ -34,6 +34,9 @@
   <data name="Tab_History" xml:space="preserve">
     <value>История</value>
   </data>
+  <data name="Tab_Words" xml:space="preserve">
+    <value>Слова</value>
+  </data>
   <data name="Tab_Log" xml:space="preserve">
     <value>Журнал</value>
   </data>
@@ -272,7 +275,7 @@
     <value>Запускает речевую модель на видеокарте. Так намного быстрее. Без видеокарты используется процессор.</value>
   </data>
   <data name="Settings_SkipSilence" xml:space="preserve">
-    <value>Пропускать тишину</value>
+    <value>Обрезать тишину</value>
   </data>
   <data name="Settings_SkipSilence_ToolTip" xml:space="preserve">
     <value>Обрезает тишину до и после речи. Так текст готов быстрее. Записи без речи пропускаются.</value>
@@ -418,9 +421,6 @@
   <data name="Update_Latest" xml:space="preserve">
     <value>У вас последняя версия.</value>
   </data>
-  <data name="Update_Available" xml:space="preserve">
-    <value>Доступна версия {0}.</value>
-  </data>
   <data name="Update_CheckFailed" xml:space="preserve">
     <value>Не удалось проверить обновления.</value>
   </data>
@@ -493,5 +493,44 @@
     <value>Также удалить настройки, историю расшифровок и загруженные модели?
 
 Выберите «Нет», чтобы сохранить их для будущей установки.</value>
+  </data>
+  <data name="Words_Section_Vocabulary" xml:space="preserve">
+    <value>Ваши слова</value>
+  </data>
+  <data name="Words_Vocabulary_Hint" xml:space="preserve">
+    <value>Имена, названия продуктов и термины, которые модель должна писать по-вашему, по одному в строке, самые важные сначала. Не все модели используют этот список.</value>
+  </data>
+  <data name="Words_Section_Replacements" xml:space="preserve">
+    <value>Замены</value>
+  </data>
+  <data name="Words_Replacements_Hint" xml:space="preserve">
+    <value>Фразы, которые модель постоянно пишет неправильно, и что писать вместо них. Совпадают только целые слова, регистр не важен.</value>
+  </data>
+  <data name="Words_Heard" xml:space="preserve">
+    <value>Когда пишет</value>
+  </data>
+  <data name="Words_Written" xml:space="preserve">
+    <value>Писать вместо</value>
+  </data>
+  <data name="Words_AddReplacement" xml:space="preserve">
+    <value>Добавить замену</value>
+  </data>
+  <data name="Words_Section_Corrections" xml:space="preserve">
+    <value>Исправленные фразы</value>
+  </data>
+  <data name="Words_Corrections_Hint" xml:space="preserve">
+    <value>Фразы, которые модель записала неправильно, и то, что вы сказали. Пока они не меняют расшифровки: они нужны, чтобы проверить и обучить будущий шаг, исправляющий слова и грамматику. Добавьте фразу из истории кнопкой редактирования.</value>
+  </data>
+  <data name="Words_Wrote" xml:space="preserve">
+    <value>Модель написала</value>
+  </data>
+  <data name="Words_Meant" xml:space="preserve">
+    <value>Вы сказали</value>
+  </data>
+  <data name="Words_AddCorrection" xml:space="preserve">
+    <value>Добавить фразу</value>
+  </data>
+  <data name="History_AddCorrection" xml:space="preserve">
+    <value>Добавить в исправленные фразы</value>
   </data>
 </root>

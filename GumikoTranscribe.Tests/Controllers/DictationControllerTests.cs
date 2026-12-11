@@ -28,7 +28,7 @@ public class DictationControllerTests
         _store.GetPath(_tiny).Returns("C:\\models\\ggml-tiny.bin");
         _recorder.Stop().Returns(new float[OneSecond]);
         _speech.Open().Returns((ISpeechStream?)null);
-        _transcriber.TranscribeAsync(Arg.Any<float[]>(), Arg.Any<string?>(), Arg.Any<CancellationToken>()).Returns("hello world");
+        _transcriber.TranscribeAsync(Arg.Any<float[]>(), Arg.Any<string?>(), Arg.Any<IReadOnlyList<string>?>(), Arg.Any<CancellationToken>()).Returns("hello world");
 
         _controller = new DictationController(
             _hook, _recorder, _transcriber, _speech, _settings.Store, TestModels.Catalog(_tiny), _store,
@@ -204,7 +204,7 @@ public class DictationControllerTests
     [Fact]
     public async Task Skips_Empty_Text()
     {
-        _transcriber.TranscribeAsync(Arg.Any<float[]>(), Arg.Any<string?>(), Arg.Any<CancellationToken>()).Returns("");
+        _transcriber.TranscribeAsync(Arg.Any<float[]>(), Arg.Any<string?>(), Arg.Any<IReadOnlyList<string>?>(), Arg.Any<CancellationToken>()).Returns("");
 
         await RecordAsync();
 
@@ -230,14 +230,14 @@ public class DictationControllerTests
         await _controller.ReleaseAsync();
 
         Assert.Equal(DictationStatus.Idle, _controller.State.Status);
-        await _transcriber.DidNotReceive().TranscribeAsync(Arg.Any<float[]>(), Arg.Any<string?>(), Arg.Any<CancellationToken>());
+        await _transcriber.DidNotReceive().TranscribeAsync(Arg.Any<float[]>(), Arg.Any<string?>(), Arg.Any<IReadOnlyList<string>?>(), Arg.Any<CancellationToken>());
     }
 
     [Fact]
     public async Task Cancels_Transcription()
     {
         var text = new TaskCompletionSource<string>();
-        _transcriber.TranscribeAsync(Arg.Any<float[]>(), Arg.Any<string?>(), Arg.Any<CancellationToken>()).Returns(text.Task);
+        _transcriber.TranscribeAsync(Arg.Any<float[]>(), Arg.Any<string?>(), Arg.Any<IReadOnlyList<string>?>(), Arg.Any<CancellationToken>()).Returns(text.Task);
         await _controller.PressAsync();
         _recorder.Level += Raise.Event<Action<float>>(0.1f);
         var release = _controller.ReleaseAsync();
@@ -272,7 +272,7 @@ public class DictationControllerTests
     [Fact]
     public async Task Reports_Failed_Transcription()
     {
-        _transcriber.TranscribeAsync(Arg.Any<float[]>(), Arg.Any<string?>(), Arg.Any<CancellationToken>()).ThrowsAsync(new InvalidOperationException("boom"));
+        _transcriber.TranscribeAsync(Arg.Any<float[]>(), Arg.Any<string?>(), Arg.Any<IReadOnlyList<string>?>(), Arg.Any<CancellationToken>()).ThrowsAsync(new InvalidOperationException("boom"));
 
         await RecordAsync();
 
@@ -283,7 +283,7 @@ public class DictationControllerTests
     [Fact]
     public async Task Marks_Failure()
     {
-        _transcriber.TranscribeAsync(Arg.Any<float[]>(), Arg.Any<string?>(), Arg.Any<CancellationToken>()).ThrowsAsync(new InvalidOperationException("boom"));
+        _transcriber.TranscribeAsync(Arg.Any<float[]>(), Arg.Any<string?>(), Arg.Any<IReadOnlyList<string>?>(), Arg.Any<CancellationToken>()).ThrowsAsync(new InvalidOperationException("boom"));
 
         await RecordAsync();
 
@@ -307,7 +307,28 @@ public class DictationControllerTests
 
         await RecordAsync();
 
-        await _transcriber.Received().TranscribeAsync(Arg.Any<float[]>(), "en", Arg.Any<CancellationToken>());
+        await _transcriber.Received().TranscribeAsync(Arg.Any<float[]>(), "en", Arg.Any<IReadOnlyList<string>?>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Passes_Vocabulary()
+    {
+        _settings.Saved = _settings.Saved with { Vocabulary = ["GitHub"] };
+
+        await RecordAsync();
+
+        await _transcriber.Received().TranscribeAsync(
+            Arg.Any<float[]>(), Arg.Any<string?>(), Arg.Is<IReadOnlyList<string>?>(terms => terms!.Single() == "GitHub"), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Applies_Replacements()
+    {
+        _settings.Saved = _settings.Saved with { Replacements = [new Replacement("hello", "Hi")] };
+
+        await RecordAsync();
+
+        _paster.Received(1).Paste("Hi world", Arg.Any<PasteTarget?>());
     }
 
     [Fact]
