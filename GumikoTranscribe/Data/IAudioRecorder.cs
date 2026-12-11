@@ -20,6 +20,12 @@ public interface IAudioRecorder
 
     bool IsRecording { get; }
 
+    /// <summary>
+    /// How long the microphone stays open after <see cref="Stop"/>, so a clip started meanwhile on the same
+    /// microphone starts at once. Zero closes it right away. Bluetooth headsets take a second or more to open.
+    /// </summary>
+    TimeSpan KeepOpen { get; set; }
+
     /// <summary>Starts recording. A null id means the Windows default microphone.</summary>
     /// <exception cref="AudioDeviceException">The device can't be opened.</exception>
     /// <exception cref="InvalidOperationException">Already recording.</exception>

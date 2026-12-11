@@ -97,11 +97,22 @@
                 doesn't change width between them. An error or the check fits its content.
             -->
             <Grid>
+                <!-- The microphone is still starting, as Bluetooth headsets can take a few seconds to. -->
+                <Grid MinWidth="137"
+                      presentation:Motion.FadeIn="True"
+                      Visibility="{Binding IsStartingMicrophone, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <Control Style="{StaticResource Spinner}" Width="16" Height="16" Margin="0,0,10,0" />
+                        <TextBlock Text="{loc:Text Overlay_StartingMicrophone}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Grid>
+
                 <DockPanel MinWidth="137"
                            presentation:Motion.FadeIn="True"
-                           Visibility="{Binding IsRecording, Converter={StaticResource BoolToVisibility}}">
+                           Visibility="{Binding ShowsBars, Converter={StaticResource BoolToVisibility}}">
                     <!-- Recording dot. -->
-                    <Ellipse DockPanel.Dock="Left"
+                    <Ellipse x:Name="RecordingDot"
+                             DockPanel.Dock="Left"
                              Width="10" Height="10"
                              Margin="0,0,14,0"
                              VerticalAlignment="Center"

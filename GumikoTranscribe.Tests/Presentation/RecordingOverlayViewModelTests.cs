@@ -267,6 +267,45 @@ public class RecordingOverlayViewModelTests
     private void Hear(string finished, string unfinished = "") =>
         _dictation.PartialTranscribed += Raise.Event<Action<PartialText>>(new PartialText(finished, unfinished));
 
+    [Fact]
+    public void Waits_For_Microphone()
+    {
+        SetStatus(DictationStatus.Recording);
+
+        Assert.True(_viewModel.IsStartingMicrophone);
+        Assert.False(_viewModel.ShowsBars);
+    }
+
+    [Fact]
+    public void Shows_Bars_On_Sound()
+    {
+        SetStatus(DictationStatus.Recording);
+        _viewModel.AddLevel(0.01f);
+
+        Assert.False(_viewModel.IsStartingMicrophone);
+        Assert.True(_viewModel.ShowsBars);
+    }
+
+    [Fact]
+    public void Ignores_Silent_Packets()
+    {
+        SetStatus(DictationStatus.Recording);
+        _viewModel.AddLevel(0);
+
+        Assert.True(_viewModel.IsStartingMicrophone);
+    }
+
+    [Fact]
+    public void Waits_Again_Next_Clip()
+    {
+        SetStatus(DictationStatus.Recording);
+        _viewModel.AddLevel(0.01f);
+        SetStatus(DictationStatus.Idle);
+        SetStatus(DictationStatus.Recording);
+
+        Assert.True(_viewModel.IsStartingMicrophone);
+    }
+
     private void SetStatus(DictationStatus status) => SetState(new DictationState(status));
 
     private void Fail(string message) => SetState(new DictationState(DictationStatus.Idle, message, Failed: true));

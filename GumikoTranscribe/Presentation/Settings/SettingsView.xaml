@@ -30,6 +30,15 @@
                               ToolTip="{loc:Text Settings_Microphone_ToolTip}" />
                 </HeaderedContentControl>
 
+                <HeaderedContentControl Header="{loc:Text Settings_KeepMicrophoneOpen}" Style="{StaticResource Field}">
+                    <ComboBox ItemsSource="{Binding KeepMicrophoneOpenOptions}"
+                              presentation:ControlIcon.Glyph="{StaticResource ClockIcon}"
+                              DisplayMemberPath="Name"
+                              SelectedValuePath="Value"
+                              SelectedValue="{Binding KeepMicrophoneOpenSeconds}"
+                              ToolTip="{loc:Text Settings_KeepMicrophoneOpen_ToolTip}" />
+                </HeaderedContentControl>
+
                 <HeaderedContentControl Header="{loc:Text Settings_Language}" Style="{StaticResource Field}">
                     <languages:LanguagePicker DataContext="{Binding LanguagePicker}"
                                               IsEnabled="{Binding DataContext.CanChooseLanguage, RelativeSource={RelativeSource AncestorType=presentation:LoadingView}}"

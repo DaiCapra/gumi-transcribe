@@ -563,4 +563,25 @@ Choose No to keep them for a later install.</value>
   <data name="History_AddCorrection" xml:space="preserve">
     <value>Add to corrected sentences</value>
   </data>
+  <data name="Settings_KeepMicrophoneOpen" xml:space="preserve">
+    <value>Keep microphone open</value>
+  </data>
+  <data name="Settings_KeepMicrophoneOpen_ToolTip" xml:space="preserve">
+    <value>Keeps the microphone on for a while after you record, so the next recording starts at once. Helps Bluetooth headsets, which take a few seconds to start. Windows shows the microphone as in use meanwhile.</value>
+  </data>
+  <data name="Settings_KeepOpen_Off" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="Settings_KeepOpen_30Seconds" xml:space="preserve">
+    <value>30 seconds</value>
+  </data>
+  <data name="Settings_KeepOpen_1Minute" xml:space="preserve">
+    <value>1 minute</value>
+  </data>
+  <data name="Settings_KeepOpen_5Minutes" xml:space="preserve">
+    <value>5 minutes</value>
+  </data>
+  <data name="Overlay_StartingMicrophone" xml:space="preserve">
+    <value>Starting microphone…</value>
+  </data>
 </root>

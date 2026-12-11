@@ -530,4 +530,25 @@
   <data name="History_AddCorrection" xml:space="preserve">
     <value>Добавить в исправленные фразы</value>
   </data>
+  <data name="Settings_KeepMicrophoneOpen" xml:space="preserve">
+    <value>Не закрывать микрофон</value>
+  </data>
+  <data name="Settings_KeepMicrophoneOpen_ToolTip" xml:space="preserve">
+    <value>Оставляет микрофон включённым на время после записи, чтобы следующая запись начиналась сразу. Помогает с Bluetooth-гарнитурами, которым нужно несколько секунд на запуск. В это время Windows показывает, что микрофон используется.</value>
+  </data>
+  <data name="Settings_KeepOpen_Off" xml:space="preserve">
+    <value>Выкл.</value>
+  </data>
+  <data name="Settings_KeepOpen_30Seconds" xml:space="preserve">
+    <value>30 секунд</value>
+  </data>
+  <data name="Settings_KeepOpen_1Minute" xml:space="preserve">
+    <value>1 минута</value>
+  </data>
+  <data name="Settings_KeepOpen_5Minutes" xml:space="preserve">
+    <value>5 минут</value>
+  </data>
+  <data name="Overlay_StartingMicrophone" xml:space="preserve">
+    <value>Запуск микрофона…</value>
+  </data>
 </root>

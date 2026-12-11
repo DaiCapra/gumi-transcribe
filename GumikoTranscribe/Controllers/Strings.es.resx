@@ -530,4 +530,25 @@ Elige No para conservarlos para una instalación posterior.</value>
   <data name="History_AddCorrection" xml:space="preserve">
     <value>Añadir a frases corregidas</value>
   </data>
+  <data name="Settings_KeepMicrophoneOpen" xml:space="preserve">
+    <value>Mantener el micrófono abierto</value>
+  </data>
+  <data name="Settings_KeepMicrophoneOpen_ToolTip" xml:space="preserve">
+    <value>Deja el micrófono encendido un rato después de grabar, para que la siguiente grabación empiece al instante. Ayuda con los auriculares Bluetooth, que tardan unos segundos en arrancar. Mientras tanto, Windows muestra el micrófono como en uso.</value>
+  </data>
+  <data name="Settings_KeepOpen_Off" xml:space="preserve">
+    <value>Desactivado</value>
+  </data>
+  <data name="Settings_KeepOpen_30Seconds" xml:space="preserve">
+    <value>30 segundos</value>
+  </data>
+  <data name="Settings_KeepOpen_1Minute" xml:space="preserve">
+    <value>1 minuto</value>
+  </data>
+  <data name="Settings_KeepOpen_5Minutes" xml:space="preserve">
+    <value>5 minutos</value>
+  </data>
+  <data name="Overlay_StartingMicrophone" xml:space="preserve">
+    <value>Iniciando el micrófono…</value>
+  </data>
 </root>

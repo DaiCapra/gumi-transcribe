@@ -78,6 +78,11 @@ public partial class RecordingOverlay : Window
                 _barsTimer.IsEnabled = _viewModel.IsRecording;
                 break;
 
+            // The microphone has started: the recording dot pops as the bars take over from the spinner.
+            case nameof(RecordingOverlayViewModel.HasSound) when _viewModel.ShowsBars:
+                Motion.Bump(RecordingDot);
+                break;
+
             // An error hides on its own, restarted each time, so a new error gets its full time.
             case nameof(RecordingOverlayViewModel.IsFailed):
                 _dismissTimer.Stop();

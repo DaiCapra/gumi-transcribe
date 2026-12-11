@@ -38,7 +38,8 @@ public sealed record SettingsState(
     bool ShowTextWhileSpeaking = true,
     string? DisplayLanguage = null,
     IReadOnlyList<LanguageOption>? DisplayLanguages = null,
-    bool Animations = true);
+    bool Animations = true,
+    int KeepMicrophoneOpenSeconds = 0);
 
 /// <summary>Every method does its disk work off the caller's thread, so the UI can call them directly.</summary>
 public interface ISettingsController
@@ -85,6 +86,9 @@ public interface ISettingsController
 
     /// <summary>Saves the microphone to record from, or null for the Windows default.</summary>
     Task SetMicrophoneAsync(string? id);
+
+    /// <summary>Keeps the microphone open this many seconds after each clip, or closes it at once for 0.</summary>
+    Task SetKeepMicrophoneOpenAsync(int seconds);
 
     /// <summary>Runs the model on the GPU when there is one. The model reloads at once.</summary>
     Task SetUseGpuAsync(bool useGpu);

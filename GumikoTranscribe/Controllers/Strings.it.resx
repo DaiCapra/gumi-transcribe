@@ -530,4 +530,25 @@ Scegli No per conservarli per un’installazione futura.</value>
   <data name="History_AddCorrection" xml:space="preserve">
     <value>Aggiungi alle frasi corrette</value>
   </data>
+  <data name="Settings_KeepMicrophoneOpen" xml:space="preserve">
+    <value>Tieni il microfono aperto</value>
+  </data>
+  <data name="Settings_KeepMicrophoneOpen_ToolTip" xml:space="preserve">
+    <value>Lascia il microfono acceso per un po' dopo la registrazione, così la successiva parte subito. Utile con le cuffie Bluetooth, che impiegano qualche secondo ad avviarsi. Nel frattempo Windows mostra il microfono come in uso.</value>
+  </data>
+  <data name="Settings_KeepOpen_Off" xml:space="preserve">
+    <value>Disattivato</value>
+  </data>
+  <data name="Settings_KeepOpen_30Seconds" xml:space="preserve">
+    <value>30 secondi</value>
+  </data>
+  <data name="Settings_KeepOpen_1Minute" xml:space="preserve">
+    <value>1 minuto</value>
+  </data>
+  <data name="Settings_KeepOpen_5Minutes" xml:space="preserve">
+    <value>5 minuti</value>
+  </data>
+  <data name="Overlay_StartingMicrophone" xml:space="preserve">
+    <value>Avvio del microfono…</value>
+  </data>
 </root>

@@ -81,7 +81,8 @@ public sealed class SettingsController : ISettingsController
             current.ShowTextWhileSpeaking,
             current.DisplayLanguage,
             DisplayLanguages(),
-            current.Animations);
+            current.Animations,
+            current.KeepMicrophoneOpenSeconds);
     });
 
     public void ApplyDisplayLanguage() => UseDisplayLanguage(_settings.Load().DisplayLanguage);
@@ -107,6 +108,10 @@ public sealed class SettingsController : ISettingsController
         _settings.Update(current => current with { MicrophoneId = id });
         _log.Write($"Recording from {name}");
     });
+
+    public Task SetKeepMicrophoneOpenAsync(int seconds) => SaveAsync(
+        current => current with { KeepMicrophoneOpenSeconds = seconds },
+        seconds > 0 ? $"Keeping the microphone open {seconds} s after recording" : "Closing the microphone after recording");
 
     public Task SetLanguageAsync(string? code) => SaveAsync(
         current => current with { Language = code },

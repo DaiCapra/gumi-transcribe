@@ -23,6 +23,9 @@ public sealed partial class RecordingOverlayViewModel : ObservableObject
     private readonly UiThread _ui = new();
     private readonly LevelMeter _meter = new();
 
+    // Sound has come in since the clip started. Read on the capture thread.
+    private volatile bool _heard;
+
     public RecordingOverlayViewModel(IDictationController dictation)
     {
         _dictation = dictation;
@@ -40,8 +43,22 @@ public sealed partial class RecordingOverlayViewModel : ObservableObject
     public partial bool IsVisible { get; private set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowsLoadingNote))]
+    [NotifyPropertyChangedFor(nameof(ShowsLoadingNote), nameof(IsStartingMicrophone), nameof(ShowsBars))]
     public partial bool IsRecording { get; private set; }
+
+    /// <summary>Sound has come in since the clip started.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsStartingMicrophone), nameof(ShowsBars))]
+    public partial bool HasSound { get; private set; }
+
+    /// <summary>
+    /// Recording, but no sound has come in yet: a spinner and a note show in the pill instead of the bars. Bluetooth
+    /// headsets can take a few seconds to start their microphone.
+    /// </summary>
+    public bool IsStartingMicrophone => IsRecording && !HasSound;
+
+    /// <summary>Recording, and the microphone has started: the bars show.</summary>
+    public bool ShowsBars => IsRecording && HasSound;
 
     [ObservableProperty]
     public partial bool IsTranscribing { get; private set; }
@@ -107,7 +124,17 @@ public sealed partial class RecordingOverlayViewModel : ObservableObject
     }
 
     /// <summary>Takes a level from any thread; the average since the last <see cref="Tick"/> is drawn.</summary>
-    public void AddLevel(float level) => _meter.Add(level);
+    public void AddLevel(float level)
+    {
+        _meter.Add(level);
+
+        // A microphone still starting sends nothing, or packets marked silent, which come in as exactly 0.
+        if (level > 0 && !_heard)
+        {
+            _heard = true;
+            _ui.Run(() => HasSound = IsRecording);
+        }
+    }
 
     /// <summary>Moves the bars toward the latest level, smoothed. Call on the UI thread about every 30 ms.</summary>
     public void Tick() => _meter.Tick();
@@ -122,7 +149,8 @@ public sealed partial class RecordingOverlayViewModel : ObservableObject
         if (recording && !IsRecording)
         {
             _meter.Reset();
-        }
+            _heard = false;
+            HasSound = false;        }
 
         // Every clip ends in Idle, so the next one starts without text.
         if (state.Status == DictationStatus.Idle)

@@ -91,6 +91,14 @@ public class SettingsViewModelTests
     }
 
     [Fact]
+    public void Saves_Keep_Open()
+    {
+        _viewModel.KeepMicrophoneOpenSeconds = 60;
+
+        _controller.Received(1).SetKeepMicrophoneOpenAsync(60);
+    }
+
+    [Fact]
     public async Task Refreshes_Microphones()
     {
         _controller.GetMicrophonesAsync().Returns([.. _microphones, new MicrophoneOption("new", "New Mic")]);

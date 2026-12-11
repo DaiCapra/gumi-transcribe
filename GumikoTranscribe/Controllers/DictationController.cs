@@ -173,6 +173,7 @@ public sealed class DictationController : IDictationController, IDisposable
                 await discarding;
                 recording.Live = StartLive(recording, settings);
                 _capturing = recording.Live;
+                _recorder.KeepOpen = TimeSpan.FromSeconds(settings.KeepMicrophoneOpenSeconds);
                 _recorder.Start(settings.MicrophoneId);
             });
             _recording = recording;

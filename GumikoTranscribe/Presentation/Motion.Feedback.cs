@@ -137,6 +137,32 @@ public static partial class Motion
         StartScale(scale, new DoubleAnimation(PopDownScale, 1, QuickDuration) { EasingFunction = EaseOut });
     }
 
+    /// <summary>How much bigger the element grows at the top of a <see cref="Bump"/>.</summary>
+    private const double BumpScale = 1.2;
+
+    private static readonly Duration BumpDuration = TimeSpan.FromMilliseconds(320);
+
+    /// <summary>
+    /// Grows a small element, such as the recording dot, and settles it back about its center, to mark that
+    /// something is ready, such as the microphone once it has started. Only drawn bigger, so the layout around
+    /// it never moves.
+    /// </summary>
+    public static void Bump(FrameworkElement target)
+    {
+        if (!IsOn)
+        {
+            return;
+        }
+
+        var scale = ScaleOf(target, Center);
+        var bump = new DoubleAnimationUsingKeyFrames { Duration = BumpDuration };
+        bump.KeyFrames.Add(new EasingDoubleKeyFrame(BumpScale, KeyTime.FromPercent(0.35), EaseOut));
+        bump.KeyFrames.Add(new EasingDoubleKeyFrame(1, KeyTime.FromPercent(1), EaseOut));
+
+        Start(scale, ScaleTransform.ScaleXProperty, bump);
+        Start(scale, ScaleTransform.ScaleYProperty, bump.Clone());
+    }
+
     private static void PopCentered(FrameworkElement target)
     {
         if (!IsOn)

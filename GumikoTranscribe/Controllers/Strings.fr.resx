@@ -530,4 +530,25 @@ Choisissez Non pour les garder pour une installation ultérieure.</value>
   <data name="History_AddCorrection" xml:space="preserve">
     <value>Ajouter aux phrases corrigées</value>
   </data>
+  <data name="Settings_KeepMicrophoneOpen" xml:space="preserve">
+    <value>Garder le micro ouvert</value>
+  </data>
+  <data name="Settings_KeepMicrophoneOpen_ToolTip" xml:space="preserve">
+    <value>Laisse le micro allumé un moment après l'enregistrement, pour que le suivant démarre aussitôt. Utile avec les casques Bluetooth, qui mettent quelques secondes à démarrer. Pendant ce temps, Windows indique que le micro est utilisé.</value>
+  </data>
+  <data name="Settings_KeepOpen_Off" xml:space="preserve">
+    <value>Désactivé</value>
+  </data>
+  <data name="Settings_KeepOpen_30Seconds" xml:space="preserve">
+    <value>30 secondes</value>
+  </data>
+  <data name="Settings_KeepOpen_1Minute" xml:space="preserve">
+    <value>1 minute</value>
+  </data>
+  <data name="Settings_KeepOpen_5Minutes" xml:space="preserve">
+    <value>5 minutes</value>
+  </data>
+  <data name="Overlay_StartingMicrophone" xml:space="preserve">
+    <value>Démarrage du micro…</value>
+  </data>
 </root>

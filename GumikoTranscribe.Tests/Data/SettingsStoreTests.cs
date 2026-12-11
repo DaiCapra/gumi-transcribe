@@ -49,6 +49,17 @@ public class SettingsStoreTests : IDisposable
     }
 
     [Fact]
+    public void Keeps_Unknown_Settings()
+    {
+        Directory.CreateDirectory(_paths.Root);
+        File.WriteAllText(_paths.SettingsFile, """{ "FutureSetting": [1, 2] }""");
+
+        _store.Update(current => current with { Language = "de" });
+
+        Assert.Contains("\"FutureSetting\"", File.ReadAllText(_paths.SettingsFile));
+    }
+
+    [Fact]
     public void Defaults_Language()
     {
         Assert.Null(_store.Load().Language);

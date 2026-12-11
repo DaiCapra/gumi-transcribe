@@ -43,6 +43,13 @@ public sealed partial class SettingsViewModel : LoadableViewModel
     public partial MicrophoneOption? Microphone { get; set; }
 
     [ObservableProperty]
+    public partial IReadOnlyList<SecondsChoice> KeepMicrophoneOpenOptions { get; private set; } = KeepOpenChoices();
+
+    /// <summary>Seconds the microphone stays open after each clip; 0 closes it at once.</summary>
+    [ObservableProperty]
+    public partial int KeepMicrophoneOpenSeconds { get; set; }
+
+    [ObservableProperty]
     public partial bool UseGpu { get; set; }
 
     [ObservableProperty]
@@ -109,6 +116,8 @@ public sealed partial class SettingsViewModel : LoadableViewModel
             Save(() => _controller.SetMicrophoneAsync(value.Id));
         }
     }
+
+    partial void OnKeepMicrophoneOpenSecondsChanged(int value) => Save(() => _controller.SetKeepMicrophoneOpenAsync(value));
 
     partial void OnUseGpuChanged(bool value) => Save(() => _controller.SetUseGpuAsync(value));
 
@@ -180,6 +189,7 @@ public sealed partial class SettingsViewModel : LoadableViewModel
                 ? Strings.Settings_Language_ToolTip
                 : string.Format(Strings.Settings_Language_OnlyOne, state.Languages[0].Name);
             ShowMicrophones(state.Microphones ?? [], state.Microphone);
+            KeepMicrophoneOpenSeconds = state.KeepMicrophoneOpenSeconds;
             UseGpu = state.UseGpu;
             SkipSilence = state.SkipSilence;
             TranscribeWhileSpeaking = state.TranscribeWhileSpeaking;
@@ -215,15 +225,25 @@ public sealed partial class SettingsViewModel : LoadableViewModel
             MinimizeOptions = MinimizeChoices();
             StartupOptions = StartupChoices();
             CloseOptions = CloseChoices();
+            KeepMicrophoneOpenOptions = KeepOpenChoices();
 
             // A new list clears a drop-down's choice; show the settings again.
             OnPropertyChanged(nameof(MinimizeToTray));
             OnPropertyChanged(nameof(StartMinimized));
             OnPropertyChanged(nameof(CloseToTray));
+            OnPropertyChanged(nameof(KeepMicrophoneOpenSeconds));
         });
 
         RefreshWhenLoaded(RefreshAsync);
     }
+
+    private static IReadOnlyList<SecondsChoice> KeepOpenChoices() =>
+    [
+        new(0, Strings.Settings_KeepOpen_Off),
+        new(30, Strings.Settings_KeepOpen_30Seconds),
+        new(60, Strings.Settings_KeepOpen_1Minute),
+        new(300, Strings.Settings_KeepOpen_5Minutes),
+    ];
 
     private static IReadOnlyList<Choice> MinimizeChoices() =>
         [new(false, Strings.Settings_Taskbar), new(true, Strings.Settings_SystemTray)];

@@ -18,3 +18,15 @@ A Windows app that types what you say when you press a hotkey. Everything runs o
 - Local speech models only. Nothing leaves your computer.
 - Pick from Whisper, Parakeet, Canary, Cohere and Qwen models, with speed and accuracy scores.
 - Fast on your GPU, with live text while you speak.
+
+## Building
+
+You need Windows 10 or later, the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and an internet connection for the first build, which downloads the speech engine and the speech detector.
+
+```sh
+git clone https://github.com/DaiCapra/gumiko-transcribe.git
+cd gumiko-transcribe
+dotnet build GumikoTranscribe/GumikoTranscribe.csproj -c Release
+```
+
+The app is then at `GumikoTranscribe/bin/Release/net10.0-windows/GumikoTranscribe.exe`. Only one copy runs at a time, so close any installed copy first.

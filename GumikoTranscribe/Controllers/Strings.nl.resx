@@ -530,4 +530,25 @@ Kies Nee om ze te bewaren voor een latere installatie.</value>
   <data name="History_AddCorrection" xml:space="preserve">
     <value>Toevoegen aan verbeterde zinnen</value>
   </data>
+  <data name="Settings_KeepMicrophoneOpen" xml:space="preserve">
+    <value>Microfoon open houden</value>
+  </data>
+  <data name="Settings_KeepMicrophoneOpen_ToolTip" xml:space="preserve">
+    <value>Laat de microfoon na het opnemen een tijdje aan, zodat de volgende opname meteen begint. Handig voor Bluetooth-headsets, die een paar seconden nodig hebben om te starten. Windows toont de microfoon zolang als in gebruik.</value>
+  </data>
+  <data name="Settings_KeepOpen_Off" xml:space="preserve">
+    <value>Uit</value>
+  </data>
+  <data name="Settings_KeepOpen_30Seconds" xml:space="preserve">
+    <value>30 seconden</value>
+  </data>
+  <data name="Settings_KeepOpen_1Minute" xml:space="preserve">
+    <value>1 minuut</value>
+  </data>
+  <data name="Settings_KeepOpen_5Minutes" xml:space="preserve">
+    <value>5 minuten</value>
+  </data>
+  <data name="Overlay_StartingMicrophone" xml:space="preserve">
+    <value>Microfoon starten…</value>
+  </data>
 </root>

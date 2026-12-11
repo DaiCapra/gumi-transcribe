@@ -530,4 +530,25 @@ Välj Nej för att behålla dem till en senare installation.</value>
   <data name="History_AddCorrection" xml:space="preserve">
     <value>Lägg till i rättade meningar</value>
   </data>
+  <data name="Settings_KeepMicrophoneOpen" xml:space="preserve">
+    <value>Håll mikrofonen öppen</value>
+  </data>
+  <data name="Settings_KeepMicrophoneOpen_ToolTip" xml:space="preserve">
+    <value>Låter mikrofonen vara på en stund efter inspelningen, så att nästa inspelning börjar direkt. Hjälper Bluetooth-headset, som tar några sekunder att starta. Windows visar under tiden att mikrofonen används.</value>
+  </data>
+  <data name="Settings_KeepOpen_Off" xml:space="preserve">
+    <value>Av</value>
+  </data>
+  <data name="Settings_KeepOpen_30Seconds" xml:space="preserve">
+    <value>30 sekunder</value>
+  </data>
+  <data name="Settings_KeepOpen_1Minute" xml:space="preserve">
+    <value>1 minut</value>
+  </data>
+  <data name="Settings_KeepOpen_5Minutes" xml:space="preserve">
+    <value>5 minuter</value>
+  </data>
+  <data name="Overlay_StartingMicrophone" xml:space="preserve">
+    <value>Startar mikrofonen…</value>
+  </data>
 </root>

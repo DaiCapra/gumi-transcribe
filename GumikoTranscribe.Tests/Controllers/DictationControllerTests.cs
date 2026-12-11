@@ -53,6 +53,16 @@ public class DictationControllerTests
     }
 
     [Fact]
+    public async Task Keeps_Microphone_Open()
+    {
+        _settings.Saved = _settings.Saved with { KeepMicrophoneOpenSeconds = 30 };
+
+        await _controller.PressAsync();
+
+        Assert.Equal(TimeSpan.FromSeconds(30), _recorder.KeepOpen);
+    }
+
+    [Fact]
     public async Task Transcribes_On_Release()
     {
         await RecordAsync();

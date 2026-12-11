@@ -530,4 +530,25 @@
   <data name="History_AddCorrection" xml:space="preserve">
     <value>修正した文に追加</value>
   </data>
+  <data name="Settings_KeepMicrophoneOpen" xml:space="preserve">
+    <value>マイクを開いたままにする</value>
+  </data>
+  <data name="Settings_KeepMicrophoneOpen_ToolTip" xml:space="preserve">
+    <value>録音後もしばらくマイクをオンのままにして、次の録音をすぐに始められるようにします。起動に数秒かかる Bluetooth ヘッドセットで役立ちます。その間、Windows ではマイクが使用中と表示されます。</value>
+  </data>
+  <data name="Settings_KeepOpen_Off" xml:space="preserve">
+    <value>オフ</value>
+  </data>
+  <data name="Settings_KeepOpen_30Seconds" xml:space="preserve">
+    <value>30 秒</value>
+  </data>
+  <data name="Settings_KeepOpen_1Minute" xml:space="preserve">
+    <value>1 分</value>
+  </data>
+  <data name="Settings_KeepOpen_5Minutes" xml:space="preserve">
+    <value>5 分</value>
+  </data>
+  <data name="Overlay_StartingMicrophone" xml:space="preserve">
+    <value>マイクを起動しています…</value>
+  </data>
 </root>

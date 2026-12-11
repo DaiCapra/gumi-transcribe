@@ -1,3 +1,6 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
 namespace GumikoTranscribe.Data;
 
 /// <summary>Everything saved in settings.json. Add a property here to persist a new setting.</summary>
@@ -21,6 +24,12 @@ public sealed record AppSettings
 
     /// <summary>Endpoint id of the microphone to record from, or null for the Windows default.</summary>
     public string? MicrophoneId { get; init; }
+
+    /// <summary>
+    /// Seconds the microphone stays open after a clip, so the next one starts at once; 0 closes it right away.
+    /// Helps Bluetooth headsets, which take a second or more to switch to their microphone. 0 by default.
+    /// </summary>
+    public int KeepMicrophoneOpenSeconds { get; init; }
 
     /// <summary>Run the model on the GPU when there is one. The CPU is used otherwise.</summary>
     public bool UseGpu { get; init; } = true;
@@ -111,6 +120,12 @@ public sealed record AppSettings
 
     /// <summary>Phrases the model keeps getting wrong, and what to write instead. Applied to each transcript in order.</summary>
     public IReadOnlyList<Replacement> Replacements { get; init; } = [];
+
+    /// <summary>
+    /// Settings this version doesn't know, such as ones from a newer build, kept so saving here doesn't drop them.
+    /// </summary>
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? Unknown { get; init; }
 }
 
 /// <summary>Writes <paramref name="Written"/> wherever a transcript has <paramref name="Heard"/> as whole words, in any case.</summary>

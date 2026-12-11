@@ -530,4 +530,25 @@ Wählen Sie Nein, um sie für eine spätere Installation zu behalten.</value>
   <data name="History_AddCorrection" xml:space="preserve">
     <value>Zu korrigierten Sätzen hinzufügen</value>
   </data>
+  <data name="Settings_KeepMicrophoneOpen" xml:space="preserve">
+    <value>Mikrofon offen halten</value>
+  </data>
+  <data name="Settings_KeepMicrophoneOpen_ToolTip" xml:space="preserve">
+    <value>Lässt das Mikrofon nach der Aufnahme eine Weile an, damit die nächste Aufnahme sofort beginnt. Hilft bei Bluetooth-Headsets, die einige Sekunden zum Starten brauchen. Windows zeigt das Mikrofon so lange als verwendet an.</value>
+  </data>
+  <data name="Settings_KeepOpen_Off" xml:space="preserve">
+    <value>Aus</value>
+  </data>
+  <data name="Settings_KeepOpen_30Seconds" xml:space="preserve">
+    <value>30 Sekunden</value>
+  </data>
+  <data name="Settings_KeepOpen_1Minute" xml:space="preserve">
+    <value>1 Minute</value>
+  </data>
+  <data name="Settings_KeepOpen_5Minutes" xml:space="preserve">
+    <value>5 Minuten</value>
+  </data>
+  <data name="Overlay_StartingMicrophone" xml:space="preserve">
+    <value>Mikrofon wird gestartet…</value>
+  </data>
 </root>

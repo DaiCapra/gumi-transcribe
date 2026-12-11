@@ -530,4 +530,25 @@
   <data name="History_AddCorrection" xml:space="preserve">
     <value>添加到已更正的句子</value>
   </data>
+  <data name="Settings_KeepMicrophoneOpen" xml:space="preserve">
+    <value>保持麦克风开启</value>
+  </data>
+  <data name="Settings_KeepMicrophoneOpen_ToolTip" xml:space="preserve">
+    <value>录音后让麦克风保持开启一段时间，下次录音可以立即开始。适用于需要几秒钟才能启动的蓝牙耳机。在此期间，Windows 会显示麦克风正在使用。</value>
+  </data>
+  <data name="Settings_KeepOpen_Off" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="Settings_KeepOpen_30Seconds" xml:space="preserve">
+    <value>30 秒</value>
+  </data>
+  <data name="Settings_KeepOpen_1Minute" xml:space="preserve">
+    <value>1 分钟</value>
+  </data>
+  <data name="Settings_KeepOpen_5Minutes" xml:space="preserve">
+    <value>5 分钟</value>
+  </data>
+  <data name="Overlay_StartingMicrophone" xml:space="preserve">
+    <value>正在启动麦克风…</value>
+  </data>
 </root>
