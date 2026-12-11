@@ -33,6 +33,13 @@ public sealed class TextPaster : ITextPaster, IDisposable
     /// <summary>After the target has read the text, time for it to finish inserting it.</summary>
     private static readonly TimeSpan _insertDelay = TimeSpan.FromMilliseconds(10);
 
+    /// <summary>
+    /// How long the text stays on the clipboard after it was read, before what was copied before is put back.
+    /// Some apps, such as ChatGPT's, read it and then drop the paste if the clipboard changes before they
+    /// finish, which 10 ms isn't long enough for.
+    /// </summary>
+    private static readonly TimeSpan _restoreDelay = TimeSpan.FromMilliseconds(500);
+
     private readonly Lazy<ClipboardOwner> _clipboard = new(ClipboardOwner.Start);
 
     public PasteTarget CaptureTarget() => new(GetForegroundWindow());
@@ -48,7 +55,7 @@ public sealed class TextPaster : ITextPaster, IDisposable
 
         Press(VkControl, VkV);
 
-        // Switch back and restore the clipboard the moment the target has the text, not before.
+        // Switch back the moment the target has the text, not before.
         var pasted = WaitForPaste(read);
 
         if (previous != 0)
@@ -59,6 +66,7 @@ public sealed class TextPaster : ITextPaster, IDisposable
         // If the target never read it, it may still do so: leave the text for it.
         if (pasted)
         {
+            Thread.Sleep(_restoreDelay);
             clipboard.Restore();
         }
     }
