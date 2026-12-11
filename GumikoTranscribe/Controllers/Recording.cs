@@ -35,6 +35,9 @@ internal sealed class Recording(ModelInfo model, string? language, DateTimeOffse
     /// <summary>The window in front when the hotkey went down, where the text is pasted.</summary>
     public PasteTarget Target { get; } = target;
 
+    /// <summary>The app and the text before the caret when the hotkey went down, read in the background.</summary>
+    public Task<TextContext?> Context { get; set; } = Task.FromResult<TextContext?>(null);
+
     /// <summary>Set by Cancel. A model that is already running still finishes; its text is dropped.</summary>
     public CancellationToken Cancelled => _cancellation.Token;
 

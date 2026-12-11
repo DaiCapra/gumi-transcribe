@@ -26,6 +26,8 @@ public sealed partial class LogViewModel : LoadableViewModel
 
     public LogLineCollection Lines { get; } = new(Capacity);
 
+    internal event Action<int, string>? TextUpdated;
+
     protected override async Task LoadContentAsync()
     {
         var backlog = await _controller.GetLinesAsync();
@@ -41,7 +43,9 @@ public sealed partial class LogViewModel : LoadableViewModel
     private void Clear()
     {
         _controller.Clear();
+        var oldLength = TextUpdated is null ? 0 : GetAllText().Length;
         Lines.Clear();
+        TextUpdated?.Invoke(oldLength, string.Empty);
     }
 
     // Lines can arrive from any thread and in bursts. They are queued here and moved to the
@@ -91,6 +95,28 @@ public sealed partial class LogViewModel : LoadableViewModel
             }
         }
 
+        if (batch.Count == 0)
+        {
+            return;
+        }
+
+        var retained = Math.Min(Lines.Count, Math.Max(0, Capacity - batch.Count));
+        var removed = Lines.Count - retained;
+        var removedLength = 0;
+        for (var i = 0; i < removed; i++)
+        {
+            removedLength += Lines[i].Length;
+            if (i + 1 < Lines.Count)
+            {
+                removedLength += Environment.NewLine.Length;
+            }
+        }
+
         Lines.AddLines(batch);
+        if (TextUpdated is not null)
+        {
+            var appended = string.Join(Environment.NewLine, batch.TakeLast(Capacity));
+            TextUpdated(removedLength, retained > 0 ? Environment.NewLine + appended : appended);
+        }
     }
 }

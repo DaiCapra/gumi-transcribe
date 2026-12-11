@@ -22,12 +22,16 @@ public sealed class DictationController : IDictationController, IDisposable
     /// </summary>
     public const float SilenceLevel = 0.003f;
 
+    /// <summary>How much of the text before the caret is kept as context for a clip.</summary>
+    public const int ContextChars = 1000;
+
     private readonly IKeyboardHook _hook;
     private readonly IAudioRecorder _recorder;
     private readonly ISpeechDetector _speech;
     private readonly ISettingsStore _settings;
     private readonly IModelsController _models;
     private readonly ITextPaster _paster;
+    private readonly IFocusedText _focusedText;
     private readonly ModelRunner _runner;
     private readonly TimeProvider _time;
     private readonly IAppLog _log;
@@ -63,6 +67,7 @@ public sealed class DictationController : IDictationController, IDisposable
         IModelStore store,
         IModelsController models,
         ITextPaster paster,
+        IFocusedText focusedText,
         IAppLog log,
         TimeProvider? time = null)
     {
@@ -72,6 +77,7 @@ public sealed class DictationController : IDictationController, IDisposable
         _settings = settings;
         _models = models;
         _paster = paster;
+        _focusedText = focusedText;
         _log = log;
         _time = time ?? TimeProvider.System;
         _runner = new ModelRunner(transcriber, settings, catalog, store, log);
@@ -176,6 +182,7 @@ public sealed class DictationController : IDictationController, IDisposable
                 _recorder.KeepOpen = TimeSpan.FromSeconds(settings.KeepMicrophoneOpenSeconds);
                 _recorder.Start(settings.MicrophoneId);
             });
+            recording.Context = ReadContextAsync(recording.Target);
             _recording = recording;
             SetState(new DictationState(DictationStatus.Recording));
         }
@@ -418,6 +425,7 @@ public sealed class DictationController : IDictationController, IDisposable
                 return;
             }
 
+            LogContext(await recording.Context);
             Transcribed?.Invoke(new Transcript(
                 text, recording.StartedAt, duration, model.Id, model.Name, processing, _runner.UsesGpu));
             await PasteAsync(text, recording.Target);
@@ -431,6 +439,46 @@ public sealed class DictationController : IDictationController, IDisposable
             _log.Write($"Transcription failed: {ex.Message}");
             Finish(recording, string.Format(Strings.Dictation_Failed, ex.Message));
         }
+    }
+
+    /// <summary>Reads the target's text off the UI thread. Null when it fails: the clip works without it.</summary>
+    private Task<TextContext?> ReadContextAsync(PasteTarget target) => Task.Run(() =>
+    {
+        var started = Stopwatch.GetTimestamp();
+
+        try
+        {
+            var context = _focusedText.Read(target, ContextChars);
+            _log.Write($"Context read in {Stopwatch.GetElapsedTime(started).TotalMilliseconds:F0} ms");
+
+            return context;
+        }
+        catch (Exception ex)
+        {
+            _log.Write($"Could not read the context: {ex.Message}");
+            return null;
+        }
+    });
+
+    /// <summary>Logs where the context came from and how much there was, but not the text itself.</summary>
+    private void LogContext(TextContext? context)
+    {
+        if (context is null)
+        {
+            return;
+        }
+
+        _log.Write($"Context: {context.ProcessName}, {context.TextBeforeCaret?.Length ?? 0} characters ({context.Source})");
+
+#if DEBUG
+        // Only in Debug builds, to try the reader out in different apps.
+        _log.Write($"Context element: {context.Element}");
+
+        if (context.TextBeforeCaret is { Length: > 0 } text)
+        {
+            _log.Write($"Context text: \"{text.ReplaceLineEndings("⏎")}\"");
+        }
+#endif
     }
 
     /// <summary>Transcribes one piece of a clip, while it is recorded or after, and counts it in the clip's processing.</summary>

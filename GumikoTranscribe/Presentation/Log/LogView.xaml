@@ -28,38 +28,21 @@
             </Grid>
 
             <Border Grid.Row="1" Style="{StaticResource InsetFrame}" Padding="4">
-                <!-- Virtualized: only the visible lines have controls, however many lines the log holds. -->
-                <ListBox x:Name="LineList"
-                         ItemsSource="{Binding Lines}"
+                <TextBox x:Name="LogText"
+                         AutomationProperties.Name="{loc:Text Tab_Log}"
+                         Style="{x:Null}"
                          Background="Transparent"
                          BorderThickness="0"
+                         Padding="6,1"
                          Foreground="{DynamicResource TextBrush}"
+                         SelectionBrush="{DynamicResource AccentBrush}"
                          FontFamily="Cascadia Mono, Consolas"
                          FontSize="12"
-                         Focusable="False"
-                         VirtualizingPanel.IsVirtualizing="True"
-                         VirtualizingPanel.VirtualizationMode="Recycling"
-                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                         ScrollViewer.VerticalScrollBarVisibility="Auto"
-                         ScrollViewer.ScrollChanged="OnScrollChanged">
-                    <ListBox.ItemContainerStyle>
-                        <Style TargetType="ListBoxItem">
-                            <Setter Property="Focusable" Value="False" />
-                            <Setter Property="Template">
-                                <Setter.Value>
-                                    <ControlTemplate TargetType="ListBoxItem">
-                                        <ContentPresenter Margin="6,1" />
-                                    </ControlTemplate>
-                                </Setter.Value>
-                            </Setter>
-                        </Style>
-                    </ListBox.ItemContainerStyle>
-                    <ListBox.ItemTemplate>
-                        <DataTemplate>
-                            <TextBlock Text="{Binding}" TextWrapping="Wrap" />
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                </ListBox>
+                         IsReadOnly="True"
+                         IsUndoEnabled="False"
+                         TextWrapping="Wrap"
+                         VerticalScrollBarVisibility="Auto"
+                         ScrollViewer.ScrollChanged="OnScrollChanged" />
             </Border>
         </Grid>
     </ContentControl>

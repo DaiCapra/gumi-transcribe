@@ -32,7 +32,7 @@ public class DictationControllerTests
 
         _controller = new DictationController(
             _hook, _recorder, _transcriber, _speech, _settings.Store, TestModels.Catalog(_tiny), _store,
-            Substitute.For<IModelsController>(), _paster, _log);
+            Substitute.For<IModelsController>(), _paster, Substitute.For<IFocusedText>(), _log);
         _controller.Transcribed += _transcripts.Add;
     }
 

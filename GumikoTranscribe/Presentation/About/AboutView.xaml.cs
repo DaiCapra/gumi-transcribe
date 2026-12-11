@@ -33,7 +33,6 @@ public partial class AboutView
         new("Silero VAD", Strings.About_VoiceActivity, "https://github.com/snakers4/silero-vad"),
         new("NAudio", Strings.About_Recording, "https://github.com/naudio/NAudio"),
         new(".NET Community Toolkit", "MVVM", "https://github.com/CommunityToolkit/dotnet"),
-        new("Fluent Emoji", Strings.About_AppIcon, "https://github.com/microsoft/fluentui-emoji"),
     ];
 
     /// <summary>Lists each model family with its maker and license.</summary>
