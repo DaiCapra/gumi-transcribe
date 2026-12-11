@@ -16,6 +16,7 @@ public static class DataServices
         services.AddSingleton<IModelDownloader, ModelDownloader>();
         services.AddSingleton<ISettingsStore, SettingsStore>();
         services.AddSingleton<IHistoryStore, HistoryStore>();
+        services.AddSingleton<ICorrectionsStore, CorrectionsStore>();
         services.AddSingleton<IAppLog>(_ => new AppLog());
         services.AddSingleton<IFolderOpener, FolderOpener>();
         services.AddSingleton<IStartupRegistration, StartupRegistration>();

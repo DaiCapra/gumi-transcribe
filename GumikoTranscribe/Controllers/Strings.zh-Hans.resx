@@ -34,6 +34,9 @@
   <data name="Tab_History" xml:space="preserve">
     <value>历史记录</value>
   </data>
+  <data name="Tab_Words" xml:space="preserve">
+    <value>词汇</value>
+  </data>
   <data name="Tab_Log" xml:space="preserve">
     <value>日志</value>
   </data>
@@ -269,7 +272,7 @@
     <value>在显卡上运行语音模型。速度快得多。没有显卡时使用处理器。</value>
   </data>
   <data name="Settings_SkipSilence" xml:space="preserve">
-    <value>跳过静音</value>
+    <value>裁剪静音</value>
   </data>
   <data name="Settings_SkipSilence_ToolTip" xml:space="preserve">
     <value>去掉说话前后的静音。文字会更快出来。没有语音的录音会被忽略。</value>
@@ -415,9 +418,6 @@
   <data name="Update_Latest" xml:space="preserve">
     <value>已是最新版本。</value>
   </data>
-  <data name="Update_Available" xml:space="preserve">
-    <value>版本 {0} 可用。</value>
-  </data>
   <data name="Update_CheckFailed" xml:space="preserve">
     <value>无法检查更新。</value>
   </data>
@@ -490,5 +490,44 @@
     <value>同时删除你的设置、转录历史和已下载的模型吗？
 
 选择“否”可保留它们，供以后安装时使用。</value>
+  </data>
+  <data name="Words_Section_Vocabulary" xml:space="preserve">
+    <value>你的词汇</value>
+  </data>
+  <data name="Words_Vocabulary_Hint" xml:space="preserve">
+    <value>希望模型按你的写法拼写的名称、产品和术语，每行一个，最重要的放在前面。并非所有模型都会使用此列表。</value>
+  </data>
+  <data name="Words_Section_Replacements" xml:space="preserve">
+    <value>替换</value>
+  </data>
+  <data name="Words_Replacements_Hint" xml:space="preserve">
+    <value>模型总是写错的短语，以及要改写成的内容。只匹配完整的词，不区分大小写。</value>
+  </data>
+  <data name="Words_Heard" xml:space="preserve">
+    <value>模型写成</value>
+  </data>
+  <data name="Words_Written" xml:space="preserve">
+    <value>改写为</value>
+  </data>
+  <data name="Words_AddReplacement" xml:space="preserve">
+    <value>添加替换</value>
+  </data>
+  <data name="Words_Section_Corrections" xml:space="preserve">
+    <value>已更正的句子</value>
+  </data>
+  <data name="Words_Corrections_Hint" xml:space="preserve">
+    <value>模型写错的句子，以及你实际说的话。它们暂时不会改动转写结果：会保存下来，用于测试和训练之后修正错词和语法的步骤。可在“历史”选项卡中用编辑按钮添加。</value>
+  </data>
+  <data name="Words_Wrote" xml:space="preserve">
+    <value>模型写成</value>
+  </data>
+  <data name="Words_Meant" xml:space="preserve">
+    <value>你说的是</value>
+  </data>
+  <data name="Words_AddCorrection" xml:space="preserve">
+    <value>添加句子</value>
+  </data>
+  <data name="History_AddCorrection" xml:space="preserve">
+    <value>添加到已更正的句子</value>
   </data>
 </root>

@@ -63,13 +63,26 @@ public sealed class TranscribeCppTranscriber(IAppLog? log = null, int threads = 
         }
     }
 
-    public Task<string> TranscribeAsync(float[] samples, string? language = null, CancellationToken cancellationToken = default) =>
-        TranscribeAsync(samples, language, background: false, cancellationToken);
+    public Task<string> TranscribeAsync(
+        float[] samples,
+        string? language = null,
+        IReadOnlyList<string>? vocabulary = null,
+        CancellationToken cancellationToken = default) =>
+        TranscribeAsync(samples, language, vocabulary, background: false, cancellationToken);
 
-    public Task<string> TranscribeInBackgroundAsync(float[] samples, string? language = null, CancellationToken cancellationToken = default) =>
-        TranscribeAsync(samples, language, background: true, cancellationToken);
+    public Task<string> TranscribeInBackgroundAsync(
+        float[] samples,
+        string? language = null,
+        IReadOnlyList<string>? vocabulary = null,
+        CancellationToken cancellationToken = default) =>
+        TranscribeAsync(samples, language, vocabulary, background: true, cancellationToken);
 
-    private async Task<string> TranscribeAsync(float[] samples, string? language, bool background, CancellationToken cancellationToken)
+    private async Task<string> TranscribeAsync(
+        float[] samples,
+        string? language,
+        IReadOnlyList<string>? vocabulary,
+        bool background,
+        CancellationToken cancellationToken)
     {
         await _gate.WaitAsync(background, cancellationToken);
 
@@ -84,7 +97,7 @@ public sealed class TranscribeCppTranscriber(IAppLog? log = null, int threads = 
 
             return await Task.Run(() =>
             {
-                var status = Run(padded, language);
+                var status = Run(padded, language, vocabulary);
 
                 // The library says a backend error is recoverable in the same process: reload on the CPU and retry.
                 if (status == Status.Backend && UsesGpu)
@@ -93,7 +106,7 @@ public sealed class TranscribeCppTranscriber(IAppLog? log = null, int threads = 
                     var path = LoadedModelPath!;
                     FreeSession();
                     OpenOrThrow(path, BackendRequest.Cpu);
-                    status = Run(padded, language);
+                    status = Run(padded, language, vocabulary);
                 }
 
                 if (status != Status.Ok)
@@ -242,21 +255,67 @@ public sealed class TranscribeCppTranscriber(IAppLog? log = null, int threads = 
     /// pays that while the model loads instead of on the user's first clip. Not done on the CPU, where it would
     /// cost a full clip's work and gain nothing.
     /// </summary>
-    private Status WarmUp() => Run(new float[AudioSamples.MinWhisperSamples], null);
+    private Status WarmUp() => Run(new float[AudioSamples.MinWhisperSamples], null, null);
 
-    private unsafe Status Run(float[] samples, string? language)
+    private unsafe Status Run(float[] samples, string? language, IReadOnlyList<string>? vocabulary)
     {
         var run = new RunParams();
         RunParamsInit(&run);
         var languageBytes = NullTerminatedUtf8(language);
+        var terms = TermsFor(vocabulary);
 
-        fixed (byte* languagePointer = languageBytes)
-        fixed (float* pcm = samples)
+        // The library copies the strings before Run returns, so they only need pinning for the call.
+        var handles = new GCHandle[terms.Length];
+        var pointers = new byte*[terms.Length];
+
+        for (var i = 0; i < terms.Length; i++)
         {
-            run.Language = languagePointer;
-
-            return TranscribeNative.Run(_session, pcm, samples.Length, &run);
+            handles[i] = GCHandle.Alloc(terms[i], GCHandleType.Pinned);
+            pointers[i] = (byte*)handles[i].AddrOfPinnedObject();
         }
+
+        try
+        {
+            fixed (byte* languagePointer = languageBytes)
+            fixed (byte** termPointers = pointers)
+            fixed (float* pcm = samples)
+            {
+                run.Language = languagePointer;
+
+                if (pointers.Length > 0)
+                {
+                    run.Vocabulary = termPointers;
+                    run.VocabularyCount = pointers.Length;
+                }
+
+                return TranscribeNative.Run(_session, pcm, samples.Length, &run);
+            }
+        }
+        finally
+        {
+            foreach (var handle in handles)
+            {
+                handle.Free();
+            }
+        }
+    }
+
+    /// <summary>
+    /// The terms as C strings, or none when the model takes no word list: the library would log a warning on every
+    /// clip otherwise.
+    /// </summary>
+    private byte[][] TermsFor(IReadOnlyList<string>? vocabulary)
+    {
+        if (vocabulary is not { Count: > 0 } || !ModelSupports(GetModel(_session), Feature.Vocabulary))
+        {
+            return [];
+        }
+
+        return vocabulary
+            .Select(term => term.Trim())
+            .Where(term => term.Length > 0)
+            .Select(term => NullTerminatedUtf8(term)!)
+            .ToArray();
     }
 
     /// <summary>Joins the segments, leaving out those that are only a marker such as "[BLANK_AUDIO]".</summary>

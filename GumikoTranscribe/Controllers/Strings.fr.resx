@@ -34,6 +34,9 @@
   <data name="Tab_History" xml:space="preserve">
     <value>Historique</value>
   </data>
+  <data name="Tab_Words" xml:space="preserve">
+    <value>Mots</value>
+  </data>
   <data name="Tab_Log" xml:space="preserve">
     <value>Journal</value>
   </data>
@@ -269,7 +272,7 @@
     <value>Exécute le modèle vocal sur la carte graphique. C'est beaucoup plus rapide. Le processeur est utilisé s'il n'y a pas de carte graphique.</value>
   </data>
   <data name="Settings_SkipSilence" xml:space="preserve">
-    <value>Ignorer les silences</value>
+    <value>Couper les silences</value>
   </data>
   <data name="Settings_SkipSilence_ToolTip" xml:space="preserve">
     <value>Coupe le silence avant et après votre voix. Le texte est prêt plus vite. Les enregistrements sans parole sont ignorés.</value>
@@ -415,9 +418,6 @@
   <data name="Update_Latest" xml:space="preserve">
     <value>Vous avez la dernière version.</value>
   </data>
-  <data name="Update_Available" xml:space="preserve">
-    <value>La version {0} est disponible.</value>
-  </data>
   <data name="Update_CheckFailed" xml:space="preserve">
     <value>Impossible de rechercher des mises à jour.</value>
   </data>
@@ -490,5 +490,44 @@ Détails : {1}</value>
     <value>Supprimer aussi vos paramètres, l’historique des transcriptions et les modèles téléchargés ?
 
 Choisissez Non pour les garder pour une installation ultérieure.</value>
+  </data>
+  <data name="Words_Section_Vocabulary" xml:space="preserve">
+    <value>Vos mots</value>
+  </data>
+  <data name="Words_Vocabulary_Hint" xml:space="preserve">
+    <value>Noms, produits et termes que le modèle doit écrire à votre façon, un par ligne, les plus importants en premier. Tous les modèles n’utilisent pas cette liste.</value>
+  </data>
+  <data name="Words_Section_Replacements" xml:space="preserve">
+    <value>Remplacements</value>
+  </data>
+  <data name="Words_Replacements_Hint" xml:space="preserve">
+    <value>Les expressions que le modèle se trompe toujours à écrire, et ce qu’il faut écrire à la place. Seuls les mots entiers correspondent, sans tenir compte des majuscules.</value>
+  </data>
+  <data name="Words_Heard" xml:space="preserve">
+    <value>Quand il écrit</value>
+  </data>
+  <data name="Words_Written" xml:space="preserve">
+    <value>Écrire à la place</value>
+  </data>
+  <data name="Words_AddReplacement" xml:space="preserve">
+    <value>Ajouter un remplacement</value>
+  </data>
+  <data name="Words_Section_Corrections" xml:space="preserve">
+    <value>Phrases corrigées</value>
+  </data>
+  <data name="Words_Corrections_Hint" xml:space="preserve">
+    <value>Les phrases que le modèle a mal écrites, et ce que vous avez dit. Elles ne modifient pas encore les transcriptions : elles servent à tester et à entraîner une étape future qui corrigera les mots et la grammaire. Ajoutez-en une depuis l’Historique avec son bouton de modification.</value>
+  </data>
+  <data name="Words_Wrote" xml:space="preserve">
+    <value>Il a écrit</value>
+  </data>
+  <data name="Words_Meant" xml:space="preserve">
+    <value>Vous avez dit</value>
+  </data>
+  <data name="Words_AddCorrection" xml:space="preserve">
+    <value>Ajouter une phrase</value>
+  </data>
+  <data name="History_AddCorrection" xml:space="preserve">
+    <value>Ajouter aux phrases corrigées</value>
   </data>
 </root>

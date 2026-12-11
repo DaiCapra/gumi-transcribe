@@ -34,6 +34,9 @@
   <data name="Tab_History" xml:space="preserve">
     <value>기록</value>
   </data>
+  <data name="Tab_Words" xml:space="preserve">
+    <value>단어</value>
+  </data>
   <data name="Tab_Log" xml:space="preserve">
     <value>로그</value>
   </data>
@@ -269,7 +272,7 @@
     <value>음성 모델을 그래픽 카드에서 실행합니다. 훨씬 빠릅니다. 그래픽 카드가 없으면 프로세서를 사용합니다.</value>
   </data>
   <data name="Settings_SkipSilence" xml:space="preserve">
-    <value>무음 건너뛰기</value>
+    <value>무음 잘라내기</value>
   </data>
   <data name="Settings_SkipSilence_ToolTip" xml:space="preserve">
     <value>말하기 전후의 무음을 잘라냅니다. 텍스트가 더 빨리 준비됩니다. 음성이 없는 녹음은 무시됩니다.</value>
@@ -415,9 +418,6 @@
   <data name="Update_Latest" xml:space="preserve">
     <value>최신 버전입니다.</value>
   </data>
-  <data name="Update_Available" xml:space="preserve">
-    <value>버전 {0}을(를) 사용할 수 있습니다.</value>
-  </data>
   <data name="Update_CheckFailed" xml:space="preserve">
     <value>업데이트를 확인할 수 없습니다.</value>
   </data>
@@ -490,5 +490,44 @@
     <value>설정, 받아쓰기 기록, 다운로드한 모델도 삭제할까요?
 
 나중에 다시 설치할 때 쓰려면 아니요를 선택하세요.</value>
+  </data>
+  <data name="Words_Section_Vocabulary" xml:space="preserve">
+    <value>내 단어</value>
+  </data>
+  <data name="Words_Vocabulary_Hint" xml:space="preserve">
+    <value>모델이 내가 쓰는 방식대로 적어야 할 이름, 제품, 용어를 한 줄에 하나씩, 중요한 것부터 입력하세요. 모든 모델이 이 목록을 사용하지는 않습니다.</value>
+  </data>
+  <data name="Words_Section_Replacements" xml:space="preserve">
+    <value>바꾸기</value>
+  </data>
+  <data name="Words_Replacements_Hint" xml:space="preserve">
+    <value>모델이 계속 잘못 적는 문구와 대신 적을 내용입니다. 단어 전체만 일치하며 대소문자는 구분하지 않습니다.</value>
+  </data>
+  <data name="Words_Heard" xml:space="preserve">
+    <value>이렇게 적으면</value>
+  </data>
+  <data name="Words_Written" xml:space="preserve">
+    <value>대신 적기</value>
+  </data>
+  <data name="Words_AddReplacement" xml:space="preserve">
+    <value>바꾸기 추가</value>
+  </data>
+  <data name="Words_Section_Corrections" xml:space="preserve">
+    <value>고친 문장</value>
+  </data>
+  <data name="Words_Corrections_Hint" xml:space="preserve">
+    <value>모델이 잘못 적은 문장과 실제로 말한 내용입니다. 아직 전사 결과를 바꾸지는 않으며, 나중에 단어와 문법을 고치는 단계를 시험하고 가르치는 데 쓰입니다. 기록 탭의 편집 버튼으로 추가할 수 있습니다.</value>
+  </data>
+  <data name="Words_Wrote" xml:space="preserve">
+    <value>모델이 적은 내용</value>
+  </data>
+  <data name="Words_Meant" xml:space="preserve">
+    <value>내가 한 말</value>
+  </data>
+  <data name="Words_AddCorrection" xml:space="preserve">
+    <value>문장 추가</value>
+  </data>
+  <data name="History_AddCorrection" xml:space="preserve">
+    <value>고친 문장에 추가</value>
   </data>
 </root>

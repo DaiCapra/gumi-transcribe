@@ -393,7 +393,7 @@ public sealed class DictationController : IDictationController, IDisposable
         try
         {
             var released = Stopwatch.GetTimestamp();
-            var text = await recording.Live!.FinishAsync(samples);
+            var text = TextReplacer.Apply(await recording.Live!.FinishAsync(samples), _settings.Load().Replacements).Trim();
             var wait = Stopwatch.GetElapsedTime(released);
             var processing = recording.Processing;
 

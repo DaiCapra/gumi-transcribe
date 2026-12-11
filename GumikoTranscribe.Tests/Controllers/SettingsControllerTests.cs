@@ -318,4 +318,14 @@ public class SettingsControllerTests
         Assert.Equal("tiny", _settings.Saved.ActiveModelId);
         Assert.True(_settings.Saved.HistoryEnabled);
     }
+
+    [Fact]
+    public async Task Reset_Keeps_Words()
+    {
+        _settings.Saved = _settings.Saved with { Vocabulary = ["GitHub"] };
+
+        await _controller.ResetAsync();
+
+        Assert.Equal(["GitHub"], _settings.Saved.Vocabulary);
+    }
 }

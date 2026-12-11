@@ -34,6 +34,9 @@
   <data name="Tab_History" xml:space="preserve">
     <value>Verlauf</value>
   </data>
+  <data name="Tab_Words" xml:space="preserve">
+    <value>Wörter</value>
+  </data>
   <data name="Tab_Log" xml:space="preserve">
     <value>Protokoll</value>
   </data>
@@ -269,7 +272,7 @@
     <value>Führt das Sprachmodell auf der Grafikkarte aus. Das ist deutlich schneller. Ohne Grafikkarte wird der Prozessor verwendet.</value>
   </data>
   <data name="Settings_SkipSilence" xml:space="preserve">
-    <value>Stille überspringen</value>
+    <value>Stille abschneiden</value>
   </data>
   <data name="Settings_SkipSilence_ToolTip" xml:space="preserve">
     <value>Schneidet die Stille vor und nach dem Sprechen ab. So ist der Text schneller fertig. Aufnahmen ohne Sprache werden ignoriert.</value>
@@ -415,9 +418,6 @@
   <data name="Update_Latest" xml:space="preserve">
     <value>Sie haben die neueste Version.</value>
   </data>
-  <data name="Update_Available" xml:space="preserve">
-    <value>Version {0} ist verfügbar.</value>
-  </data>
   <data name="Update_CheckFailed" xml:space="preserve">
     <value>Die Suche nach Updates ist fehlgeschlagen.</value>
   </data>
@@ -490,5 +490,44 @@ Details: {1}</value>
     <value>Auch Ihre Einstellungen, den Transkriptionsverlauf und die heruntergeladenen Modelle löschen?
 
 Wählen Sie Nein, um sie für eine spätere Installation zu behalten.</value>
+  </data>
+  <data name="Words_Section_Vocabulary" xml:space="preserve">
+    <value>Deine Wörter</value>
+  </data>
+  <data name="Words_Vocabulary_Hint" xml:space="preserve">
+    <value>Namen, Produkte und Begriffe, die das Modell so schreiben soll wie du, einer pro Zeile, die wichtigsten zuerst. Nicht jedes Modell nutzt diese Liste.</value>
+  </data>
+  <data name="Words_Section_Replacements" xml:space="preserve">
+    <value>Ersetzungen</value>
+  </data>
+  <data name="Words_Replacements_Hint" xml:space="preserve">
+    <value>Wendungen, die das Modell immer wieder falsch schreibt, und was stattdessen geschrieben werden soll. Nur ganze Wörter passen, Groß- und Kleinschreibung ist egal.</value>
+  </data>
+  <data name="Words_Heard" xml:space="preserve">
+    <value>Wenn es schreibt</value>
+  </data>
+  <data name="Words_Written" xml:space="preserve">
+    <value>Stattdessen schreiben</value>
+  </data>
+  <data name="Words_AddReplacement" xml:space="preserve">
+    <value>Ersetzung hinzufügen</value>
+  </data>
+  <data name="Words_Section_Corrections" xml:space="preserve">
+    <value>Korrigierte Sätze</value>
+  </data>
+  <data name="Words_Corrections_Hint" xml:space="preserve">
+    <value>Sätze, die das Modell falsch geschrieben hat, und was du gesagt hast. Sie ändern Transkripte noch nicht: Sie werden gesammelt, um einen späteren Schritt zu testen und anzulernen, der falsche Wörter und Grammatik korrigiert. Füge einen über die Bearbeiten-Schaltfläche im Verlauf hinzu.</value>
+  </data>
+  <data name="Words_Wrote" xml:space="preserve">
+    <value>Es schrieb</value>
+  </data>
+  <data name="Words_Meant" xml:space="preserve">
+    <value>Du sagtest</value>
+  </data>
+  <data name="Words_AddCorrection" xml:space="preserve">
+    <value>Satz hinzufügen</value>
+  </data>
+  <data name="History_AddCorrection" xml:space="preserve">
+    <value>Zu korrigierten Sätzen hinzufügen</value>
   </data>
 </root>

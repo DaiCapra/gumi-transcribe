@@ -36,5 +36,8 @@
     <sys:String x:Key="RetryIcon">&#xE777;</sys:String>
     <sys:String x:Key="ChevronDownIcon">&#xE70D;</sys:String>
     <sys:String x:Key="SpinnerIcon">&#xF16A;</sys:String>
+    <sys:String x:Key="BookIcon">&#xE82D;</sys:String>
+    <sys:String x:Key="AddIcon">&#xE710;</sys:String>
+    <sys:String x:Key="EditIcon">&#xE70F;</sys:String>
 
 </ResourceDictionary>

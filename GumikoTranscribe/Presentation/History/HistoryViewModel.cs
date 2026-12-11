@@ -13,6 +13,7 @@ public sealed partial class HistoryViewModel : LoadableViewModel
 {
     private readonly IDictationController _dictation;
     private readonly IHistoryController _history;
+    private readonly IWordsController _words;
     private DictationState _state;
     private Transcript? _transcript;
 
@@ -20,10 +21,11 @@ public sealed partial class HistoryViewModel : LoadableViewModel
     private IReadOnlyList<HistoryItemViewModel> _allItems = [];
     private bool _loaded;
 
-    public HistoryViewModel(IDictationController dictation, IHistoryController history)
+    public HistoryViewModel(IDictationController dictation, IHistoryController history, IWordsController words)
     {
         _dictation = dictation;
         _history = history;
+        _words = words;
         _state = dictation.State;
 
         _dictation.StateChanged += state => OnUiThread(() => Show(state));
@@ -104,6 +106,10 @@ public sealed partial class HistoryViewModel : LoadableViewModel
 
     [RelayCommand]
     private static void CopyItem(HistoryItemViewModel item) => Clipboard.SetText(item.Text);
+
+    /// <summary>Adds a transcript to the corrected sentences on the Words tab, to fix there.</summary>
+    [RelayCommand]
+    private Task AddCorrection(string? text) => text is null ? Task.CompletedTask : _words.AddCorrectionAsync(text);
 
     [RelayCommand]
     private Task DeleteItem(HistoryItemViewModel item) => _history.DeleteAsync(item.Id);

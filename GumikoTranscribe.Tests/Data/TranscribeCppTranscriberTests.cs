@@ -40,6 +40,18 @@ public class TranscribeCppTranscriberTests
     }
 
     [LocalModelFact]
+    public async Task Uses_Vocabulary()
+    {
+        using var transcriber = new TranscribeCppTranscriber();
+        await transcriber.LoadAsync(LocalFiles.TinyModel, Accelerator.Cpu);
+
+        var text = await transcriber.TranscribeAsync(WaveFile.ReadSamples(LocalFiles.Clip), vocabulary: ["Slow-Comms"]);
+
+        // Without the word list Tiny writes "slow communication channels".
+        Assert.Contains("slow-communication channels", text);
+    }
+
+    [LocalModelFact]
     public async Task Runs_On_Cpu()
     {
         using var transcriber = new TranscribeCppTranscriber();

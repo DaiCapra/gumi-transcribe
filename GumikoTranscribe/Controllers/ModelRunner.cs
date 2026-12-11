@@ -45,7 +45,7 @@ internal sealed class ModelRunner(
     {
         await EnsureLoadedAsync(model, cancellation);
 
-        return await transcriber.TranscribeAsync(piece, language, cancellation);
+        return await transcriber.TranscribeAsync(piece, language, Vocabulary(), cancellation);
     }
 
     /// <summary>Transcribes a piece of a clip for a preview, letting the clip's own pieces use the model first.</summary>
@@ -53,11 +53,14 @@ internal sealed class ModelRunner(
     {
         await EnsureLoadedAsync(model, cancellation);
 
-        return await transcriber.TranscribeInBackgroundAsync(piece, language, cancellation);
+        return await transcriber.TranscribeInBackgroundAsync(piece, language, Vocabulary(), cancellation);
     }
 
     private Task EnsureLoadedAsync(ModelInfo model, CancellationToken cancellation) =>
         _preloader.EnsureLoadedAsync(model, store.GetPath(model), CurrentAccelerator(), cancellation);
+
+    /// <summary>The user's words, read for each piece so a change counts from the next one.</summary>
+    private IReadOnlyList<string> Vocabulary() => settings.Load().Vocabulary;
 
     private Accelerator CurrentAccelerator() => settings.Load().UseGpu ? Accelerator.Gpu : Accelerator.Cpu;
 }

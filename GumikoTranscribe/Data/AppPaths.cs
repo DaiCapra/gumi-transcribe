@@ -17,6 +17,9 @@ public sealed record AppPaths(string Root)
     /// <summary>Where older versions kept the history unencrypted. Moved into <see cref="HistoryFile"/> on the next save.</summary>
     public string PlainHistoryFile => Path.Combine(HistoryFolder, "history.json");
 
+    /// <summary>The user's corrected sentences, encrypted for the current Windows user.</summary>
+    public string CorrectionsFile => Path.Combine(Root, "corrections.dat");
+
     public string CrashLogFile => Path.Combine(Root, "logs", "crash.log");
 
     public static AppPaths Default { get; } = new(
