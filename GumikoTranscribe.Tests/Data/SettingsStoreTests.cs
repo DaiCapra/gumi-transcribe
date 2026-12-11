@@ -115,9 +115,9 @@ public class SettingsStoreTests : IDisposable
     }
 
     [Fact]
-    public void Defaults_To_Start_Minimized()
+    public void Starts_Open_By_Default()
     {
-        Assert.True(_store.Load().StartMinimized);
+        Assert.False(_store.Load().StartMinimized);
     }
 
     [Fact]

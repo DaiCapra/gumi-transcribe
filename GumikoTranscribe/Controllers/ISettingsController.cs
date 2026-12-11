@@ -27,7 +27,7 @@ public sealed record SettingsState(
     bool UseGpu,
     bool StartWithWindows = false,
     bool MinimizeToTray = true,
-    bool StartMinimized = true,
+    bool StartMinimized = false,
     bool CloseToTray = true,
     bool PasteText = true,
     bool PasteWhereStarted = true,

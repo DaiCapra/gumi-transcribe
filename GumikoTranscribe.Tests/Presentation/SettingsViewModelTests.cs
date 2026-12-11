@@ -183,9 +183,9 @@ public class SettingsViewModelTests
     [Fact]
     public void Saves_Startup_Choice()
     {
-        _viewModel.StartMinimized = false;
+        _viewModel.StartMinimized = true;
 
-        _controller.Received(1).SetStartMinimizedAsync(false);
+        _controller.Received(1).SetStartMinimizedAsync(true);
     }
 
     [Fact]
