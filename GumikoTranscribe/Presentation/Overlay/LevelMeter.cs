@@ -10,9 +10,10 @@ public sealed class LevelMeter
 {
     /// <summary>
     /// Levels at or under this many decibels draw an empty bar, and <see cref="CeilingDecibels"/> a full one.
-    /// A quiet room sits near the floor; normal speech fills about two thirds.
+    /// A quiet room sits under the floor; normal speech fills about three quarters. Low enough for Bluetooth
+    /// headsets, whose microphones send speech at only about -50 to -45 dB.
     /// </summary>
-    private const double FloorDecibels = -45;
+    private const double FloorDecibels = -58;
 
     private const double CeilingDecibels = -14;
 

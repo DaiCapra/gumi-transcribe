@@ -162,6 +162,24 @@ public sealed class ModelsController : IModelsController
         },
         $"Models filtered by {(filters.Language is null ? "all languages" : LanguageName.Of(filters.Language))} and {filters.Hardware} hardware");
 
+    public Task<ModelSort> GetSortAsync() => Task.Run(() =>
+    {
+        var current = _settings.Load();
+
+        return Enum.TryParse<ModelSortColumn>(current.ModelsSortColumn, out var column)
+            ? new ModelSort(column, current.ModelsSortDescending ?? true)
+            : new ModelSort(ModelSortColumn.Status, true);
+    });
+
+    public Task SetSortAsync(ModelSort sort) => _settings.SaveAsync(
+        _log,
+        current => current with
+        {
+            ModelsSortColumn = sort.Column.ToString(),
+            ModelsSortDescending = sort.Descending,
+        },
+        $"Models sorted by {sort.Column}, {(sort.Descending ? "descending" : "ascending")}");
+
     private IReadOnlyList<ModelState> GetModels()
     {
         Dictionary<string, long> downloading;

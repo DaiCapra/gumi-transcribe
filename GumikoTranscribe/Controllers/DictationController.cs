@@ -227,9 +227,10 @@ public sealed class DictationController : IDictationController, IDisposable
         }
 
         var duration = TimeSpan.FromSeconds((double)samples.Length / AudioSamples.WhisperSampleRate);
-        _log.Write($"Recording stopped after {duration.TotalSeconds:F1} s");
+        var peak = PeakLevel();
+        _log.Write($"Recording stopped after {duration.TotalSeconds:F1} s, loudest {Decibels(peak)}");
 
-        var skipReason = SkipReason(duration, PeakLevel());
+        var skipReason = SkipReason(duration, peak);
 
         if (skipReason is not null)
         {
@@ -321,6 +322,10 @@ public sealed class DictationController : IDictationController, IDisposable
         duration < MinDuration ? Strings.Dictation_TooShort
         : peakLevel < SilenceLevel ? Strings.Dictation_NothingHeard
         : null;
+
+    /// <summary>A loudness, 0 to 1, in decibels for the log, such as "-32 dB".</summary>
+    private static string Decibels(float level) =>
+        level > 0 ? $"{20 * Math.Log10(level):F0} dB" : "silent";
 
     private void OnHookPressed() => _ = PressAsync();
 

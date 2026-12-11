@@ -38,6 +38,9 @@ public sealed record ModelCredit(string Family, string Author, string License, s
 /// <param name="Language">Code of the language shown, or null for every language.</param>
 public sealed record ModelFilters(string? Language, HardwareFilter Hardware);
 
+/// <summary>The Models tab's sort, kept between runs.</summary>
+public sealed record ModelSort(ModelSortColumn Column, bool Descending);
+
 /// <summary>
 /// Every method that touches the disk or network is async and does that work off the
 /// caller's thread, so the UI can call them directly.
@@ -74,6 +77,11 @@ public interface IModelsController
     Task<ModelFilters> GetFiltersAsync();
 
     Task SetFiltersAsync(ModelFilters filters);
+
+    /// <summary>The last sort chosen, or status with ready-to-use models first.</summary>
+    Task<ModelSort> GetSortAsync();
+
+    Task SetSortAsync(ModelSort sort);
 
     /// <summary>Makes a downloaded model the active one. Throws <see cref="InvalidOperationException"/> if it is not downloaded.</summary>
     Task SetActiveAsync(string id);

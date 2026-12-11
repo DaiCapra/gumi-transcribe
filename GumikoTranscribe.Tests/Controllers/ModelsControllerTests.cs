@@ -221,6 +221,20 @@ public class ModelsControllerTests
     }
 
     [Fact]
+    public async Task Remembers_Sort()
+    {
+        await _controller.SetSortAsync(new ModelSort(ModelSortColumn.Size, false));
+
+        Assert.Equal(new ModelSort(ModelSortColumn.Size, false), await _controller.GetSortAsync());
+    }
+
+    [Fact]
+    public async Task Sort_Starts_By_Status()
+    {
+        Assert.Equal(new ModelSort(ModelSortColumn.Status, true), await _controller.GetSortAsync());
+    }
+
+    [Fact]
     public void Marks_Gpu_Models()
     {
         _settings.Saved = new AppSettings { GpuModelIds = ["base"] };

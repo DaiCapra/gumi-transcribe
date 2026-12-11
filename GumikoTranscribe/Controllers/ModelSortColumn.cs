@@ -1,4 +1,4 @@
-namespace GumikoTranscribe.Presentation.Models;
+namespace GumikoTranscribe.Controllers;
 
 public enum ModelSortColumn
 {

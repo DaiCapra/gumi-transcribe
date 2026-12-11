@@ -14,6 +14,7 @@ public class ModelsViewModelTests
     public ModelsViewModelTests()
     {
         _controller.GetFiltersAsync().Returns(new ModelFilters(null, HardwareFilter.All));
+        _controller.GetSortAsync().Returns(new ModelSort(ModelSortColumn.Status, true));
     }
 
     [Fact]
@@ -195,6 +196,27 @@ public class ModelsViewModelTests
 
         Assert.Equal("SIZE ▲", viewModel.SizeHeader);
         Assert.Equal("NAME", viewModel.NameHeader);
+    }
+
+    [Fact]
+    public void Restores_Sort()
+    {
+        _controller.GetSortAsync().Returns(new ModelSort(ModelSortColumn.Size, false));
+
+        var viewModel = Sortable();
+
+        Assert.Equal(["small", "big", "huge"], Ids(viewModel));
+        _controller.DidNotReceive().SetSortAsync(Arg.Any<ModelSort>());
+    }
+
+    [Fact]
+    public void Saves_Sort()
+    {
+        var viewModel = Sortable();
+
+        viewModel.SortCommand.Execute(ModelSortColumn.Size);
+
+        _controller.Received(1).SetSortAsync(new ModelSort(ModelSortColumn.Size, false));
     }
 
     [Fact]

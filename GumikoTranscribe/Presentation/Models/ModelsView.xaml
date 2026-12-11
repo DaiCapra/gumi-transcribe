@@ -8,6 +8,7 @@
              xmlns:controls="clr-namespace:GumikoTranscribe.Presentation.Controls"
              xmlns:local="clr-namespace:GumikoTranscribe.Presentation.Models"
              xmlns:languages="clr-namespace:GumikoTranscribe.Presentation.Languages"
+             xmlns:controllers="clr-namespace:GumikoTranscribe.Controllers"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=local:ModelsViewModel}">
     <presentation:LoadingView.Resources>
@@ -180,7 +181,7 @@
                             Margin="3,0,0,0"
                             VerticalAlignment="Center"
                             Command="{Binding SortCommand}"
-                            CommandParameter="{x:Static local:ModelSortColumn.Status}">
+                            CommandParameter="{x:Static controllers:ModelSortColumn.Status}">
                         <StackPanel Orientation="Horizontal">
                             <!-- A check in a circle, like the active row's. -->
                             <controls:Icon Width="16" Height="16"
@@ -197,7 +198,7 @@
                             Margin="6,0,0,0"
                             VerticalAlignment="Center"
                             Command="{Binding SortCommand}"
-                            CommandParameter="{x:Static local:ModelSortColumn.Favorite}">
+                            CommandParameter="{x:Static controllers:ModelSortColumn.Favorite}">
                         <StackPanel Orientation="Horizontal">
                             <controls:Icon Width="15" Height="15"
                                            VerticalAlignment="Center"
@@ -210,26 +211,26 @@
                             Style="{StaticResource ColumnHeader}"
                             Content="{Binding NameHeader}"
                             Command="{Binding SortCommand}"
-                            CommandParameter="{x:Static local:ModelSortColumn.Name}" />
+                            CommandParameter="{x:Static controllers:ModelSortColumn.Name}" />
                     <Button Grid.Column="3"
                             Style="{StaticResource ColumnHeader}"
                             HorizontalAlignment="Center"
                             Content="{Binding AccuracyHeader}"
                             ToolTip="{loc:Text Models_Accuracy_ToolTip}"
                             Command="{Binding SortCommand}"
-                            CommandParameter="{x:Static local:ModelSortColumn.Accuracy}" />
+                            CommandParameter="{x:Static controllers:ModelSortColumn.Accuracy}" />
                     <Button Grid.Column="4"
                             Style="{StaticResource ColumnHeader}"
                             HorizontalAlignment="Center"
                             Content="{Binding SpeedHeader}"
                             Command="{Binding SortCommand}"
-                            CommandParameter="{x:Static local:ModelSortColumn.Speed}" />
+                            CommandParameter="{x:Static controllers:ModelSortColumn.Speed}" />
                     <Button Grid.Column="5"
                             Style="{StaticResource ColumnHeader}"
                             HorizontalAlignment="Right"
                             Content="{Binding SizeHeader}"
                             Command="{Binding SortCommand}"
-                            CommandParameter="{x:Static local:ModelSortColumn.Size}" />
+                            CommandParameter="{x:Static controllers:ModelSortColumn.Size}" />
                     <!-- The vertical scroll bar's width and margin. -->
                     <Border Grid.Column="7"
                             Width="12"

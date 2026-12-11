@@ -31,7 +31,10 @@ public sealed partial class ModelsViewModel : LoadableViewModel
     protected override async Task LoadContentAsync()
     {
         var filters = await _controller.GetFiltersAsync();
+        var sort = await _controller.GetSortAsync();
 
+        SortColumn = sort.Column;
+        SortDescending = sort.Descending;
         Show(await _controller.GetModelsAsync());
 
         // A language no model lists anymore would hide every row, so it falls back to all languages.
@@ -115,7 +118,7 @@ public sealed partial class ModelsViewModel : LoadableViewModel
         LanguagePicker.SetItems(items);
     }
 
-    /// <summary>The column the rows are sorted by. Starts with ready-to-use models first.</summary>
+    /// <summary>The column the rows are sorted by: the last one chosen, or ready-to-use models first.</summary>
     [ObservableProperty]
     public partial ModelSortColumn SortColumn { get; private set; } = ModelSortColumn.Status;
 
@@ -167,6 +170,7 @@ public sealed partial class ModelsViewModel : LoadableViewModel
         }
 
         ApplySort();
+        Save(() => _controller.SetSortAsync(new ModelSort(SortColumn, SortDescending)));
     }
 
     // Concurrent so one running download does not disable the other rows' buttons.

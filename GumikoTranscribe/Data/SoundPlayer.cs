@@ -28,7 +28,7 @@ public sealed class SoundPlayer : ISoundPlayer, IDisposable
     private readonly object _lock = new();
     private readonly List<Voice> _voices = [];
     private readonly Timer _idleTimer;
-    private WasapiOut? _output;
+    private WasapiPlayer? _output;
     private MixingSampleProvider? _mixer;
     private DateTime _lastEnd;
 
@@ -96,16 +96,16 @@ public sealed class SoundPlayer : ISoundPlayer, IDisposable
         {
             using var enumerator = new MMDeviceEnumerator();
             using var device = enumerator.GetDefaultAudioEndpoint(DataFlow.Render, Role.Console);
-            var mixFormat = device.AudioClient.MixFormat;
+            var output = new WasapiPlayerBuilder().WithDevice(device).WithSharedMode().WithLatency(50).Build();
+            _output = output;
+            var mixFormat = output.DeviceMixFormat;
             var mixer = new MixingSampleProvider(WaveFormat.CreateIeeeFloatWaveFormat(mixFormat.SampleRate, mixFormat.Channels))
             {
                 ReadFully = true,
             };
-            var output = new WasapiOut(device, AudioClientShareMode.Shared, true, 50);
 
             output.Init(mixer);
             output.Play();
-            _output = output;
             _mixer = mixer;
 
             return mixer;
@@ -131,7 +131,6 @@ public sealed class SoundPlayer : ISoundPlayer, IDisposable
 
     private void Close()
     {
-        _output?.Stop();
         _output?.Dispose();
         _output = null;
         _mixer = null;

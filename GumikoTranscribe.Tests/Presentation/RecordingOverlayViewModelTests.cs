@@ -253,6 +253,13 @@ public class RecordingOverlayViewModelTests
         Assert.Equal(0, RecordingOverlayViewModel.Scale(0.001f));
     }
 
+    [Fact]
+    public void Shows_Quiet_Microphone()
+    {
+        // A Bluetooth headset's speech, about -48 dB.
+        Assert.True(RecordingOverlayViewModel.Scale(0.004f) > 0.2);
+    }
+
     private LevelBar Middle => _viewModel.Bars[_viewModel.Bars.Count / 2];
 
     private void Speak(int ticks)

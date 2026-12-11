@@ -107,7 +107,7 @@ public class SettingsViewModelTests
 
         Assert.Equal(3, _viewModel.Microphones.Count);
         Assert.Equal("usb", _viewModel.Microphone?.Id);
-        _controller.DidNotReceive().SetMicrophoneAsync(Arg.Any<string?>());
+        await _controller.DidNotReceive().SetMicrophoneAsync(Arg.Any<string?>());
     }
 
     [Fact]

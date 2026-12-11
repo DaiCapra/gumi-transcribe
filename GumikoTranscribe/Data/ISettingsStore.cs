@@ -112,6 +112,12 @@ public sealed record AppSettings
     /// <summary>The Models tab's hardware filter by name, such as "Gpu", or null for all hardware.</summary>
     public string? ModelsHardware { get; init; }
 
+    /// <summary>The column the Models tab is sorted by, such as "Size", or null for status.</summary>
+    public string? ModelsSortColumn { get; init; }
+
+    /// <summary>True when the Models tab is sorted high to low, false for low to high, null for never sorted.</summary>
+    public bool? ModelsSortDescending { get; init; }
+
     /// <summary>
     /// Names and terms the model should spell this way, such as "GitHub", most important first. Passed to models
     /// that take a word list; the others ignore it.
