@@ -141,19 +141,6 @@
                     </StackPanel>
                 </Grid>
 
-                <!-- The clip worked: a check, for a moment. -->
-                <StackPanel Orientation="Horizontal"
-                            HorizontalAlignment="Center"
-                            Visibility="{Binding IsDone, Converter={StaticResource BoolToVisibility}}">
-                    <controls:Icon Width="18" Height="18"
-                                   Margin="0,0,10,0"
-                                   VerticalAlignment="Center"
-                                   Glyph="{StaticResource CheckCircleIcon}"
-                                   Foreground="{StaticResource SelectionBrush}"
-                                   presentation:Motion.Pop="{Binding IsDone}" />
-                    <TextBlock Text="{loc:Text Overlay_Done}" VerticalAlignment="Center" />
-                </StackPanel>
-
                 <DockPanel presentation:Motion.FadeIn="True"
                            Visibility="{Binding IsFailed, Converter={StaticResource BoolToVisibility}}">
                     <controls:Icon DockPanel.Dock="Left"

@@ -71,33 +71,12 @@ public class RecordingOverlayViewModelTests
     }
 
     [Fact]
-    public void Shows_Check_When_Done()
+    public void Hides_When_Done()
     {
         SetStatus(DictationStatus.Transcribing);
         SetStatus(DictationStatus.Idle);
-
-        Assert.True(_viewModel.IsDone);
-        Assert.True(_viewModel.IsVisible);
-    }
-
-    [Fact]
-    public void Hides_After_Check()
-    {
-        SetStatus(DictationStatus.Transcribing);
-        SetStatus(DictationStatus.Idle);
-
-        _viewModel.Dismiss();
 
         Assert.False(_viewModel.IsVisible);
-    }
-
-    [Fact]
-    public void No_Check_After_Cancel()
-    {
-        SetStatus(DictationStatus.Transcribing);
-        SetState(new DictationState(DictationStatus.Idle, "Cancelled."));
-
-        Assert.False(_viewModel.IsDone);
     }
 
     [Fact]

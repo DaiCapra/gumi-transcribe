@@ -31,9 +31,6 @@ public partial class RecordingOverlay : Window
     /// <summary>How long an error stays up before the popup hides on its own.</summary>
     private static readonly TimeSpan ErrorDuration = TimeSpan.FromSeconds(4);
 
-    /// <summary>How long the check stays up after a clip worked.</summary>
-    private static readonly TimeSpan DoneDuration = TimeSpan.FromMilliseconds(700);
-
     private readonly RecordingOverlayViewModel _viewModel;
     private readonly DispatcherTimer _barsTimer;
     private readonly DispatcherTimer _dismissTimer;
@@ -81,11 +78,10 @@ public partial class RecordingOverlay : Window
                 _barsTimer.IsEnabled = _viewModel.IsRecording;
                 break;
 
-            // An error or the check hides on its own, restarted each time, so a new error gets its full time.
-            case nameof(RecordingOverlayViewModel.IsFailed) or nameof(RecordingOverlayViewModel.IsDone):
+            // An error hides on its own, restarted each time, so a new error gets its full time.
+            case nameof(RecordingOverlayViewModel.IsFailed):
                 _dismissTimer.Stop();
-                _dismissTimer.Interval = _viewModel.IsFailed ? ErrorDuration : DoneDuration;
-                _dismissTimer.IsEnabled = _viewModel.IsFailed || _viewModel.IsDone;
+                _dismissTimer.IsEnabled = _viewModel.IsFailed;
                 break;
 
             case nameof(RecordingOverlayViewModel.Partial):

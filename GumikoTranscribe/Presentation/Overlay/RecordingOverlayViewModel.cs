@@ -60,10 +60,6 @@ public sealed partial class RecordingOverlayViewModel : ObservableObject
     /// <summary>What shows beside the spinner after the clip is recorded.</summary>
     public string TranscribingText => IsLoadingModel ? Strings.Overlay_LoadingModel : Strings.Status_Transcribing;
 
-    /// <summary>A clip was just transcribed: a check shows for a moment, until <see cref="Dismiss"/>.</summary>
-    [ObservableProperty]
-    public partial bool IsDone { get; private set; }
-
     /// <summary>Why the last clip failed, while <see cref="IsFailed"/>.</summary>
     [ObservableProperty]
     public partial string? Error { get; private set; }
@@ -89,7 +85,7 @@ public sealed partial class RecordingOverlayViewModel : ObservableObject
     [RelayCommand]
     private void Cancel()
     {
-        if (IsFailed || IsDone)
+        if (IsFailed)
         {
             Dismiss();
         }
@@ -99,13 +95,12 @@ public sealed partial class RecordingOverlayViewModel : ObservableObject
         }
     }
 
-    /// <summary>Hides the error shown after a failed clip, or the check after one that worked.</summary>
+    /// <summary>Hides the error shown after a failed clip.</summary>
     public void Dismiss()
     {
-        if (IsFailed || IsDone)
+        if (IsFailed)
         {
             IsFailed = false;
-            IsDone = false;
             Error = null;
             IsVisible = IsRecording || IsTranscribing;
         }
@@ -135,15 +130,11 @@ public sealed partial class RecordingOverlayViewModel : ObservableObject
             Partial = null;
         }
 
-        // Transcribed with nothing to report: not cancelled, failed or too short, which all come with a message.
-        var done = IsTranscribing && state is { Status: DictationStatus.Idle, Message: null };
-
         IsRecording = recording;
         IsTranscribing = state.Status == DictationStatus.Transcribing;
-        IsDone = done;
         Error = state.Failed ? state.Message : null;
         IsFailed = state.Failed;
-        IsVisible = IsRecording || IsTranscribing || IsFailed || IsDone;
+        IsVisible = IsRecording || IsTranscribing || IsFailed;
     }
 
     private void ShowPartial(PartialText text)

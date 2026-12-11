@@ -77,9 +77,6 @@
   <data name="Status_Listening" xml:space="preserve">
     <value>Listening…</value>
   </data>
-  <data name="Overlay_Done" xml:space="preserve">
-    <value>Done</value>
-  </data>
   <data name="Status_Transcribing" xml:space="preserve">
     <value>Transcribing…</value>
   </data>
